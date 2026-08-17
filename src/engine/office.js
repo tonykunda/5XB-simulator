@@ -1,0 +1,432 @@
+/*
+ * No. 5 Crossbar — call processing and the office clock.
+ *
+ * This is the sequence a 5XB call actually walks, including the one step that
+ * surprises people: the call-back principle. When the completing marker is
+ * ready to finish the call, it does not extend the connection the caller has
+ * been sitting on. It TEARS THAT PATH DOWN -- line link, junctor, trunk link,
+ * register and all -- and builds a fresh one to the intraoffice trunk.
+ *
+ * That looks wasteful and is the opposite. The concentrating path from a line
+ * to a register is held during dialling, which is the slowest part of a call
+ * by a wide margin; a human takes ten seconds to dial where the marker takes
+ * under one. Dropping it the instant the digits are in gives those links back
+ * to the office while the call is still being set up. The links are scarce.
+ * The dial tone connection is not worth holding.
+ */
+(function (XB) {
+  'use strict';
+
+  var Fabric = XB.Fabric;
+  var Marker = XB.Marker;
+
+  function rand(rnd, lo, hi) { return lo + rnd() * (hi - lo); }
+
+  function log(office, call, text, tag) {
+    var entry = {
+      t: office.clock,
+      callId: call ? call.id : null,
+      text: text,
+      tag: tag || 'info'
+    };
+    (call ? call.log : office.log).push(entry);
+    office.feed.push(entry);
+    if (office.feed.length > 400) office.feed.shift();
+    return entry;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Originating a call
+   * ------------------------------------------------------------------ */
+
+  function originate(office, callingLine, calledStation) {
+    if (callingLine.state !== 'idle') return null;
+
+    var call = {
+      id: office.nextCallId++,
+      kind: 'intraoffice',
+      callingLineId: callingLine.id,
+      calledStation: calledStation || null,
+      calledLineId: null,
+      state: 'off-hook',
+      stateSince: office.clock,
+      nextAt: office.clock,
+      markerId: null,
+      originating: null,     // line -> originating register
+      legA: null,            // calling line -> intraoffice trunk, side A
+      legB: null,            // intraoffice trunk side B -> called line
+      intraofficeTrunkId: null,
+      lastHunt: null,
+      translation: null,
+      digits: '',
+      outcome: null,
+      log: []
+    };
+
+    callingLine.state = 'originating';
+    callingLine.call = call.id;
+    office.calls.push(call);
+    office.stats.attempts++;
+
+    log(office, call,
+      'Receiver off hook at ' + callingLine.dn +
+      ' — line relay operates, line link frame asks for a marker', 'origin');
+    return call;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * The state machine
+   * ------------------------------------------------------------------ */
+
+  function advance(office, call, rnd) {
+    var cfg = office.cfg;
+    var T = cfg.timing;
+    var callingLine = office.lines[call.callingLineId];
+
+    switch (call.state) {
+
+      /* ---- Dial tone marker -------------------------------------- */
+      case 'off-hook': {
+        var dtm = Marker.seizeMarker(office, 'dialTone');
+        if (!dtm) {
+          office.stats.markerQueued++;
+          call.nextAt = office.clock + 60;   // wait and try again
+          return;
+        }
+        Marker.holdMarker(office, dtm, call.id, T.markerDialToneJob);
+        call.markerId = dtm.index;
+        setState(office, call, 'dtm-working', T.markerDialToneJob);
+        log(office, call,
+          dtm.id + ' seized — identifies calling line at LLF ' + callingLine.llf +
+          ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical +
+          ', class ' + callingLine.cos, 'marker');
+        break;
+      }
+
+      case 'dtm-working': {
+        // Hunt to any idle originating register, path and register together.
+        var hunt = Marker.huntToGroup(office, callingLine, function (t) {
+          return t.kind === 'register';
+        }, office.rotation++);
+        call.lastHunt = hunt;
+
+        if (!hunt.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call, hunt.failure === 'no-idle-terminal'
+            ? 'No idle originating register — caller gets no dial tone'
+            : 'No idle path to any register — the fabric is blocked');
+          return;
+        }
+
+        call.originating = Marker.closePath(
+          office, callingLine, hunt.found.path, hunt.found.terminal
+        );
+        office.terminals[hunt.found.terminal.id].call = call.id;
+        office.junctors[hunt.found.path.junctor.id].call = call.id;
+
+        log(office, call,
+          'Path closed on channel ' + hunt.found.path.channel +
+          ' — line link L' + hunt.found.path.lineLink.level +
+          ', junctor ' + hunt.found.path.junctor.id +
+          ', trunk link ' + hunt.found.path.trunkLink.appearance +
+          ' — to ' + hunt.found.terminal.group, 'path');
+
+        releaseMarkerFor(office, call);
+        log(office, call, 'Marker releases. Dial tone.', 'marker');
+
+        callingLine.state = 'dialing';
+        setState(office, call, 'dial-tone', rand(rnd, 300, 900));
+        break;
+      }
+
+      /* ---- Dialling ----------------------------------------------- */
+      case 'dial-tone': {
+        if (!call.calledStation) {
+          call.calledStation = pickCalledStation(office, call, rnd);
+        }
+        setState(office, call, 'dialing', T.interdigit);
+        log(office, call, 'Subscriber dials ' + call.calledStation +
+          ' — originating register stores the digits', 'dial');
+        break;
+      }
+
+      case 'dialing': {
+        // The register's pretranslator has decided how many digits to expect;
+        // once they are in, the register seizes a completing marker.
+        var cm = Marker.seizeMarker(office, 'completing');
+        if (!cm) {
+          office.stats.markerQueued++;
+          call.nextAt = office.clock + 80;
+          return;
+        }
+        Marker.holdMarker(office, cm, call.id, T.markerCompletingJob);
+        call.markerId = cm.index;
+        setState(office, call, 'cm-working', T.numberGroupLookup);
+        log(office, call, cm.id + ' seized by the register — called number and ' +
+          'calling line location passed over', 'marker');
+        break;
+      }
+
+      /* ---- Completing marker -------------------------------------- */
+      case 'cm-working': {
+        var translation = Marker.translate(office, call.calledStation);
+        call.translation = translation;
+
+        if (!translation.ok) {
+          releaseMarkerFor(office, call);
+          fail(office, call, translation.reason === 'vacant'
+            ? 'Vacant number — routed to intercept'
+            : 'No number group frame for that thousands group');
+          return;
+        }
+
+        log(office, call, 'Number group frame ' + translation.group +
+          ' translates ' + call.calledStation + ' to LLF ' + translation.len.llf +
+          ', line switch ' + translation.len.lineSwitch +
+          ', vertical ' + translation.len.vertical, 'translate');
+
+        call.calledLineId = translation.lineId;
+        var calledLine = office.lines[call.calledLineId];
+
+        if (calledLine.state !== 'idle') {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'Called line ' + calledLine.dn + ' is busy — busy tone');
+          return;
+        }
+        if (calledLine.id === callingLine.id) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'Called own line');
+          return;
+        }
+
+        setState(office, call, 'cm-completing', 60);
+        break;
+      }
+
+      case 'cm-completing': {
+        var called = office.lines[call.calledLineId];
+
+        // Leg A: calling line out to an idle intraoffice trunk.
+        var huntA = Marker.huntToGroup(office, callingLine, function (t) {
+          return t.kind === 'intraoffice' && t.side === 'A' &&
+                 !office.terminals[t.mate].state;
+        }, office.rotation++);
+        call.lastHunt = huntA;
+
+        if (!huntA.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call, huntA.failure === 'no-idle-terminal'
+            ? 'No idle intraoffice trunk'
+            : 'No idle path to an intraoffice trunk');
+          return;
+        }
+
+        var trunkA = huntA.found.terminal;
+        var trunkB = office.terminals[trunkA.mate];
+
+        // Leg B: that same trunk's other appearance in to the called line.
+        var huntB = Marker.huntToTerminal(office, called, trunkB, office.rotation++);
+        if (!huntB.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'No idle path from intraoffice trunk ' +
+            trunkA.group + ' to the called line');
+          return;
+        }
+
+        // The call-back. Everything the caller has been holding since dial
+        // tone goes back to the office before the new path is built.
+        if (call.originating) {
+          Marker.releasePath(office, call.originating);
+          log(office, call,
+            'Call-back: originating connection released — line link, junctor ' +
+            call.originating.junctorId + ', trunk link and register all handed ' +
+            'back before the talking path is built', 'callback');
+          call.originating = null;
+        }
+
+        call.legA = Marker.closePath(office, callingLine, huntA.found.path, trunkA);
+        call.legB = Marker.closePath(office, called, huntB.found.path, trunkB);
+        call.intraofficeTrunkId = trunkA.id;
+        trunkA.call = call.id;
+        trunkB.call = call.id;
+        office.junctors[huntA.found.path.junctor.id].call = call.id;
+        office.junctors[huntB.found.path.junctor.id].call = call.id;
+
+        log(office, call, 'Talking path closed through ' + trunkA.group +
+          ' — calling side channel ' + huntA.found.path.channel +
+          ', called side channel ' + huntB.found.path.channel, 'path');
+
+        called.state = 'ringing';
+        called.call = call.id;
+        callingLine.state = 'ringing';
+
+        releaseMarkerFor(office, call);
+        log(office, call, 'Marker releases. Ringing ' + called.dn +
+          ', audible ring to the caller.', 'marker');
+
+        setState(office, call, 'ringing',
+          rand(rnd, office.cfg.timing.answerDelayMin, office.cfg.timing.answerDelayMax));
+        break;
+      }
+
+      /* ---- Talking and release ------------------------------------ */
+      case 'ringing': {
+        var answeredLine = office.lines[call.calledLineId];
+        answeredLine.state = 'talking';
+        callingLine.state = 'talking';
+        log(office, call, answeredLine.dn + ' answers — the intraoffice trunk ' +
+          'cuts through, ringing trips', 'answer');
+        setState(office, call, 'talking',
+          rand(rnd, office.cfg.timing.conversationMin, office.cfg.timing.conversationMax));
+        break;
+      }
+
+      case 'talking': {
+        log(office, call, 'On hook — hold magnets release, every crosspoint ' +
+          'in the path opens at once', 'release');
+        clearCall(office, call, 'completed');
+        office.stats.completed++;
+        break;
+      }
+
+      case 'failed': {
+        clearCall(office, call, call.outcome || 'failed');
+        break;
+      }
+    }
+  }
+
+  function setState(office, call, state, delayMs) {
+    call.state = state;
+    call.stateSince = office.clock;
+    call.nextAt = office.clock + delayMs;
+  }
+
+  /*
+   * Detach the call from its marker. The marker itself stays seized until its
+   * holding time is up, even if the logic finished early -- the office feels
+   * marker congestion according to how long a marker is really tied up, not
+   * how long our state machine took to think.
+   */
+  function releaseMarkerFor(office, call) {
+    if (call.markerId === null || call.markerId === undefined) return;
+    var marker = office.markers[call.markerId];
+    if (marker && marker.job === call.id) marker.job = null;
+    call.markerId = null;
+  }
+
+  function fail(office, call, reason) {
+    call.outcome = 'blocked';
+    call.failureReason = reason;
+    office.stats.blocked++;
+    log(office, call, reason, 'blocked');
+    setState(office, call, 'failed', 2500);
+  }
+
+  function clearCall(office, call, outcome) {
+    Marker.releasePath(office, call.originating);
+    Marker.releasePath(office, call.legA);
+    Marker.releasePath(office, call.legB);
+    call.originating = call.legA = call.legB = null;
+
+    var calling = office.lines[call.callingLineId];
+    if (calling && calling.call === call.id) { calling.state = 'idle'; calling.call = null; }
+    if (call.calledLineId !== null) {
+      var called = office.lines[call.calledLineId];
+      if (called && called.call === call.id) { called.state = 'idle'; called.call = null; }
+    }
+    releaseMarkerFor(office, call);
+
+    call.state = 'done';
+    call.outcome = outcome;
+    call.endedAt = office.clock;
+  }
+
+  function pickCalledStation(office, call, rnd) {
+    // Prefer an idle line on a different frame, so the junctor grouping gets
+    // a workout rather than every call staying inside one line link frame.
+    var calling = office.lines[call.callingLineId];
+    for (var tries = 0; tries < 24; tries++) {
+      var line = office.lines[Math.floor(rnd() * office.lines.length)];
+      if (line.id === calling.id) continue;
+      if (line.state !== 'idle') continue;
+      if (tries < 12 && line.llf === calling.llf) continue;
+      return line.station;
+    }
+    return office.lines[0].station;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Clock
+   * ------------------------------------------------------------------ */
+
+  function step(office, dtMs, rnd) {
+    rnd = rnd || Math.random;
+    office.clock += dtMs;
+
+    var i, marker;
+    for (i = 0; i < office.markers.length; i++) {
+      marker = office.markers[i];
+      if (marker.state && office.clock >= marker.busyUntil && marker.job === null) {
+        Marker.releaseMarker(marker);
+      }
+    }
+
+    for (i = 0; i < office.calls.length; i++) {
+      var call = office.calls[i];
+      if (call.state === 'done') continue;
+      var guard = 0;
+      while (office.clock >= call.nextAt && call.state !== 'done' && guard++ < 8) {
+        advance(office, call, rnd);
+      }
+    }
+
+    // Retire finished calls, keeping the recent ones for the log panel.
+    if (office.calls.length > 240) {
+      office.calls = office.calls.filter(function (c) {
+        return c.state !== 'done' || office.clock - c.endedAt < 30000;
+      });
+    }
+  }
+
+  /*
+   * Background traffic. offeredLoad is calls per line per hour; 3 is a quiet
+   * residential office, 8 is a busy hour, 20 is the afternoon a hurricane
+   * makes landfall and everyone calls their mother at once.
+   */
+  function generateTraffic(office, dtMs, offeredLoad, rnd) {
+    rnd = rnd || Math.random;
+    var idle = 0;
+    for (var i = 0; i < office.lines.length; i++) {
+      if (office.lines[i].state === 'idle') idle++;
+    }
+    var expected = (idle * offeredLoad * dtMs) / 3600000;
+    var attempts = Math.floor(expected);
+    if (rnd() < expected - attempts) attempts++;
+
+    for (var a = 0; a < attempts; a++) {
+      for (var tries = 0; tries < 20; tries++) {
+        var line = office.lines[Math.floor(rnd() * office.lines.length)];
+        if (line.state === 'idle') { originate(office, line, null); break; }
+      }
+    }
+  }
+
+  function create(cfg, rnd) {
+    var office = Fabric.build(cfg || XB.config, rnd);
+    office.log = [];
+    office.feed = [];
+    office.rotation = 0;
+    return office;
+  }
+
+  XB.Office = {
+    create: create,
+    originate: originate,
+    step: step,
+    advance: advance,
+    generateTraffic: generateTraffic,
+    clearCall: clearCall,
+    census: Fabric.census
+  };
+})(window.XB = window.XB || {});
