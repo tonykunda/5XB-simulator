@@ -260,7 +260,7 @@
       calls: [],
       nextCallId: 1,
       clock: 0,
-      stats: { attempts: 0, completed: 0, blocked: 0, markerQueued: 0 }
+      stats: { attempts: 0, completed: 0, blocked: 0, markerQueued: 0, reasons: {} }
     };
 
     var f, t;

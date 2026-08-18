@@ -1,0 +1,619 @@
+/*
+ * No. 5 Crossbar — stylesheet.
+ *
+ * The page is a Bell System Practices drawing sheet: hairline linework on
+ * drafting linen, equipment called out by its real designation, and the live
+ * call traced over the top in signal amber like a grease pencil.
+ *
+ * Two colours carry meaning and must never be swapped for decoration:
+ *   --signal   the talking path. Tip, ring and sleeve. What the subscriber is
+ *              actually connected through.
+ *   --control  the marker's control leads. How the office decides. Never
+ *              carries speech, and is gone before the conversation starts.
+ */
+
+:root {
+  /* Drafting linen, cooled and pushed slightly green so it reads as linen
+     rather than the usual warm cream. */
+  --paper:      #E4E5DD;
+  --paper-2:    #DBDCD1;
+  --paper-3:    #CFD2C5;
+  --paper-sunk: #C6CABC;
+
+  --ink:        #1B2420;
+  --ink-2:      #47534C;
+  --ink-3:      #6C7871;
+
+  --rule:       #97A194;
+  --rule-soft:  #BAC2B5;
+
+  --signal:      #C4560A;
+  --signal-lift: #E4750F;
+  --signal-wash: rgba(196, 86, 10, 0.13);
+
+  --control:      #1B6169;
+  --control-wash: rgba(27, 97, 105, 0.13);
+
+  --busy:      #9C3123;
+  --busy-wash: rgba(156, 49, 35, 0.13);
+
+  --idle:      #8B998F;
+  /* Occupancy cells need their own idle tone: it must sit clearly ABOVE the
+     panel it is drawn on in both themes, which --paper-sunk does not do in
+     the dark palette. */
+  --cell-idle: #C6CABC;
+
+  --sheet-max: 1180px;
+  --text-max:  67ch;
+
+  --step--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.83rem);
+  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --step-3:  clamp(2rem, 1.6rem + 2vw, 3.2rem);
+  --step-4:  clamp(2.6rem, 1.9rem + 3.4vw, 5rem);
+
+  --font-display: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --font-body:    'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono:    'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+/* The unlit switch room. Redefine tokens only — never components. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #14181A;
+    --paper-2:    #1A2023;
+    --paper-3:    #222A2D;
+    --paper-sunk: #0E1214;
+
+    --ink:        #DBE0D7;
+    --ink-2:      #9DA9A1;
+    --ink-3:      #75827B;
+
+    --rule:       #3E4A4D;
+    --rule-soft:  #2B3336;
+
+    --signal:      #F0932F;
+    --signal-lift: #FFB25C;
+    --signal-wash: rgba(240, 147, 47, 0.16);
+
+    --control:      #4FB6BF;
+    --control-wash: rgba(79, 182, 191, 0.15);
+
+    --busy:      #DC6B58;
+    --busy-wash: rgba(220, 107, 88, 0.16);
+
+    --idle:      #4E5C56;
+    --cell-idle: #313A3D;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #14181A;
+  --paper-2:    #1A2023;
+  --paper-3:    #222A2D;
+  --paper-sunk: #0E1214;
+
+  --ink:        #DBE0D7;
+  --ink-2:      #9DA9A1;
+  --ink-3:      #75827B;
+
+  --rule:       #3E4A4D;
+  --rule-soft:  #2B3336;
+
+  --signal:      #F0932F;
+  --signal-lift: #FFB25C;
+  --signal-wash: rgba(240, 147, 47, 0.16);
+
+  --control:      #4FB6BF;
+  --control-wash: rgba(79, 182, 191, 0.15);
+
+  --busy:      #DC6B58;
+  --busy-wash: rgba(220, 107, 88, 0.16);
+
+  --idle:      #4E5C56;
+  --cell-idle: #313A3D;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------ *
+ * Type
+ * ------------------------------------------------------------------ */
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); letter-spacing: -0.01em; }
+
+p { margin: 0; max-width: var(--text-max); }
+
+strong { font-weight: 600; color: var(--ink); }
+
+em.term {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92em;
+  letter-spacing: 0.01em;
+}
+
+a { color: var(--signal); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.note {
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sheets
+ * ------------------------------------------------------------------ */
+
+.sheet {
+  position: relative;
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.15rem, 4vw, 3rem);
+  border-top: 1px solid var(--rule-soft);
+}
+
+.sheet:first-of-type { border-top: 0; }
+
+.sheet__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+/* The drawing sheet's title block. Numbering is real here: call setup is an
+   ordered sequence and these sheets follow it. */
+.titleblock {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1.4rem;
+}
+
+.titleblock span { padding: 0.4rem 0.72rem; border-right: 1px solid var(--rule); }
+.titleblock span:last-child { border-right: 0; }
+.titleblock .sheetno { background: var(--ink); color: var(--paper); font-weight: 500; }
+
+/* ------------------------------------------------------------------ *
+ * Hero
+ * ------------------------------------------------------------------ */
+
+.hero {
+  min-height: min(92vh, 860px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.4rem, 3vw, 2.25rem);
+  border-top: 0;
+}
+
+.hero h1 {
+  font-size: var(--step-4);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+}
+
+.hero h1 .hl {
+  color: var(--signal);
+  display: block;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.5rem, 4vw, 3rem);
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.stat { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0; }
+.stat__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------ *
+ * Figures
+ * ------------------------------------------------------------------ */
+
+.figure {
+  margin: 0;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+
+.figure__stage {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: clamp(0.85rem, 2.4vw, 1.6rem);
+}
+
+.figure__stage svg { display: block; width: 100%; height: auto; }
+
+.figure__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem clamp(0.85rem, 2.4vw, 1.6rem);
+  border-top: 1px solid var(--rule-soft);
+  background: var(--paper-3);
+}
+
+figcaption {
+  padding: 0.75rem clamp(0.85rem, 2.4vw, 1.6rem);
+  border-top: 1px solid var(--rule-soft);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+figcaption b { color: var(--ink-2); font-weight: 600; font-family: var(--font-display); }
+
+/* ------------------------------------------------------------------ *
+ * Controls
+ * ------------------------------------------------------------------ */
+
+button {
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+button:hover { border-color: var(--ink-2); background: var(--paper-sunk); }
+
+button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.primary:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+button[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+:where(button, input, select, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+label.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+}
+
+input[type="text"], select {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.42rem 0.55rem;
+  letter-spacing: 0.06em;
+}
+
+input[type="text"] { width: 11ch; }
+
+input[type="range"] { accent-color: var(--signal); width: min(220px, 45vw); }
+
+/* ------------------------------------------------------------------ *
+ * Legend
+ * ------------------------------------------------------------------ */
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.swatch { width: 15px; height: 3px; background: var(--idle); flex: none; }
+.swatch--signal  { background: var(--signal); height: 4px; }
+.swatch--control { background: var(--control); height: 0; border-top: 3px dashed var(--control); }
+.swatch--busy    { background: var(--busy); }
+
+/* ------------------------------------------------------------------ *
+ * Prose layout
+ * ------------------------------------------------------------------ */
+
+.prose { display: flex; flex-direction: column; gap: 1.15rem; }
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+
+@media (min-width: 940px) {
+  .cols--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cols--aside { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+
+/* A pulled-out claim. Used sparingly — three times in the whole document. */
+.claim {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-1);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 30ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+}
+
+/* ------------------------------------------------------------------ *
+ * Data panels
+ * ------------------------------------------------------------------ */
+
+.panel {
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+
+.panel__head {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--paper-3);
+}
+
+.readout { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.7rem 0.85rem; }
+
+.readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  align-self: center;
+}
+
+.readout dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: right;
+  align-self: center;
+}
+
+/* Occupancy meter: form as well as number, so saturation reads at a glance. */
+.meter { display: block; height: 3px; background: var(--paper-sunk); margin-top: 0.28rem; grid-column: 1 / -1; }
+.meter i { display: block; height: 100%; background: var(--control); transition: width 200ms ease, background 200ms ease; }
+.meter i[data-hot="true"] { background: var(--busy); }
+
+/* ------------------------------------------------------------------ *
+ * Call log
+ * ------------------------------------------------------------------ */
+
+.log {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 0.55rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.log__row { display: grid; grid-template-columns: 5.5ch 1fr; gap: 0.7rem; align-items: baseline; }
+.log__t { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.log__text { color: var(--ink-2); }
+
+.log__row[data-tag="marker"]   .log__text { color: var(--control); }
+.log__row[data-tag="path"]     .log__text { color: var(--signal); }
+.log__row[data-tag="callback"] .log__text { color: var(--signal); font-weight: 500; }
+.log__row[data-tag="blocked"]  .log__text { color: var(--busy); }
+.log__row[data-tag="translate"].log__text,
+.log__row[data-tag="translate"] .log__text { color: var(--ink); }
+
+/* ------------------------------------------------------------------ *
+ * Steps
+ * ------------------------------------------------------------------ */
+
+.steps { display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+
+.step {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0 1.15rem;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--rule-soft);
+  align-items: start;
+}
+
+.step:last-child { border-bottom: 1px solid var(--rule-soft); }
+
+.step__no {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+  padding-top: 0.28rem;
+}
+
+.step__body { display: flex; flex-direction: column; gap: 0.35rem; }
+.step__title { font-family: var(--font-display); font-weight: 600; font-size: var(--step-0); }
+.step__text { font-size: var(--step--1); color: var(--ink-2); line-height: 1.55; max-width: 60ch; }
+
+.step[data-active="true"] { background: var(--signal-wash); }
+.step[data-active="true"] .step__no { color: var(--signal); }
+
+/* ------------------------------------------------------------------ *
+ * Tables
+ * ------------------------------------------------------------------ */
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule-soft); }
+
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+
+th, td {
+  text-align: left;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--rule-soft);
+  white-space: nowrap;
+}
+
+th {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+  font-weight: 400;
+  background: var(--paper-3);
+}
+
+td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Footer
+ * ------------------------------------------------------------------ */
+
+.colophon {
+  border-top: 1px solid var(--rule);
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1.15rem, 4vw, 3rem) 4rem;
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+}
+
+.colophon ul { padding-left: 1.1rem; margin: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.colophon li { font-size: var(--step--1); color: var(--ink-3); line-height: 1.5; }
+
+/* ------------------------------------------------------------------ *
+ * SVG conventions
+ * ------------------------------------------------------------------ */
+
+.svg-rule    { stroke: var(--rule); fill: none; }
+.svg-soft    { stroke: var(--rule-soft); fill: none; }
+.svg-fill    { fill: var(--paper-3); }
+.svg-panel   { fill: var(--paper-2); }
+
+text {
+  font-family: var(--font-mono);
+  fill: var(--ink-3);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+text.lbl   { fill: var(--ink-2); }
+text.lbl-b { fill: var(--ink); font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+text.hot   { fill: var(--signal); }
+
+.wire        { stroke: var(--rule); stroke-width: 1; fill: none; }
+.wire--idle  { stroke: var(--idle); }
+.wire--busy  { stroke: var(--busy); stroke-width: 1.4; }
+.wire--live  { stroke: var(--signal); stroke-width: 2.4; stroke-linecap: round; }
+.wire--ctrl  { stroke: var(--control); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; }
+
+.xpt         { fill: var(--cell-idle); stroke: var(--rule-soft); stroke-width: 0.5; }
+.xpt--held   { fill: var(--busy); stroke: none; }
+.xpt--live   { fill: var(--signal); stroke: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

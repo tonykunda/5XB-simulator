@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No. 5 Crossbar</title>
+<meta name="description" content="A working model of a Western Electric No. 5 Crossbar central office, with a marker that really hunts for a path.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Libre+Franklin:wght@400;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================================================================= -->
+<!-- HERO                                                              -->
+<!-- ================================================================= -->
+<header class="sheet hero">
+  <div class="sheet__head">
+    <p class="eyebrow">Western Electric · Bell Telephone Laboratories · in service 1948–1990s</p>
+    <h1>The select magnet<span class="hl">lets go.</span></h1>
+  </div>
+
+  <div class="hero__grid">
+    <div class="prose">
+      <p class="lede">
+        That is the whole trick, and everything else in a No. 5 Crossbar office is
+        built on top of it. This page is a working model of one: the frames, the
+        junctor grouping, and a marker that genuinely hunts for a path.
+      </p>
+      <p>
+        Nothing below is choreographed. The switching fabric is modelled link by
+        link, calls really seize registers and intraoffice trunks, and if you load
+        the office hard enough it will start blocking calls on its own — with the
+        reasons a switchman would have written on the trouble card.
+      </p>
+    </div>
+
+    <figure class="figure" style="margin:0">
+      <div class="figure__stage" id="hero-xpt"></div>
+      <div class="figure__bar" id="hero-xpt-bar"></div>
+      <figcaption id="hero-xpt-caption"></figcaption>
+    </figure>
+  </div>
+
+  <div class="hero__stats" id="hero-stats"></div>
+</header>
+
+<!-- ================================================================= -->
+<!-- SHEET 1 — THE CROSSPOINT                                          -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 1</span>
+      <span>The crosspoint</span>
+      <span>Select and hold</span>
+    </div>
+    <h2>Two magnets, and only one of them stays.</h2>
+  </div>
+
+  <div class="cols cols--aside">
+    <div class="prose">
+      <p>
+        A crossbar switch closes a contact in two stages, and it needs both. Five
+        <em class="term">select bars</em> run horizontally across the switch, each
+        able to rotate a few degrees in either direction — five bars, two
+        directions, ten levels. Each bar carries a set of flexible
+        <em class="term">select fingers</em>. Rotating a bar tilts every finger on
+        it at once, which chooses a level for the entire switch and closes
+        precisely nothing.
+      </p>
+      <p>
+        Then the <em class="term">hold magnet</em> at the foot of one vertical
+        operates. The vertical clamps, trapping that one finger between the holding
+        bar and the actuating card, and the contacts under it close — three pairs
+        for a 3-wire switch, tip, ring and sleeve; six on the trunk switches.
+      </p>
+      <p class="claim">
+        Now the select magnet releases, and the connection stays up.
+      </p>
+      <p>
+        The finger is flexible enough to bend and stay put while the bar springs
+        back to normal. From this moment the path is held by the hold magnet alone,
+        and the select bar — the expensive, shared, mechanically busy part — is
+        free to go and build somebody else's call. A single set of five bars can
+        set up connection after connection while dozens of held paths sit
+        underneath, untouched.
+      </p>
+      <p>
+        Everything the rest of this page describes is a consequence of that. The
+        marker can be shared across the whole office because it is only needed
+        during setup. The dial tone connection can be torn down mid-call and
+        rebuilt somewhere else. The office can be built from a small number of
+        very busy shared parts and a large number of cheap held ones.
+      </p>
+    </div>
+
+    <aside class="panel">
+      <div class="panel__head">Operating sequence</div>
+      <div class="steps" id="xpt-steps"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 2 — THE SWITCH                                              -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 2</span>
+      <span>The 200-point switch</span>
+      <span>10 levels × 20 verticals</span>
+    </div>
+    <h2>Two hundred crosspoints, ten magnets to reach them.</h2>
+    <p class="lede">
+      Click any crosspoint. Watch which parts move, and which parts let go
+      afterwards.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="switch-board"></div>
+    <div class="figure__bar">
+      <button type="button" id="switch-clear">Release all</button>
+      <span class="note mono" id="switch-readout"></span>
+    </div>
+    <figcaption>
+      <b>Try it:</b> close several crosspoints, then try a vertical that is already
+      held. It will refuse — a vertical has exactly one hold magnet, and once that
+      magnet is committed to a call, that vertical is spoken for until the call
+      ends. This single constraint is what makes a line busy, a junctor busy, and a
+      trunk busy: they are all just verticals whose hold magnets are already down.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Which axis is which matters</h3>
+      <p>
+        On a <em class="term">line switch</em>, the twenty verticals are subscriber
+        lines. A line's vertical is a wired fact about that line and never changes.
+        The ten levels are <em class="term">line links</em>, and the level is what
+        the marker gets to choose. Choosing a level is choosing a channel.
+      </p>
+      <p>
+        On a <em class="term">trunk switch</em> it is the other way round. Trunks
+        sit on the levels — sixteen 3-wire trunks across eight of the ten levels,
+        at appearances A and B — and the verticals are
+        <em class="term">trunk links</em>. Same mechanism, mirrored, because at one
+        end of the office you are concentrating many lines onto few links and at
+        the other you are expanding few links back out to many trunks.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Only one select magnet at a time</h3>
+      <p>
+        A switch may have only one select magnet operated at any moment. Operate
+        two and you would tilt two sets of fingers, and a hold magnet coming down
+        would trap both — a double connection, two calls shorted together.
+      </p>
+      <p>
+        So the select bars are a genuinely serial resource, and they are the reason
+        setup has to be fast. Holding is parallel and cheap; selecting is serial and
+        must be got out of the way. A marker that finished its work in under a
+        second was not a performance boast. It was the design constraint.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 3 — THE OFFICE                                              -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 3</span>
+      <span>The office</span>
+      <span>Junctor grouping</span>
+    </div>
+    <h2>Three links, and a cable rack that decides where they can go.</h2>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="office-schematic"></div>
+    <figcaption>
+      The modelled office: four line link frames and two trunk link frames. The
+      arithmetic closes exactly — 4 × 100 junctors leaving the line link frames
+      fills 2 × 200 junctor appearances on the trunk link frames with nothing
+      stranded, which is what makes the group sizes here honest rather than
+      approximate.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The path</h3>
+      <p>
+        A talking path crosses four crossbar switches and occupies three links:
+      </p>
+      <p class="mono note" style="line-height:1.9">
+        line → <b>[line switch]</b> → LINE LINK → <b>[junctor switch]</b> →
+        JUNCTOR → <b>[junctor switch]</b> → TRUNK LINK → <b>[trunk switch]</b> →
+        trunk
+      </p>
+      <p>
+        The first two switches live on the <em class="term">line link frame</em>,
+        which concentrates: two bays of ten 200-point switches, up to 590 lines
+        squeezed onto 100 junctors, because most lines are on hook most of the time.
+        The last two live on the <em class="term">trunk link frame</em>, which
+        expands the other way — 200 junctors in, 160 trunk terminals out.
+      </p>
+      <p>
+        In between sits the <em class="term">junctor grouping frame</em>, and the
+        important thing about it is that it does not switch anything. It is a rack
+        of cable. Each junctor is a fixed wire between one vertical of one line link
+        frame junctor switch and one vertical of one trunk link frame junctor
+        switch, soldered in place when the office was installed.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Ten channels, numbered 0 to 9</h3>
+      <p>
+        The junctor grouping keeps the junctor switch index the same at both ends: a
+        junctor leaving line link frame junctor switch 6 lands on trunk link frame
+        junctor switch 6. That is what makes a channel a channel. Channel 6 is
+        channel 6 the whole way across the building.
+      </p>
+      <p>
+        So from any line to any trunk there are ten numbered channels, and on each
+        channel the marker has a handful of pre-wired junctors and two trunk link
+        appearances to choose between. Which gives it exactly one hundred candidate
+        paths — and that number is the subject of the next sheet.
+      </p>
+      <p class="note">
+        The real thing scaled the same way: offices ran 10 × 20, then 20 × 40, then
+        30 × 60 trunk link frames to line link frames. Late in the system's life the
+        largest offices added auxiliary line link frames so a marker that failed to
+        find a path on the first try could borrow its mate's junctors.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 4 — THE PATH HUNT                                           -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 4</span>
+      <span>The path hunt</span>
+      <span>Conditional selection</span>
+    </div>
+    <h2>A hundred paths, considered at the same instant.</h2>
+    <p class="lede">
+      This is the thing crossbar has and step-by-step does not, and it is worth
+      being precise about why it matters.
+    </p>
+  </div>
+
+  <div class="cols cols--aside">
+    <figure class="figure">
+      <div class="figure__stage" id="hunt-ladder"></div>
+      <div class="figure__bar">
+        <button type="button" class="primary" id="hunt-run">Hunt a path</button>
+        <button type="button" id="hunt-load">Add traffic</button>
+        <button type="button" id="hunt-reset">Clear the office</button>
+        <span class="legend">
+          <span class="legend__item"><span class="swatch"></span>Idle</span>
+          <span class="legend__item"><span class="swatch swatch--busy"></span>Held</span>
+          <span class="legend__item"><span class="swatch swatch--signal"></span>Chosen</span>
+        </span>
+      </div>
+      <figcaption id="hunt-caption">
+        Each row is one channel; each cell is one real link. The marker does not
+        read this list from the top. Every cell is tested at the same moment by
+        relay logic, and only a path whose three links are <em>all</em> idle is
+        eligible.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3>Why step-by-step could not do this</h3>
+      <p>
+        A step office lets the dialled digits drive the mechanism directly. Each
+        selector grabs the first idle outlet it finds and steps forward, committing
+        to that link before it knows anything about the next one. Walk into a dead
+        end and the call fails — even when a perfectly good path existed one
+        selector over.
+      </p>
+      <p>
+        The marker inverts it. It tests the line link, the junctor and the trunk
+        link <strong>together</strong>, across every channel simultaneously, and
+        only closes crosspoints once it has a complete end-to-end path in hand. It
+        never commits to a link it might have to abandon.
+      </p>
+      <p class="claim">
+        The marker never takes a first step it might regret.
+      </p>
+      <p>
+        Press <b>Add traffic</b> and watch cells go red. Individual channels drop
+        out of contention while their line links or junctors are held elsewhere, and
+        the marker simply routes around them. Keep going and the count in the
+        right-hand column falls toward zero; when it gets there, the call is
+        blocked — not because the office is out of trunks, but because it is out of
+        ways to reach one.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 5 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 5</span>
+      <span>An intraoffice call</span>
+      <span>End to end</span>
+    </div>
+    <h2>One call, and the moment it throws its own path away.</h2>
+    <p class="lede">
+      A subscriber on this office calling another subscriber on this office — the
+      most common call a community dial office ever handled, and the most expensive
+      one it could carry.
+    </p>
+  </div>
+
+  <div class="cols cols--aside">
+    <div>
+      <figure class="figure">
+        <div class="figure__stage" id="call-ladder"></div>
+        <div class="figure__bar">
+          <label class="field">
+            From
+            <input type="text" id="call-from" value="" spellcheck="false" aria-label="Calling directory number">
+          </label>
+          <label class="field">
+            To
+            <input type="text" id="call-to" value="" spellcheck="false" aria-label="Called directory number">
+          </label>
+          <button type="button" class="primary" id="call-place">Place the call</button>
+          <button type="button" id="call-random">Random pair</button>
+        </div>
+        <figcaption>
+          The ladder shows whichever hunt the marker is performing at that instant —
+          first to an originating register, then to an intraoffice trunk, then from
+          that trunk to the called line.
+        </figcaption>
+      </figure>
+
+      <div class="panel" style="margin-top:1.25rem">
+        <div class="panel__head">Marker record</div>
+        <div class="log" id="call-log"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel__head">Sequence</div>
+      <div class="steps" id="call-steps"></div>
+    </aside>
+  </div>
+
+  <div class="cols cols--split" style="margin-top:2.5rem">
+    <div class="prose">
+      <h3>The call-back principle</h3>
+      <p>
+        Watch what happens between the last dialled digit and the first ring. The
+        completing marker does not extend the connection the caller has been sitting
+        on. It <strong>tears that path down</strong> — line link, junctor, trunk
+        link, register and all — and then builds a fresh path to an intraoffice
+        trunk.
+      </p>
+      <p>
+        It looks wasteful and it is the opposite. The concentrating path from a line
+        to a register is held throughout dialling, and dialling is by an enormous
+        margin the slowest part of a call: ten seconds of a human turning a dial
+        against the marker's few hundred milliseconds. Those links are the scarcest
+        thing in the building, and a dial tone connection is not worth holding one
+        second longer than the digits take to arrive.
+      </p>
+      <p>
+        So 5XB gives them back the instant the register is done, and the links go
+        straight back into service while the call itself is still being set up.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Why an intraoffice call costs double</h3>
+      <p>
+        The fabric cannot fold back on itself. A path runs from a line link frame to
+        a trunk link frame, and that is the only direction it goes — so a call that
+        starts and ends on subscriber lines has to cross the whole fabric twice,
+        turning around at an <em class="term">intraoffice trunk</em> that sits on the
+        trunk link frame with two appearances, A and B.
+      </p>
+      <p>
+        One intraoffice call therefore burns two line links, two junctors, two trunk
+        links and two trunk terminals. It is the most expensive call this office can
+        carry, and in a residential exchange it is also the most common — which is
+        exactly why the intraoffice trunk group in this model is the largest group on
+        the frames.
+      </p>
+      <p class="note">
+        Number group translation happens in here too. The marker hands the called
+        number to a number group frame — a field of hand-wired cross-connections,
+        one frame per thousand directory numbers — and gets back a line equipment
+        location. Changing a subscriber's number meant moving a wire.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 6 — TRAFFIC                                                 -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 6</span>
+      <span>Traffic</span>
+      <span>Grade of service</span>
+    </div>
+    <h2>Load it until it breaks.</h2>
+    <p class="lede">
+      Every link in the building, one cell each. Run the office and watch which
+      part gives out first.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="traffic-boards"></div>
+    <div class="figure__bar">
+      <button type="button" class="primary" id="traffic-run">Run</button>
+      <label class="field">
+        Offered load
+        <input type="range" id="traffic-load" min="0.5" max="20" step="0.5" value="2.5">
+        <span class="mono" id="traffic-load-value" style="min-width:12ch"></span>
+      </label>
+      <button type="button" id="traffic-reset">Reset</button>
+    </div>
+    <figcaption>
+      Calls per line per hour. A quiet evening is around 1; this office is
+      engineered for a busy hour near 2.5, where 100 intraoffice trunks carry about
+      86 erlangs at a one-percent grade of service. Past that you are watching a
+      real exchange fail in the order a real one would.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="panel">
+      <div class="panel__head">Office record</div>
+      <dl class="readout" id="traffic-readout"></dl>
+    </div>
+    <div class="panel">
+      <div class="panel__head">Why calls failed</div>
+      <div class="tablewrap" style="border:0">
+        <table>
+          <thead><tr><th>Cause</th><th style="text-align:right">Calls</th></tr></thead>
+          <tbody id="traffic-failures">
+            <tr><td colspan="2" style="color:var(--ink-3)">No failures yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose" style="margin-top:2.5rem">
+    <h3>The failure you will see first is not the one you expect</h3>
+    <p>
+      Push the load up and the office does not run out of junctors. It runs out of
+      <em class="term">intraoffice trunks</em>, and it does so while the junctor
+      field is still visibly half idle. That is not a modelling artefact — it falls
+      straight out of the frame dimensions. A trunk link frame terminates 200
+      junctors but only 160 trunks, and an intraoffice call eats two of those
+      terminals against two junctors. The trunk switches are simply the tighter
+      resource for intraoffice traffic.
+    </p>
+    <p>
+      Keep pushing and the character of the failure changes. Registers start running
+      short, so callers stop getting dial tone at all — the office fails before it
+      has even heard what number you wanted. Then genuine path blocking appears:
+      idle trunks the marker cannot reach, which is the failure the whole
+      conditional-selection scheme exists to postpone. Watching those three
+      failure modes arrive in that order is a fair picture of what a saturated
+      crossbar office actually felt like from the subscriber's end.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- COLOPHON                                                          -->
+<!-- ================================================================= -->
+<footer class="colophon">
+  <div class="cols cols--split">
+    <div class="prose">
+      <h3>What is modelled, and what is not</h3>
+      <p class="note">
+        The fabric, the junctor grouping, the path hunt, marker seizure and holding
+        times, number group translation, the call-back, and intraoffice call
+        processing are all modelled at the link level. Calls really contend for real
+        resources, and the blocking on Sheet 6 emerges from that contention rather
+        than from a script.
+      </p>
+      <p class="note">
+        Not modelled: relay-by-relay marker internals, sender and incoming register
+        MF signalling, AMA recording, ringing selection and party-line frequency
+        coding, coin control, PBX line hunting, and the outgoing and incoming trunk
+        call flows — the trunk groups exist on the frames and occupy terminals, but
+        only intraoffice calls are processed end to end.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Where the sources disagree</h3>
+      <ul>
+        <li>
+          Line link frame capacity is quoted as 290 lines, but the itemised
+          breakdown given alongside it — 90 lines from the mixed bay, 190 from the
+          plain line switch bay, ten no-test verticals — sums to 280. This model
+          follows the itemised figure.
+        </li>
+        <li>
+          With twenty line switches and ten junctor switches per frame, the exact
+          multipling of line link appearances is not spelled out in the sources
+          consulted. This model has line switch <i>N</i> and switch <i>N</i>+10
+          share each junctor switch appearance, so they contend for it.
+        </li>
+        <li>
+          Junctor grouping is described as "approximately equal groups". The
+          modelled office divides evenly because its dimensions happen to allow it.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:2rem">
+    Built from the published Bell System descriptions of the No. 5 Crossbar
+    switching system. Engine and diagrams are original work; the arithmetic is
+    checked by a test suite that verifies path exhaustion, link recovery, and that
+    blocking emerges from load.
+  </p>
+</footer>
+
+<script src="src/engine/config.js"></script>
+<script src="src/engine/fabric.js"></script>
+<script src="src/engine/marker.js"></script>
+<script src="src/engine/office.js"></script>
+<script src="src/ui/dom.js"></script>
+<script src="src/ui/crosspoint.js"></script>
+<script src="src/ui/hunt.js"></script>
+<script src="src/ui/officeview.js"></script>
+<script src="src/ui/app.js"></script>
+</body>
+</html>

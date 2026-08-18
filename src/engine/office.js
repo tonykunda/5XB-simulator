@@ -112,9 +112,11 @@
 
         if (!hunt.found) {
           releaseMarkerFor(office, call);
-          fail(office, call, hunt.failure === 'no-idle-terminal'
-            ? 'No idle originating register — caller gets no dial tone'
-            : 'No idle path to any register — the fabric is blocked');
+          fail(office, call,
+            hunt.failure === 'no-idle-terminal'
+              ? 'No idle originating register — caller gets no dial tone'
+              : 'No idle path to any register — the fabric is blocked',
+            hunt.failure === 'no-idle-terminal' ? 'registers-busy' : 'no-path-register');
           return;
         }
 
@@ -174,9 +176,11 @@
 
         if (!translation.ok) {
           releaseMarkerFor(office, call);
-          fail(office, call, translation.reason === 'vacant'
-            ? 'Vacant number — routed to intercept'
-            : 'No number group frame for that thousands group');
+          fail(office, call,
+            translation.reason === 'vacant'
+              ? 'Vacant number — routed to intercept'
+              : 'No number group frame for that thousands group',
+            'vacant');
           return;
         }
 
@@ -190,12 +194,13 @@
 
         if (calledLine.state !== 'idle') {
           releaseMarkerFor(office, call);
-          fail(office, call, 'Called line ' + calledLine.dn + ' is busy — busy tone');
+          fail(office, call,
+            'Called line ' + calledLine.dn + ' is busy — busy tone', 'called-busy');
           return;
         }
         if (calledLine.id === callingLine.id) {
           releaseMarkerFor(office, call);
-          fail(office, call, 'Called own line');
+          fail(office, call, 'Called own line', 'called-busy');
           return;
         }
 
@@ -215,9 +220,11 @@
 
         if (!huntA.found) {
           releaseMarkerFor(office, call);
-          fail(office, call, huntA.failure === 'no-idle-terminal'
-            ? 'No idle intraoffice trunk'
-            : 'No idle path to an intraoffice trunk');
+          fail(office, call,
+            huntA.failure === 'no-idle-terminal'
+              ? 'No idle intraoffice trunk — all trunks busy'
+              : 'No idle path to an intraoffice trunk',
+            huntA.failure === 'no-idle-terminal' ? 'trunks-busy' : 'no-path-trunk');
           return;
         }
 
@@ -229,7 +236,7 @@
         if (!huntB.found) {
           releaseMarkerFor(office, call);
           fail(office, call, 'No idle path from intraoffice trunk ' +
-            trunkA.group + ' to the called line');
+            trunkA.group + ' to the called line', 'no-path-called');
           return;
         }
 
@@ -315,10 +322,18 @@
     call.markerId = null;
   }
 
-  function fail(office, call, reason) {
+  /*
+   * `key` buckets the failure so the office can report causes the way a
+   * traffic study would: all-trunks-busy and no-path-to-an-idle-trunk are
+   * different problems with different fixes, and lumping them together would
+   * hide the one thing the path hunt exists to prevent.
+   */
+  function fail(office, call, reason, key) {
     call.outcome = 'blocked';
     call.failureReason = reason;
+    call.failureKey = key || 'other';
     office.stats.blocked++;
+    office.stats.reasons[call.failureKey] = (office.stats.reasons[call.failureKey] || 0) + 1;
     log(office, call, reason, 'blocked');
     setState(office, call, 'failed', 2500);
   }
