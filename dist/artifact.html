@@ -1,0 +1,4222 @@
+<title>No. 5 Crossbar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Libre+Franklin:wght@400;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/*
+ * No. 5 Crossbar — stylesheet.
+ *
+ * The page is a Bell System Practices drawing sheet: hairline linework on
+ * drafting linen, equipment called out by its real designation, and the live
+ * call traced over the top in signal amber like a grease pencil.
+ *
+ * Two colours carry meaning and must never be swapped for decoration:
+ *   --signal   the talking path. Tip, ring and sleeve. What the subscriber is
+ *              actually connected through.
+ *   --control  the marker's control leads. How the office decides. Never
+ *              carries speech, and is gone before the conversation starts.
+ */
+
+:root {
+  /* Drafting linen, cooled and pushed slightly green so it reads as linen
+     rather than the usual warm cream. */
+  --paper:      #E4E5DD;
+  --paper-2:    #DBDCD1;
+  --paper-3:    #CFD2C5;
+  --paper-sunk: #C6CABC;
+
+  --ink:        #1B2420;
+  --ink-2:      #47534C;
+  --ink-3:      #6C7871;
+
+  --rule:       #97A194;
+  --rule-soft:  #BAC2B5;
+
+  --signal:      #C4560A;
+  --signal-lift: #E4750F;
+  --signal-wash: rgba(196, 86, 10, 0.13);
+
+  --control:      #1B6169;
+  --control-wash: rgba(27, 97, 105, 0.13);
+
+  --busy:      #9C3123;
+  --busy-wash: rgba(156, 49, 35, 0.13);
+
+  --idle:      #8B998F;
+  /* Occupancy cells need their own idle tone: it must sit clearly ABOVE the
+     panel it is drawn on in both themes, which --paper-sunk does not do in
+     the dark palette. */
+  --cell-idle: #C6CABC;
+
+  --sheet-max: 1180px;
+  --text-max:  67ch;
+
+  --step--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.83rem);
+  --step-0:  clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
+  --step-3:  clamp(2rem, 1.6rem + 2vw, 3.2rem);
+  --step-4:  clamp(2.6rem, 1.9rem + 3.4vw, 5rem);
+
+  --font-display: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  --font-body:    'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono:    'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+/* The unlit switch room. Redefine tokens only — never components. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:      #14181A;
+    --paper-2:    #1A2023;
+    --paper-3:    #222A2D;
+    --paper-sunk: #0E1214;
+
+    --ink:        #DBE0D7;
+    --ink-2:      #9DA9A1;
+    --ink-3:      #75827B;
+
+    --rule:       #3E4A4D;
+    --rule-soft:  #2B3336;
+
+    --signal:      #F0932F;
+    --signal-lift: #FFB25C;
+    --signal-wash: rgba(240, 147, 47, 0.16);
+
+    --control:      #4FB6BF;
+    --control-wash: rgba(79, 182, 191, 0.15);
+
+    --busy:      #DC6B58;
+    --busy-wash: rgba(220, 107, 88, 0.16);
+
+    --idle:      #4E5C56;
+    --cell-idle: #313A3D;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:      #14181A;
+  --paper-2:    #1A2023;
+  --paper-3:    #222A2D;
+  --paper-sunk: #0E1214;
+
+  --ink:        #DBE0D7;
+  --ink-2:      #9DA9A1;
+  --ink-3:      #75827B;
+
+  --rule:       #3E4A4D;
+  --rule-soft:  #2B3336;
+
+  --signal:      #F0932F;
+  --signal-lift: #FFB25C;
+  --signal-wash: rgba(240, 147, 47, 0.16);
+
+  --control:      #4FB6BF;
+  --control-wash: rgba(79, 182, 191, 0.15);
+
+  --busy:      #DC6B58;
+  --busy-wash: rgba(220, 107, 88, 0.16);
+
+  --idle:      #4E5C56;
+  --cell-idle: #313A3D;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------ *
+ * Type
+ * ------------------------------------------------------------------ */
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); letter-spacing: -0.01em; }
+
+p { margin: 0; max-width: var(--text-max); }
+
+strong { font-weight: 600; color: var(--ink); }
+
+em.term {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92em;
+  letter-spacing: 0.01em;
+}
+
+a { color: var(--signal); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 54ch;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.note {
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sheets
+ * ------------------------------------------------------------------ */
+
+.sheet {
+  position: relative;
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 8vw, 7rem) clamp(1.15rem, 4vw, 3rem);
+  border-top: 1px solid var(--rule-soft);
+}
+
+.sheet:first-of-type { border-top: 0; }
+
+.sheet__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+/* The drawing sheet's title block. Numbering is real here: call setup is an
+   ordered sequence and these sheets follow it. */
+.titleblock {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1.4rem;
+}
+
+.titleblock span { padding: 0.4rem 0.72rem; border-right: 1px solid var(--rule); }
+.titleblock span:last-child { border-right: 0; }
+.titleblock .sheetno { background: var(--ink); color: var(--paper); font-weight: 500; }
+
+/* ------------------------------------------------------------------ *
+ * Hero
+ * ------------------------------------------------------------------ */
+
+.hero {
+  min-height: min(92vh, 860px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.4rem, 3vw, 2.25rem);
+  border-top: 0;
+}
+
+.hero h1 {
+  font-size: var(--step-4);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+}
+
+.hero h1 .hl {
+  color: var(--signal);
+  display: block;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+
+.hero__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.5rem, 4vw, 3rem);
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.stat { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0; }
+.stat__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------ *
+ * Figures
+ * ------------------------------------------------------------------ */
+
+.figure {
+  margin: 0;
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+
+.figure__stage {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: clamp(0.85rem, 2.4vw, 1.6rem);
+}
+
+.figure__stage svg { display: block; width: 100%; height: auto; }
+
+.figure__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.7rem clamp(0.85rem, 2.4vw, 1.6rem);
+  border-top: 1px solid var(--rule-soft);
+  background: var(--paper-3);
+}
+
+figcaption {
+  padding: 0.75rem clamp(0.85rem, 2.4vw, 1.6rem);
+  border-top: 1px solid var(--rule-soft);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+figcaption b { color: var(--ink-2); font-weight: 600; font-family: var(--font-display); }
+
+/* ------------------------------------------------------------------ *
+ * Controls
+ * ------------------------------------------------------------------ */
+
+button {
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+button:hover { border-color: var(--ink-2); background: var(--paper-sunk); }
+
+button.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+button.primary:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+button[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: #fff; }
+
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+:where(button, input, select, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+label.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+}
+
+input[type="text"], select {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 0.42rem 0.55rem;
+  letter-spacing: 0.06em;
+}
+
+input[type="text"] { width: 11ch; }
+
+input[type="range"] { accent-color: var(--signal); width: min(220px, 45vw); }
+
+/* ------------------------------------------------------------------ *
+ * Legend
+ * ------------------------------------------------------------------ */
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.swatch { width: 15px; height: 3px; background: var(--idle); flex: none; }
+.swatch--signal  { background: var(--signal); height: 4px; }
+.swatch--control { background: var(--control); height: 0; border-top: 3px dashed var(--control); }
+.swatch--busy    { background: var(--busy); }
+
+/* ------------------------------------------------------------------ *
+ * Prose layout
+ * ------------------------------------------------------------------ */
+
+.prose { display: flex; flex-direction: column; gap: 1.15rem; }
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+
+@media (min-width: 940px) {
+  .cols--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cols--aside { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+
+/* A pulled-out claim. Used sparingly — three times in the whole document. */
+.claim {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-1);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 30ch;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--signal);
+}
+
+/* ------------------------------------------------------------------ *
+ * Data panels
+ * ------------------------------------------------------------------ */
+
+.panel {
+  border: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+
+.panel__head {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--paper-3);
+}
+
+.readout { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 0.7rem 0.85rem; }
+
+.readout dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  align-self: center;
+}
+
+.readout dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: right;
+  align-self: center;
+}
+
+/* Occupancy meter: form as well as number, so saturation reads at a glance. */
+.meter { display: block; height: 3px; background: var(--paper-sunk); margin-top: 0.28rem; grid-column: 1 / -1; }
+.meter i { display: block; height: 100%; background: var(--control); transition: width 200ms ease, background 200ms ease; }
+.meter i[data-hot="true"] { background: var(--busy); }
+
+/* ------------------------------------------------------------------ *
+ * Call log
+ * ------------------------------------------------------------------ */
+
+.log {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 0.55rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.log__row { display: grid; grid-template-columns: 5.5ch 1fr; gap: 0.7rem; align-items: baseline; }
+.log__t { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.log__text { color: var(--ink-2); }
+
+.log__row[data-tag="marker"]   .log__text { color: var(--control); }
+.log__row[data-tag="path"]     .log__text { color: var(--signal); }
+.log__row[data-tag="callback"] .log__text { color: var(--signal); font-weight: 500; }
+.log__row[data-tag="blocked"]  .log__text { color: var(--busy); }
+.log__row[data-tag="translate"].log__text,
+.log__row[data-tag="translate"] .log__text { color: var(--ink); }
+
+/* ------------------------------------------------------------------ *
+ * Steps
+ * ------------------------------------------------------------------ */
+
+.steps { display: flex; flex-direction: column; gap: 0; counter-reset: step; }
+
+.step {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0 1.15rem;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--rule-soft);
+  align-items: start;
+}
+
+.step:last-child { border-bottom: 1px solid var(--rule-soft); }
+
+.step__no {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+  padding-top: 0.28rem;
+}
+
+.step__body { display: flex; flex-direction: column; gap: 0.35rem; }
+.step__title { font-family: var(--font-display); font-weight: 600; font-size: var(--step-0); }
+.step__text { font-size: var(--step--1); color: var(--ink-2); line-height: 1.55; max-width: 60ch; }
+
+.step[data-active="true"] { background: var(--signal-wash); }
+.step[data-active="true"] .step__no { color: var(--signal); }
+
+/* ------------------------------------------------------------------ *
+ * Tables
+ * ------------------------------------------------------------------ */
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule-soft); }
+
+table { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
+
+th, td {
+  text-align: left;
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--rule-soft);
+  white-space: nowrap;
+}
+
+th {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+  font-weight: 400;
+  background: var(--paper-3);
+}
+
+td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Footer
+ * ------------------------------------------------------------------ */
+
+.colophon {
+  border-top: 1px solid var(--rule);
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1.15rem, 4vw, 3rem) 4rem;
+  max-width: var(--sheet-max);
+  margin: 0 auto;
+}
+
+.colophon ul { padding-left: 1.1rem; margin: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.colophon li { font-size: var(--step--1); color: var(--ink-3); line-height: 1.5; }
+
+/* ------------------------------------------------------------------ *
+ * SVG conventions
+ * ------------------------------------------------------------------ */
+
+.svg-rule    { stroke: var(--rule); fill: none; }
+.svg-soft    { stroke: var(--rule-soft); fill: none; }
+.svg-fill    { fill: var(--paper-3); }
+.svg-panel   { fill: var(--paper-2); }
+
+text {
+  font-family: var(--font-mono);
+  fill: var(--ink-3);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
+text.lbl   { fill: var(--ink-2); }
+text.lbl-b { fill: var(--ink); font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
+text.hot   { fill: var(--signal); }
+
+.wire        { stroke: var(--rule); stroke-width: 1; fill: none; }
+.wire--idle  { stroke: var(--idle); }
+.wire--busy  { stroke: var(--busy); stroke-width: 1.4; }
+.wire--live  { stroke: var(--signal); stroke-width: 2.4; stroke-linecap: round; }
+.wire--ctrl  { stroke: var(--control); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; }
+
+.xpt         { fill: var(--cell-idle); stroke: var(--rule-soft); stroke-width: 0.5; }
+.xpt--held   { fill: var(--busy); stroke: none; }
+.xpt--live   { fill: var(--signal); stroke: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+</style>
+
+<!-- ================================================================= -->
+<!-- HERO                                                              -->
+<!-- ================================================================= -->
+<header class="sheet hero">
+  <div class="sheet__head">
+    <p class="eyebrow">Western Electric · Bell Telephone Laboratories · in service 1948–1990s</p>
+    <h1>The select magnet<span class="hl">lets go.</span></h1>
+  </div>
+
+  <div class="hero__grid">
+    <div class="prose">
+      <p class="lede">
+        That is the whole trick, and everything else in a No. 5 Crossbar office is
+        built on top of it. This page is a working model of one: the frames, the
+        junctor grouping, and a marker that genuinely hunts for a path.
+      </p>
+      <p>
+        Nothing below is choreographed. The switching fabric is modelled link by
+        link, calls really seize registers and intraoffice trunks, and if you load
+        the office hard enough it will start blocking calls on its own — with the
+        reasons a switchman would have written on the trouble card.
+      </p>
+    </div>
+
+    <figure class="figure" style="margin:0">
+      <div class="figure__stage" id="hero-xpt"></div>
+      <div class="figure__bar" id="hero-xpt-bar"></div>
+      <figcaption id="hero-xpt-caption"></figcaption>
+    </figure>
+  </div>
+
+  <div class="hero__stats" id="hero-stats"></div>
+</header>
+
+<!-- ================================================================= -->
+<!-- SHEET 1 — THE CROSSPOINT                                          -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 1</span>
+      <span>The crosspoint</span>
+      <span>Select and hold</span>
+    </div>
+    <h2>Two magnets, and only one of them stays.</h2>
+  </div>
+
+  <div class="cols cols--aside">
+    <div class="prose">
+      <p>
+        A crossbar switch closes a contact in two stages, and it needs both. Five
+        <em class="term">select bars</em> run horizontally across the switch, each
+        able to rotate a few degrees in either direction — five bars, two
+        directions, ten levels. Each bar carries a set of flexible
+        <em class="term">select fingers</em>. Rotating a bar tilts every finger on
+        it at once, which chooses a level for the entire switch and closes
+        precisely nothing.
+      </p>
+      <p>
+        Then the <em class="term">hold magnet</em> at the foot of one vertical
+        operates. The vertical clamps, trapping that one finger between the holding
+        bar and the actuating card, and the contacts under it close — three pairs
+        for a 3-wire switch, tip, ring and sleeve; six on the trunk switches.
+      </p>
+      <p class="claim">
+        Now the select magnet releases, and the connection stays up.
+      </p>
+      <p>
+        The finger is flexible enough to bend and stay put while the bar springs
+        back to normal. From this moment the path is held by the hold magnet alone,
+        and the select bar — the expensive, shared, mechanically busy part — is
+        free to go and build somebody else's call. A single set of five bars can
+        set up connection after connection while dozens of held paths sit
+        underneath, untouched.
+      </p>
+      <p>
+        Everything the rest of this page describes is a consequence of that. The
+        marker can be shared across the whole office because it is only needed
+        during setup. The dial tone connection can be torn down mid-call and
+        rebuilt somewhere else. The office can be built from a small number of
+        very busy shared parts and a large number of cheap held ones.
+      </p>
+    </div>
+
+    <aside class="panel">
+      <div class="panel__head">Operating sequence</div>
+      <div class="steps" id="xpt-steps"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 2 — THE SWITCH                                              -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 2</span>
+      <span>The 200-point switch</span>
+      <span>10 levels × 20 verticals</span>
+    </div>
+    <h2>Two hundred crosspoints, ten magnets to reach them.</h2>
+    <p class="lede">
+      Click any crosspoint. Watch which parts move, and which parts let go
+      afterwards.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="switch-board"></div>
+    <div class="figure__bar">
+      <button type="button" id="switch-clear">Release all</button>
+      <span class="note mono" id="switch-readout"></span>
+    </div>
+    <figcaption>
+      <b>Try it:</b> close several crosspoints, then try a vertical that is already
+      held. It will refuse — a vertical has exactly one hold magnet, and once that
+      magnet is committed to a call, that vertical is spoken for until the call
+      ends. This single constraint is what makes a line busy, a junctor busy, and a
+      trunk busy: they are all just verticals whose hold magnets are already down.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Which axis is which matters</h3>
+      <p>
+        On a <em class="term">line switch</em>, the twenty verticals are subscriber
+        lines. A line's vertical is a wired fact about that line and never changes.
+        The ten levels are <em class="term">line links</em>, and the level is what
+        the marker gets to choose. Choosing a level is choosing a channel.
+      </p>
+      <p>
+        On a <em class="term">trunk switch</em> it is the other way round. Trunks
+        sit on the levels — sixteen 3-wire trunks across eight of the ten levels,
+        at appearances A and B — and the verticals are
+        <em class="term">trunk links</em>. Same mechanism, mirrored, because at one
+        end of the office you are concentrating many lines onto few links and at
+        the other you are expanding few links back out to many trunks.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Only one select magnet at a time</h3>
+      <p>
+        A switch may have only one select magnet operated at any moment. Operate
+        two and you would tilt two sets of fingers, and a hold magnet coming down
+        would trap both — a double connection, two calls shorted together.
+      </p>
+      <p>
+        So the select bars are a genuinely serial resource, and they are the reason
+        setup has to be fast. Holding is parallel and cheap; selecting is serial and
+        must be got out of the way. A marker that finished its work in under a
+        second was not a performance boast. It was the design constraint.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 3 — THE OFFICE                                              -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 3</span>
+      <span>The office</span>
+      <span>Junctor grouping</span>
+    </div>
+    <h2>Three links, and a cable rack that decides where they can go.</h2>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="office-schematic"></div>
+    <figcaption>
+      The modelled office: four line link frames and two trunk link frames. The
+      arithmetic closes exactly — 4 × 100 junctors leaving the line link frames
+      fills 2 × 200 junctor appearances on the trunk link frames with nothing
+      stranded, which is what makes the group sizes here honest rather than
+      approximate.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The path</h3>
+      <p>
+        A talking path crosses four crossbar switches and occupies three links:
+      </p>
+      <p class="mono note" style="line-height:1.9">
+        line → <b>[line switch]</b> → LINE LINK → <b>[junctor switch]</b> →
+        JUNCTOR → <b>[junctor switch]</b> → TRUNK LINK → <b>[trunk switch]</b> →
+        trunk
+      </p>
+      <p>
+        The first two switches live on the <em class="term">line link frame</em>,
+        which concentrates: two bays of ten 200-point switches, up to 590 lines
+        squeezed onto 100 junctors, because most lines are on hook most of the time.
+        The last two live on the <em class="term">trunk link frame</em>, which
+        expands the other way — 200 junctors in, 160 trunk terminals out.
+      </p>
+      <p>
+        In between sits the <em class="term">junctor grouping frame</em>, and the
+        important thing about it is that it does not switch anything. It is a rack
+        of cable. Each junctor is a fixed wire between one vertical of one line link
+        frame junctor switch and one vertical of one trunk link frame junctor
+        switch, soldered in place when the office was installed.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Ten channels, numbered 0 to 9</h3>
+      <p>
+        The junctor grouping keeps the junctor switch index the same at both ends: a
+        junctor leaving line link frame junctor switch 6 lands on trunk link frame
+        junctor switch 6. That is what makes a channel a channel. Channel 6 is
+        channel 6 the whole way across the building.
+      </p>
+      <p>
+        So from any line to any trunk there are ten numbered channels, and on each
+        channel the marker has a handful of pre-wired junctors and two trunk link
+        appearances to choose between. Which gives it exactly one hundred candidate
+        paths — and that number is the subject of the next sheet.
+      </p>
+      <p class="note">
+        The real thing scaled the same way: offices ran 10 × 20, then 20 × 40, then
+        30 × 60 trunk link frames to line link frames. Late in the system's life the
+        largest offices added auxiliary line link frames so a marker that failed to
+        find a path on the first try could borrow its mate's junctors.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 4 — THE PATH HUNT                                           -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 4</span>
+      <span>The path hunt</span>
+      <span>Conditional selection</span>
+    </div>
+    <h2>A hundred paths, considered at the same instant.</h2>
+    <p class="lede">
+      This is the thing crossbar has and step-by-step does not, and it is worth
+      being precise about why it matters.
+    </p>
+  </div>
+
+  <div class="cols cols--aside">
+    <figure class="figure">
+      <div class="figure__stage" id="hunt-ladder"></div>
+      <div class="figure__bar">
+        <button type="button" class="primary" id="hunt-run">Hunt a path</button>
+        <button type="button" id="hunt-load">Add traffic</button>
+        <button type="button" id="hunt-reset">Clear the office</button>
+        <span class="legend">
+          <span class="legend__item"><span class="swatch"></span>Idle</span>
+          <span class="legend__item"><span class="swatch swatch--busy"></span>Held</span>
+          <span class="legend__item"><span class="swatch swatch--signal"></span>Chosen</span>
+        </span>
+      </div>
+      <figcaption id="hunt-caption">
+        Each row is one channel; each cell is one real link. The marker does not
+        read this list from the top. Every cell is tested at the same moment by
+        relay logic, and only a path whose three links are <em>all</em> idle is
+        eligible.
+      </figcaption>
+    </figure>
+
+    <div class="prose">
+      <h3>Why step-by-step could not do this</h3>
+      <p>
+        A step office lets the dialled digits drive the mechanism directly. Each
+        selector grabs the first idle outlet it finds and steps forward, committing
+        to that link before it knows anything about the next one. Walk into a dead
+        end and the call fails — even when a perfectly good path existed one
+        selector over.
+      </p>
+      <p>
+        The marker inverts it. It tests the line link, the junctor and the trunk
+        link <strong>together</strong>, across every channel simultaneously, and
+        only closes crosspoints once it has a complete end-to-end path in hand. It
+        never commits to a link it might have to abandon.
+      </p>
+      <p class="claim">
+        The marker never takes a first step it might regret.
+      </p>
+      <p>
+        Press <b>Add traffic</b> and watch cells go red. Individual channels drop
+        out of contention while their line links or junctors are held elsewhere, and
+        the marker simply routes around them. Keep going and the count in the
+        right-hand column falls toward zero; when it gets there, the call is
+        blocked — not because the office is out of trunks, but because it is out of
+        ways to reach one.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 5 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 5</span>
+      <span>An intraoffice call</span>
+      <span>End to end</span>
+    </div>
+    <h2>One call, and the moment it throws its own path away.</h2>
+    <p class="lede">
+      A subscriber on this office calling another subscriber on this office — the
+      most common call a community dial office ever handled, and the most expensive
+      one it could carry.
+    </p>
+  </div>
+
+  <div class="cols cols--aside">
+    <div>
+      <figure class="figure">
+        <div class="figure__stage" id="call-ladder"></div>
+        <div class="figure__bar">
+          <label class="field">
+            From
+            <input type="text" id="call-from" value="" spellcheck="false" aria-label="Calling directory number">
+          </label>
+          <label class="field">
+            To
+            <input type="text" id="call-to" value="" spellcheck="false" aria-label="Called directory number">
+          </label>
+          <button type="button" class="primary" id="call-place">Place the call</button>
+          <button type="button" id="call-random">Random pair</button>
+        </div>
+        <figcaption>
+          The ladder shows whichever hunt the marker is performing at that instant —
+          first to an originating register, then to an intraoffice trunk, then from
+          that trunk to the called line.
+        </figcaption>
+      </figure>
+
+      <div class="panel" style="margin-top:1.25rem">
+        <div class="panel__head">Marker record</div>
+        <div class="log" id="call-log"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="panel__head">Sequence</div>
+      <div class="steps" id="call-steps"></div>
+    </aside>
+  </div>
+
+  <div class="cols cols--split" style="margin-top:2.5rem">
+    <div class="prose">
+      <h3>The call-back principle</h3>
+      <p>
+        Watch what happens between the last dialled digit and the first ring. The
+        completing marker does not extend the connection the caller has been sitting
+        on. It <strong>tears that path down</strong> — line link, junctor, trunk
+        link, register and all — and then builds a fresh path to an intraoffice
+        trunk.
+      </p>
+      <p>
+        It looks wasteful and it is the opposite. The concentrating path from a line
+        to a register is held throughout dialling, and dialling is by an enormous
+        margin the slowest part of a call: ten seconds of a human turning a dial
+        against the marker's few hundred milliseconds. Those links are the scarcest
+        thing in the building, and a dial tone connection is not worth holding one
+        second longer than the digits take to arrive.
+      </p>
+      <p>
+        So 5XB gives them back the instant the register is done, and the links go
+        straight back into service while the call itself is still being set up.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Why an intraoffice call costs double</h3>
+      <p>
+        The fabric cannot fold back on itself. A path runs from a line link frame to
+        a trunk link frame, and that is the only direction it goes — so a call that
+        starts and ends on subscriber lines has to cross the whole fabric twice,
+        turning around at an <em class="term">intraoffice trunk</em> that sits on the
+        trunk link frame with two appearances, A and B.
+      </p>
+      <p>
+        One intraoffice call therefore burns two line links, two junctors, two trunk
+        links and two trunk terminals. It is the most expensive call this office can
+        carry, and in a residential exchange it is also the most common — which is
+        exactly why the intraoffice trunk group in this model is the largest group on
+        the frames.
+      </p>
+      <p class="note">
+        Number group translation happens in here too. The marker hands the called
+        number to a number group frame — a field of hand-wired cross-connections,
+        one frame per thousand directory numbers — and gets back a line equipment
+        location. Changing a subscriber's number meant moving a wire.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 6 — TRAFFIC                                                 -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 6</span>
+      <span>Traffic</span>
+      <span>Grade of service</span>
+    </div>
+    <h2>Load it until it breaks.</h2>
+    <p class="lede">
+      Every link in the building, one cell each. Run the office and watch which
+      part gives out first.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="traffic-boards"></div>
+    <div class="figure__bar">
+      <button type="button" class="primary" id="traffic-run">Run</button>
+      <label class="field">
+        Offered load
+        <input type="range" id="traffic-load" min="0.5" max="20" step="0.5" value="2.5">
+        <span class="mono" id="traffic-load-value" style="min-width:12ch"></span>
+      </label>
+      <button type="button" id="traffic-reset">Reset</button>
+    </div>
+    <figcaption>
+      Calls per line per hour. A quiet evening is around 1; this office is
+      engineered for a busy hour near 2.5, where 100 intraoffice trunks carry about
+      86 erlangs at a one-percent grade of service. Past that you are watching a
+      real exchange fail in the order a real one would.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="panel">
+      <div class="panel__head">Office record</div>
+      <dl class="readout" id="traffic-readout"></dl>
+    </div>
+    <div class="panel">
+      <div class="panel__head">Why calls failed</div>
+      <div class="tablewrap" style="border:0">
+        <table>
+          <thead><tr><th>Cause</th><th style="text-align:right">Calls</th></tr></thead>
+          <tbody id="traffic-failures">
+            <tr><td colspan="2" style="color:var(--ink-3)">No failures yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose" style="margin-top:2.5rem">
+    <h3>The failure you will see first is not the one you expect</h3>
+    <p>
+      Push the load up and the office does not run out of junctors. It runs out of
+      <em class="term">intraoffice trunks</em>, and it does so while the junctor
+      field is still visibly half idle. That is not a modelling artefact — it falls
+      straight out of the frame dimensions. A trunk link frame terminates 200
+      junctors but only 160 trunks, and an intraoffice call eats two of those
+      terminals against two junctors. The trunk switches are simply the tighter
+      resource for intraoffice traffic.
+    </p>
+    <p>
+      Keep pushing and the character of the failure changes. Registers start running
+      short, so callers stop getting dial tone at all — the office fails before it
+      has even heard what number you wanted. Then genuine path blocking appears:
+      idle trunks the marker cannot reach, which is the failure the whole
+      conditional-selection scheme exists to postpone. Watching those three
+      failure modes arrive in that order is a fair picture of what a saturated
+      crossbar office actually felt like from the subscriber's end.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- COLOPHON                                                          -->
+<!-- ================================================================= -->
+<footer class="colophon">
+  <div class="cols cols--split">
+    <div class="prose">
+      <h3>What is modelled, and what is not</h3>
+      <p class="note">
+        The fabric, the junctor grouping, the path hunt, marker seizure and holding
+        times, number group translation, the call-back, and intraoffice call
+        processing are all modelled at the link level. Calls really contend for real
+        resources, and the blocking on Sheet 6 emerges from that contention rather
+        than from a script.
+      </p>
+      <p class="note">
+        Not modelled: relay-by-relay marker internals, sender and incoming register
+        MF signalling, AMA recording, ringing selection and party-line frequency
+        coding, coin control, PBX line hunting, and the outgoing and incoming trunk
+        call flows — the trunk groups exist on the frames and occupy terminals, but
+        only intraoffice calls are processed end to end.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Where the sources disagree</h3>
+      <ul>
+        <li>
+          Line link frame capacity is quoted as 290 lines, but the itemised
+          breakdown given alongside it — 90 lines from the mixed bay, 190 from the
+          plain line switch bay, ten no-test verticals — sums to 280. This model
+          follows the itemised figure.
+        </li>
+        <li>
+          With twenty line switches and ten junctor switches per frame, the exact
+          multipling of line link appearances is not spelled out in the sources
+          consulted. This model has line switch <i>N</i> and switch <i>N</i>+10
+          share each junctor switch appearance, so they contend for it.
+        </li>
+        <li>
+          Junctor grouping is described as "approximately equal groups". The
+          modelled office divides evenly because its dimensions happen to allow it.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="note" style="margin-top:2rem">
+    Built from the published Bell System descriptions of the No. 5 Crossbar
+    switching system. Engine and diagrams are original work; the arithmetic is
+    checked by a test suite that verifies path exhaustion, link recovery, and that
+    blocking emerges from load.
+  </p>
+</footer>
+
+<script>
+/* ===== src/engine/config.js ===== */
+/*
+ * No. 5 Crossbar — office configuration.
+ *
+ * Dimensions here follow the published Bell System descriptions of the 5XB
+ * line link and trunk link frames. See README.md for sourcing and for the two
+ * places where sources disagree and we had to pick.
+ *
+ * The default office is 4 line link frames x 2 trunk link frames. That is a
+ * small office, but the arithmetic closes exactly:
+ *
+ *     4 LLF x 100 junctors each  = 400 junctors
+ *     2 TLF x 200 junctors each  = 400 junctor appearances
+ *
+ * so every junctor has a home on both ends with nothing stranded, which keeps
+ * the junctor grouping honest instead of hand-waved.
+ */
+(function (XB) {
+  'use strict';
+
+  var config = {
+    officeName: 'MEDIA',
+    officeCode: '634',
+
+    // --- Frame counts -----------------------------------------------------
+    // Real offices ran 10x20, then 20x40, then 30x60 (TLF x LLF).
+    lineLinkFrames: 4,
+    trunkLinkFrames: 2,
+
+    // --- Crossbar switch geometry ----------------------------------------
+    // The 200-point switch: 10 horizontal levels x 20 verticals.
+    // Five select bars, each rotating up or down, reach the 10 levels.
+    // One hold magnet per vertical.
+    levelsPerSwitch: 10,
+    verticalsPerSwitch: 20,
+    selectBarsPerSwitch: 5,
+
+    // --- Line Link Frame --------------------------------------------------
+    // Two bays of ten 200-point 3-wire switches.
+    //
+    // Bay 0 switches have their horizontals cut in half, which splits each
+    // switch into a line switch and a junctor switch:
+    //   verticals  0-9   junctor switch half -> 10 junctors  (100 per frame)
+    //   verticals 10-18  line switch half    ->  9 lines     ( 90 per frame)
+    //   vertical  19     "no test" vertical
+    //
+    // Bay 1 switches are plain line switches:
+    //   verticals  0-18  lines                                (190 per frame)
+    //   vertical  19     "no test" vertical
+    lineSwitchesPerLLF: 20,          // ten per bay, two bays
+    junctorSwitchesPerLLF: 10,       // the split halves of the bay 0 switches
+    junctorsPerJunctorSwitch: 10,    // ten junctors on ten verticals
+    // -> 100 junctors per line link frame
+
+    // --- Trunk Link Frame -------------------------------------------------
+    // Ten junctor switches with horizontals split in half: 200 junctors and
+    // 200 trunk links. Ten 6-wire trunk switches: sixteen trunks on eight of
+    // the ten levels, two 3-wire trunks per level at appearances A and B.
+    //
+    // Note the mirror: on a line switch, lines sit on verticals and the free
+    // choice is the level. On a trunk switch it is the other way round --
+    // trunks sit on levels, and the verticals are the trunk links.
+    trunkSwitchesPerTLF: 10,
+    junctorSwitchesPerTLF: 10,
+    trunkLevelsPerTrunkSwitch: 8,    // levels 8 and 9 reserved
+    appearancesPerTrunkLevel: 2,     // A and B
+    // -> 160 trunk terminals per trunk link frame
+
+    // --- Common control ---------------------------------------------------
+    // A marker group served up to 20,000 numbers. Markers came as combined,
+    // dial tone, or completing; larger 1960s offices split them so a cheap
+    // dial tone marker handled the (very common) job of getting a line to a
+    // register, leaving the expensive completing markers free.
+    markers: [
+      { id: 'DTM 0', kind: 'dialTone' },
+      { id: 'DTM 1', kind: 'dialTone' },
+      { id: 'CM 0', kind: 'completing' },
+      { id: 'CM 1', kind: 'completing' }
+    ],
+
+    // "The marker normally completes each of its various functions in less
+    // than one second." These are the modelled holding times, in ms.
+    timing: {
+      markerDialToneJob: 400,
+      markerCompletingJob: 700,
+      numberGroupLookup: 120,
+      interdigit: 700,
+      ringingCycle: 6000,
+      answerDelayMin: 2000,
+      answerDelayMax: 12000,
+      conversationMin: 20000,
+      conversationMax: 180000
+    },
+
+    // --- Terminal mix on the trunk link frames ----------------------------
+    // Originating registers came in groups of ten, one assigned to each level.
+    // Intraoffice trunks need two trunk terminals apiece -- the call crosses
+    // the fabric twice, out to the trunk and back in to the called line.
+    // These are engineered against the office's traffic, the way a real trunk
+    // group was. The two trunk link frames offer 320 terminals and this mix
+    // spends all 320 exactly:
+    //     40 registers + 100 intraoffice (200 terminals) + 50 out + 30 in
+    //
+    // The intraoffice group is the big one on purpose. An intraoffice call is
+    // the most expensive kind of call this office can carry -- two terminals,
+    // two junctors, two trunk links, two line links -- and a residential
+    // office is mostly intraoffice calls.
+    terminals: {
+      originatingRegisters: 40,
+      intraofficeTrunks: 100,       // consumes 200 terminals (two appearances)
+      outgoingTrunks: 50,
+      incomingTrunks: 30
+    },
+
+    // --- Numbering --------------------------------------------------------
+    // A number group frame serves 1000 consecutive directory numbers.
+    firstStationNumber: 1000,
+    numberGroupSize: 1000,
+
+    // Class of service. A frame could serve at most thirty classes.
+    classesOfService: [
+      { code: 'FR', name: 'Flat rate individual', weight: 62 },
+      { code: 'MR', name: 'Message rate individual', weight: 18 },
+      { code: '2P', name: 'Two-party', weight: 10 },
+      { code: 'PBX', name: 'PBX trunk, hunting', weight: 6 },
+      { code: 'COIN', name: 'Coin, dial tone first', weight: 4 }
+    ]
+  };
+
+  // Derived counts, computed once so the UI and the engine never disagree.
+  config.derived = (function (c) {
+    var linesPerBay0Switch = 9;
+    var linesPerBay1Switch = 19;
+    var linesPerLLF =
+      linesPerBay0Switch * (c.lineSwitchesPerLLF / 2) +
+      linesPerBay1Switch * (c.lineSwitchesPerLLF / 2);
+
+    var junctorsPerLLF = c.junctorSwitchesPerLLF * c.junctorsPerJunctorSwitch;
+    var trunksPerTLF =
+      c.trunkSwitchesPerTLF * c.trunkLevelsPerTrunkSwitch * c.appearancesPerTrunkLevel;
+
+    return {
+      linesPerBay0Switch: linesPerBay0Switch,
+      linesPerBay1Switch: linesPerBay1Switch,
+      linesPerLLF: linesPerLLF,                                  // 280
+      totalLines: linesPerLLF * c.lineLinkFrames,                // 1120
+      junctorsPerLLF: junctorsPerLLF,                            // 100
+      totalJunctors: junctorsPerLLF * c.lineLinkFrames,          // 400
+      junctorsPerGroup: junctorsPerLLF / c.trunkLinkFrames,      // 50
+      trunksPerTLF: trunksPerTLF,                                // 160
+      totalTrunkTerminals: trunksPerTLF * c.trunkLinkFrames,     // 320
+      trunkLinksPerTLF: c.trunkSwitchesPerTLF * c.verticalsPerSwitch, // 200
+      // Ten channels, numbered 0-9, from any line to any trunk.
+      channels: c.junctorSwitchesPerLLF
+    };
+  })(config);
+
+  XB.config = config;
+})(window.XB = window.XB || {});
+
+/* ===== src/engine/fabric.js ===== */
+/*
+ * No. 5 Crossbar — the switching fabric.
+ *
+ * Builds the frames, wires the junctor grouping, and tracks what is held.
+ *
+ * A talking path from a line to a trunk crosses four switches and occupies
+ * three links:
+ *
+ *   line -[line switch]- LINE LINK -[junctor switch]- JUNCTOR
+ *        -[junctor switch]- TRUNK LINK -[trunk switch]- trunk
+ *        \______ line link frame ______/ \______ trunk link frame ______/
+ *
+ * The three links are the scarce things. Everything the marker does when it
+ * hunts a path is about finding three of them that are idle at the same time.
+ */
+(function (XB) {
+  'use strict';
+
+  var IDLE = 0;
+  var BUSY = 1;
+
+  /* ------------------------------------------------------------------ *
+   * Line equipment
+   * ------------------------------------------------------------------ */
+
+  function pickClassOfService(cfg, rnd) {
+    var total = 0, i;
+    for (i = 0; i < cfg.classesOfService.length; i++) {
+      total += cfg.classesOfService[i].weight;
+    }
+    var roll = rnd() * total;
+    for (i = 0; i < cfg.classesOfService.length; i++) {
+      roll -= cfg.classesOfService[i].weight;
+      if (roll <= 0) return cfg.classesOfService[i].code;
+    }
+    return cfg.classesOfService[0].code;
+  }
+
+  /*
+   * Line equipment locations. A line lives on a vertical of a line switch:
+   * the frame, the switch, and the vertical are wired facts about that line
+   * and never change. What the marker gets to choose is the LEVEL, and the
+   * level is the line link -- which junctor switch this call will use.
+   */
+  function buildLines(office, cfg, rnd) {
+    var d = cfg.derived;
+    var lines = [];
+    var station = cfg.firstStationNumber;
+
+    for (var f = 0; f < cfg.lineLinkFrames; f++) {
+      for (var sw = 0; sw < cfg.lineSwitchesPerLLF; sw++) {
+        var bay = sw < cfg.lineSwitchesPerLLF / 2 ? 0 : 1;
+        // Bay 0 switches give their low ten verticals to the junctor switch
+        // half, so lines start at vertical 10 there.
+        var firstVertical = bay === 0 ? 10 : 0;
+        var count = bay === 0 ? d.linesPerBay0Switch : d.linesPerBay1Switch;
+
+        for (var n = 0; n < count; n++) {
+          var vertical = firstVertical + n;
+          var line = {
+            id: lines.length,
+            llf: f,
+            lineSwitch: sw,
+            bay: bay,
+            vertical: vertical,
+            dn: cfg.officeCode + '-' + station,
+            station: station,
+            cos: pickClassOfService(cfg, rnd),
+            state: 'idle',       // idle | originating | dialing | ringing | talking
+            call: null
+          };
+          lines.push(line);
+          station++;
+        }
+      }
+    }
+    return lines;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Junctor grouping
+   * ------------------------------------------------------------------ */
+
+  /*
+   * "The 100 junctors from each line link frame are divided into approximately
+   * equal groups, with one group from each line link frame going to each trunk
+   * link frame."
+   *
+   * Nothing chooses a junctor's endpoints at call time. The cable does. A
+   * junctor is a fixed wire between one vertical of one LLF junctor switch and
+   * one vertical of one TLF junctor switch, and the marker's only freedom is
+   * which of the pre-wired junctors it lights up.
+   *
+   * We keep the junctor switch INDEX the same on both ends: a junctor leaving
+   * LLF junctor switch 6 lands on TLF junctor switch 6. That is what makes a
+   * channel a channel -- channel 6 is channel 6 the whole way across the
+   * office, which is why any line can reach any trunk over ten numbered
+   * channels.
+   */
+  function buildJunctors(office, cfg) {
+    var d = cfg.derived;
+    var junctors = [];
+    var tlfVerticalCursor = [];
+    for (var t = 0; t < cfg.trunkLinkFrames; t++) {
+      tlfVerticalCursor.push(new Array(cfg.junctorSwitchesPerTLF).fill(0));
+    }
+
+    var perFrameGroup = d.junctorsPerGroup;                 // 50
+    var perSwitchGroup = perFrameGroup / cfg.junctorSwitchesPerLLF; // 5
+
+    for (var f = 0; f < cfg.lineLinkFrames; f++) {
+      for (var js = 0; js < cfg.junctorSwitchesPerLLF; js++) {
+        for (var v = 0; v < cfg.junctorsPerJunctorSwitch; v++) {
+          // Verticals of this junctor switch are dealt out to trunk link
+          // frames in equal blocks: with two TLFs, verticals 0-4 go to TLF 0
+          // and verticals 5-9 go to TLF 1.
+          var tlf = Math.floor(v / perSwitchGroup);
+          if (tlf >= cfg.trunkLinkFrames) tlf = cfg.trunkLinkFrames - 1;
+
+          var tlfVertical = tlfVerticalCursor[tlf][js]++;
+
+          junctors.push({
+            id: junctors.length,
+            llf: f,
+            llfJunctorSwitch: js,
+            llfVertical: v,
+            tlf: tlf,
+            tlfJunctorSwitch: js,      // channel identity preserved end to end
+            tlfVertical: tlfVertical,
+            channel: js,
+            state: IDLE,
+            call: null
+          });
+        }
+      }
+    }
+    return junctors;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Trunk link frame terminals
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Trunks, originating registers, and intraoffice trunks all terminate the
+   * same way: on a level of a trunk switch, at appearance A or B. To the
+   * fabric they are indistinguishable. Only the marker cares what is on the
+   * other end.
+   *
+   * An intraoffice trunk takes TWO terminals, because an intraoffice call goes
+   * out across the fabric to the trunk and then back in across the fabric to
+   * the called line. It is the one call type that pays the fabric twice.
+   */
+  function buildTerminals(office, cfg) {
+    var terminals = [];
+    var slots = [];
+    var t, sw, lv, ap;
+
+    for (t = 0; t < cfg.trunkLinkFrames; t++) {
+      for (sw = 0; sw < cfg.trunkSwitchesPerTLF; sw++) {
+        for (lv = 0; lv < cfg.trunkLevelsPerTrunkSwitch; lv++) {
+          for (ap = 0; ap < cfg.appearancesPerTrunkLevel; ap++) {
+            slots.push({ tlf: t, trunkSwitch: sw, level: lv, appearance: ap });
+          }
+        }
+      }
+    }
+
+    var cursor = 0;
+    function take(kind, group) {
+      if (cursor >= slots.length) return null;
+      var s = slots[cursor++];
+      var term = {
+        id: terminals.length,
+        kind: kind,               // register | intraoffice | outgoing | incoming | spare
+        group: group || null,
+        tlf: s.tlf,
+        trunkSwitch: s.trunkSwitch,
+        level: s.level,
+        appearance: s.appearance,
+        mate: null,
+        state: IDLE,
+        call: null
+      };
+      terminals.push(term);
+      return term;
+    }
+
+    var i;
+    // Originating registers came in groups of ten, one to each level.
+    for (i = 0; i < cfg.terminals.originatingRegisters; i++) {
+      take('register', 'OR ' + Math.floor(i / 10));
+    }
+    // Intraoffice trunks: two terminals, cross-linked as mates.
+    for (i = 0; i < cfg.terminals.intraofficeTrunks; i++) {
+      var a = take('intraoffice', 'IT ' + i);
+      var b = take('intraoffice', 'IT ' + i);
+      if (a && b) { a.mate = b.id; b.mate = a.id; a.side = 'A'; b.side = 'B'; }
+    }
+    for (i = 0; i < cfg.terminals.outgoingTrunks; i++) take('outgoing', 'OG');
+    for (i = 0; i < cfg.terminals.incomingTrunks; i++) take('incoming', 'IC');
+    while (cursor < slots.length) take('spare', null);
+
+    return terminals;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Link occupancy
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Line links: one per (line switch, level). A level is a single conductor
+   * running the width of the switch, so all twenty verticals on a line switch
+   * contend for the same ten line links.
+   *
+   * With twenty line switches but only ten junctor switches, two line switches
+   * share each junctor switch appearance -- switch N and switch N+10 both
+   * reach junctor switch J over the same appearance and cannot both use it.
+   * (Sources describe the split but not the exact multipling; this is our
+   * reading. See README.)
+   */
+  function lineLinkIndex(cfg, lineSwitch, level) {
+    return lineSwitch * cfg.levelsPerSwitch + level;
+  }
+
+  function trunkLinkIndex(cfg, trunkSwitch, vertical) {
+    return trunkSwitch * cfg.verticalsPerSwitch + vertical;
+  }
+
+  /*
+   * A trunk switch vertical is a trunk link, and which junctor switch it
+   * reaches is wired: vertical v serves junctor switch (v mod 10). The two
+   * verticals v and v+10 are the A and B trunk links for that junctor switch,
+   * which is exactly why the marker has two trunk link choices per channel.
+   */
+  function trunkLinksForChannel(cfg, channel) {
+    var out = [];
+    for (var half = 0; half < cfg.verticalsPerSwitch / cfg.junctorSwitchesPerTLF; half++) {
+      out.push(channel + half * cfg.junctorSwitchesPerTLF);
+    }
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Build
+   * ------------------------------------------------------------------ */
+
+  function build(cfg, rnd) {
+    cfg = cfg || XB.config;
+    rnd = rnd || Math.random;
+
+    var office = {
+      cfg: cfg,
+      lines: null,
+      junctors: null,
+      terminals: null,
+      lineLinkBusy: [],
+      trunkLinkBusy: [],
+      markers: [],
+      calls: [],
+      nextCallId: 1,
+      clock: 0,
+      stats: { attempts: 0, completed: 0, blocked: 0, markerQueued: 0, reasons: {} }
+    };
+
+    var f, t;
+    for (f = 0; f < cfg.lineLinkFrames; f++) {
+      office.lineLinkBusy.push(
+        new Uint8Array(cfg.lineSwitchesPerLLF * cfg.levelsPerSwitch)
+      );
+    }
+    for (t = 0; t < cfg.trunkLinkFrames; t++) {
+      office.trunkLinkBusy.push(
+        new Uint8Array(cfg.trunkSwitchesPerTLF * cfg.verticalsPerSwitch)
+      );
+    }
+
+    office.lines = buildLines(office, cfg, rnd);
+    office.junctors = buildJunctors(office, cfg);
+    office.terminals = buildTerminals(office, cfg);
+
+    office.markers = cfg.markers.map(function (m, i) {
+      return {
+        id: m.id, kind: m.kind, index: i,
+        state: IDLE, job: null, busyUntil: 0,
+        seizures: 0, totalHoldMs: 0
+      };
+    });
+
+    // Directory number -> line. This is the number group frame: in the real
+    // office it is a field of cross-connections, a translation table you could
+    // walk up to and rewire with a soldering iron.
+    office.numberGroups = {};
+    office.lines.forEach(function (line) {
+      var group = Math.floor(line.station / cfg.numberGroupSize);
+      if (!office.numberGroups[group]) office.numberGroups[group] = {};
+      office.numberGroups[group][line.station] = line.id;
+    });
+
+    // Index for fast lookup by physical position.
+    office.lineAt = {};
+    office.lines.forEach(function (line) {
+      office.lineAt[line.llf + ':' + line.lineSwitch + ':' + line.vertical] = line.id;
+    });
+
+    return office;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Occupancy helpers
+   * ------------------------------------------------------------------ */
+
+  function isLineLinkIdle(office, llf, lineSwitch, level) {
+    var cfg = office.cfg;
+    var idx = lineLinkIndex(cfg, lineSwitch, level);
+    if (office.lineLinkBusy[llf][idx]) return false;
+    // The shared junctor switch appearance: switch N and N+10 collide.
+    var half = cfg.lineSwitchesPerLLF / 2;
+    var partner = lineSwitch < half ? lineSwitch + half : lineSwitch - half;
+    var partnerIdx = lineLinkIndex(cfg, partner, level);
+    return !office.lineLinkBusy[llf][partnerIdx];
+  }
+
+  function holdLineLink(office, llf, lineSwitch, level) {
+    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, level)] = BUSY;
+  }
+
+  function releaseLineLink(office, llf, lineSwitch, level) {
+    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, level)] = IDLE;
+  }
+
+  function isTrunkLinkIdle(office, tlf, trunkSwitch, vertical) {
+    return !office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)];
+  }
+
+  function holdTrunkLink(office, tlf, trunkSwitch, vertical) {
+    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)] = BUSY;
+  }
+
+  function releaseTrunkLink(office, tlf, trunkSwitch, vertical) {
+    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)] = IDLE;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Counters for the status rail
+   * ------------------------------------------------------------------ */
+
+  function census(office) {
+    var cfg = office.cfg;
+    var out = {
+      junctorsBusy: 0, junctorsTotal: office.junctors.length,
+      lineLinksBusy: 0, lineLinksTotal: 0,
+      trunkLinksBusy: 0, trunkLinksTotal: 0,
+      registersBusy: 0, registersTotal: 0,
+      intraofficeBusy: 0, intraofficeTotal: 0,
+      linesBusy: 0, linesTotal: office.lines.length,
+      markersBusy: 0, markersTotal: office.markers.length
+    };
+    var i, j;
+
+    for (i = 0; i < office.junctors.length; i++) {
+      if (office.junctors[i].state) out.junctorsBusy++;
+    }
+    for (i = 0; i < office.lineLinkBusy.length; i++) {
+      out.lineLinksTotal += office.lineLinkBusy[i].length;
+      for (j = 0; j < office.lineLinkBusy[i].length; j++) {
+        if (office.lineLinkBusy[i][j]) out.lineLinksBusy++;
+      }
+    }
+    for (i = 0; i < office.trunkLinkBusy.length; i++) {
+      out.trunkLinksTotal += office.trunkLinkBusy[i].length;
+      for (j = 0; j < office.trunkLinkBusy[i].length; j++) {
+        if (office.trunkLinkBusy[i][j]) out.trunkLinksBusy++;
+      }
+    }
+    for (i = 0; i < office.terminals.length; i++) {
+      var term = office.terminals[i];
+      if (term.kind === 'register') {
+        out.registersTotal++;
+        if (term.state) out.registersBusy++;
+      } else if (term.kind === 'intraoffice') {
+        out.intraofficeTotal++;
+        if (term.state) out.intraofficeBusy++;
+      }
+    }
+    for (i = 0; i < office.lines.length; i++) {
+      if (office.lines[i].state !== 'idle') out.linesBusy++;
+    }
+    for (i = 0; i < office.markers.length; i++) {
+      if (office.markers[i].state) out.markersBusy++;
+    }
+    return out;
+  }
+
+  XB.Fabric = {
+    IDLE: IDLE,
+    BUSY: BUSY,
+    build: build,
+    lineLinkIndex: lineLinkIndex,
+    trunkLinkIndex: trunkLinkIndex,
+    trunkLinksForChannel: trunkLinksForChannel,
+    isLineLinkIdle: isLineLinkIdle,
+    holdLineLink: holdLineLink,
+    releaseLineLink: releaseLineLink,
+    isTrunkLinkIdle: isTrunkLinkIdle,
+    holdTrunkLink: holdTrunkLink,
+    releaseTrunkLink: releaseTrunkLink,
+    census: census
+  };
+})(window.XB = window.XB || {});
+
+/* ===== src/engine/marker.js ===== */
+/*
+ * No. 5 Crossbar — the marker.
+ *
+ * The marker is the reason crossbar beat step-by-step. A step office walks the
+ * dialled digits straight into the mechanism, committing to each link before it
+ * knows whether the next one is free; if it walks into a dead end, the call
+ * fails even though a perfectly good path existed one selector over.
+ *
+ * The marker does the opposite. It looks at EVERY candidate path at once --
+ * line link, junctor, and trunk link tested together, in parallel, by relay
+ * logic -- and only then closes one. This is conditional selection, and this
+ * file is where it lives.
+ *
+ * The marker is also the most expensive thing in the office, so it is shared:
+ * a handful of them serve twenty thousand numbers. A marker is seized, works
+ * for well under a second, and drops out. Nothing about a marker stays with a
+ * call once the path is closed. The crosspoints hold themselves.
+ */
+(function (XB) {
+  'use strict';
+
+  var Fabric = XB.Fabric;
+
+  /* ------------------------------------------------------------------ *
+   * The path hunt
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Enumerate every path from a line to one terminal, marking each link idle
+   * or busy. The UI draws this whole set -- that picture, all candidates lit
+   * at once with the busy ones dropping out, IS conditional selection, and it
+   * is the thing worth showing.
+   *
+   * Candidate count per terminal:
+   *   10 channels x 5 junctors in the group x 2 trunk link appearances = 100
+   */
+  function enumeratePaths(office, line, terminal) {
+    var cfg = office.cfg;
+    var candidates = [];
+
+    for (var channel = 0; channel < cfg.derived.channels; channel++) {
+      // Link 1 -- the line link. The line's switch is fixed; the level is the
+      // marker's choice, and the level IS the channel.
+      var lineLinkIdle = Fabric.isLineLinkIdle(
+        office, line.llf, line.lineSwitch, channel
+      );
+
+      // Link 2 -- the junctor. Pre-wired: only junctors that leave this line
+      // link frame on this channel and land on the right trunk link frame are
+      // even in the running.
+      var junctorChoices = [];
+      for (var j = 0; j < office.junctors.length; j++) {
+        var junctor = office.junctors[j];
+        if (junctor.llf !== line.llf) continue;
+        if (junctor.channel !== channel) continue;
+        if (junctor.tlf !== terminal.tlf) continue;
+        junctorChoices.push(junctor);
+      }
+
+      // Link 3 -- the trunk link. Two verticals on the terminal's trunk
+      // switch reach this channel's junctor switch: appearances A and B.
+      var trunkLinkChoices = Fabric.trunkLinksForChannel(cfg, channel);
+
+      for (var a = 0; a < junctorChoices.length; a++) {
+        for (var b = 0; b < trunkLinkChoices.length; b++) {
+          var jn = junctorChoices[a];
+          var tlVertical = trunkLinkChoices[b];
+          var trunkLinkIdle = Fabric.isTrunkLinkIdle(
+            office, terminal.tlf, terminal.trunkSwitch, tlVertical
+          );
+          var junctorIdle = !jn.state;
+
+          candidates.push({
+            channel: channel,
+            lineLink: {
+              llf: line.llf, lineSwitch: line.lineSwitch, level: channel,
+              idle: lineLinkIdle
+            },
+            junctor: { id: jn.id, idle: junctorIdle },
+            trunkLink: {
+              tlf: terminal.tlf, trunkSwitch: terminal.trunkSwitch,
+              vertical: tlVertical, appearance: b === 0 ? 'A' : 'B',
+              idle: trunkLinkIdle
+            },
+            terminalId: terminal.id,
+            usable: lineLinkIdle && junctorIdle && trunkLinkIdle
+          });
+        }
+      }
+    }
+    return candidates;
+  }
+
+  /*
+   * Choose among the usable candidates.
+   *
+   * Real markers hunted in a fixed preference order but staggered where they
+   * started, so load spread across the channels instead of piling onto
+   * channel 0 and wearing out one set of crosspoints. We rotate the start the
+   * same way.
+   */
+  function selectPath(candidates, rotation) {
+    var usable = candidates.filter(function (c) { return c.usable; });
+    if (!usable.length) return null;
+
+    var channels = XB.config.derived.channels;
+    var start = rotation % channels;
+    usable.sort(function (x, y) {
+      var xc = (x.channel - start + channels) % channels;
+      var yc = (y.channel - start + channels) % channels;
+      if (xc !== yc) return xc - yc;
+      if (x.junctor.id !== y.junctor.id) return x.junctor.id - y.junctor.id;
+      return x.trunkLink.vertical - y.trunkLink.vertical;
+    });
+    return usable[0];
+  }
+
+  /*
+   * Hunt from a line to a whole group of terminals -- "any idle originating
+   * register", "any idle intraoffice trunk", "any trunk in the Philadelphia
+   * group".
+   *
+   * The trunk and the path are chosen together, not one then the other. A
+   * terminal that is idle but unreachable is no good to anybody, and the
+   * marker knows that before it commits to either.
+   */
+  function huntToGroup(office, line, filter, rotation) {
+    var pool = office.terminals.filter(function (t) {
+      return !t.state && filter(t);
+    });
+
+    var result = {
+      found: null,
+      terminalsTried: 0,
+      terminalsIdle: pool.length,
+      candidates: [],
+      failure: null
+    };
+
+    if (!pool.length) {
+      result.failure = 'no-idle-terminal';
+      return result;
+    }
+
+    // Stagger which terminal we look at first, same reasoning as the channels.
+    var offset = rotation % pool.length;
+    for (var i = 0; i < pool.length; i++) {
+      var terminal = pool[(i + offset) % pool.length];
+      var candidates = enumeratePaths(office, line, terminal);
+      result.terminalsTried++;
+
+      var chosen = selectPath(candidates, rotation);
+      if (chosen) {
+        result.found = { terminal: terminal, path: chosen };
+        result.candidates = candidates;
+        return result;
+      }
+      // Keep the first terminal's candidate set for display, so a blocked
+      // call can still show what the marker was looking at.
+      if (!result.candidates.length) result.candidates = candidates;
+    }
+
+    result.failure = 'no-idle-path';
+    return result;
+  }
+
+  /* Hunt from a line to one specific terminal -- a called line's own path. */
+  function huntToTerminal(office, line, terminal, rotation) {
+    var candidates = enumeratePaths(office, line, terminal);
+    var chosen = selectPath(candidates, rotation);
+    return {
+      found: chosen ? { terminal: terminal, path: chosen } : null,
+      candidates: candidates,
+      terminalsTried: 1,
+      terminalsIdle: terminal.state ? 0 : 1,
+      failure: chosen ? null : (terminal.state ? 'terminal-busy' : 'no-idle-path')
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Closing and releasing a path
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Close the crosspoints. Each of the four switches gets a select magnet
+   * operated, then the hold magnet on the chosen vertical, then the select
+   * magnet releases and the bar springs back -- free for the next call while
+   * this one stays held.
+   *
+   * The returned record is what the call carries around: it is exactly what
+   * has to be handed back when the call ends.
+   */
+  function closePath(office, line, path, terminal) {
+    Fabric.holdLineLink(office, path.lineLink.llf, path.lineLink.lineSwitch, path.lineLink.level);
+    Fabric.holdTrunkLink(office, path.trunkLink.tlf, path.trunkLink.trunkSwitch, path.trunkLink.vertical);
+    office.junctors[path.junctor.id].state = Fabric.BUSY;
+    terminal.state = Fabric.BUSY;
+
+    return {
+      lineId: line.id,
+      terminalId: terminal.id,
+      channel: path.channel,
+      lineLink: path.lineLink,
+      junctorId: path.junctor.id,
+      trunkLink: path.trunkLink,
+      crosspoints: crosspointsFor(office, line, path, terminal)
+    };
+  }
+
+  function releasePath(office, held) {
+    if (!held) return;
+    Fabric.releaseLineLink(office, held.lineLink.llf, held.lineLink.lineSwitch, held.lineLink.level);
+    Fabric.releaseTrunkLink(office, held.trunkLink.tlf, held.trunkLink.trunkSwitch, held.trunkLink.vertical);
+    var junctor = office.junctors[held.junctorId];
+    if (junctor) { junctor.state = Fabric.IDLE; junctor.call = null; }
+    var terminal = office.terminals[held.terminalId];
+    if (terminal) { terminal.state = Fabric.IDLE; terminal.call = null; }
+  }
+
+  /*
+   * The four crosspoints a path actually closes, in the order the marker
+   * operates them. Each one names the select bar that tilts the finger and the
+   * vertical whose hold magnet traps it.
+   */
+  function crosspointsFor(office, line, path, terminal) {
+    var junctor = office.junctors[path.junctor.id];
+    return [
+      {
+        stage: 'line switch',
+        frame: 'LLF ' + line.llf,
+        sw: line.lineSwitch,
+        level: path.lineLink.level,
+        vertical: line.vertical,
+        selectBar: Math.floor(path.lineLink.level / 2),
+        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
+      },
+      {
+        stage: 'junctor switch',
+        frame: 'LLF ' + line.llf,
+        sw: junctor.llfJunctorSwitch,
+        level: path.lineLink.level,
+        vertical: junctor.llfVertical,
+        selectBar: Math.floor(path.lineLink.level / 2),
+        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
+      },
+      {
+        stage: 'junctor switch',
+        frame: 'TLF ' + terminal.tlf,
+        sw: junctor.tlfJunctorSwitch,
+        level: terminal.trunkSwitch,
+        vertical: junctor.tlfVertical,
+        selectBar: Math.floor(terminal.trunkSwitch / 2),
+        selectDirection: terminal.trunkSwitch % 2 ? 'down' : 'up'
+      },
+      {
+        stage: 'trunk switch',
+        frame: 'TLF ' + terminal.tlf,
+        sw: terminal.trunkSwitch,
+        level: terminal.level,
+        vertical: path.trunkLink.vertical,
+        selectBar: Math.floor(terminal.level / 2),
+        selectDirection: terminal.level % 2 ? 'down' : 'up'
+      }
+    ];
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Number group translation
+   * ------------------------------------------------------------------ */
+
+  /*
+   * The number group frame. A directory number goes in, a line equipment
+   * location comes out. In the real office this is not software and not even
+   * logic -- it is a field of cross-connections, one per thousand numbers,
+   * that an installer wired by hand. Moving a subscriber's number to a
+   * different pair of terminals meant physically moving a wire.
+   */
+  function translate(office, station) {
+    var group = Math.floor(station / office.cfg.numberGroupSize);
+    var table = office.numberGroups[group];
+    if (!table) return { ok: false, reason: 'no-number-group', group: group };
+    var lineId = table[station];
+    if (lineId === undefined) return { ok: false, reason: 'vacant', group: group };
+
+    var line = office.lines[lineId];
+    return {
+      ok: true,
+      group: group,
+      lineId: lineId,
+      len: {
+        llf: line.llf,
+        lineSwitch: line.lineSwitch,
+        vertical: line.vertical,
+        bay: line.bay
+      },
+      cos: line.cos
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Marker seizure
+   * ------------------------------------------------------------------ */
+
+  function seizeMarker(office, kind) {
+    var i, m;
+    // A marker of the right specialty first.
+    for (i = 0; i < office.markers.length; i++) {
+      m = office.markers[i];
+      if (!m.state && m.kind === kind) return m;
+    }
+    // Combined markers will take any job.
+    for (i = 0; i < office.markers.length; i++) {
+      m = office.markers[i];
+      if (!m.state && m.kind === 'combined') return m;
+    }
+    return null;
+  }
+
+  function holdMarker(office, marker, job, durationMs) {
+    marker.state = Fabric.BUSY;
+    marker.job = job;
+    marker.busyUntil = office.clock + durationMs;
+    marker.seizures++;
+    marker.totalHoldMs += durationMs;
+  }
+
+  function releaseMarker(marker) {
+    marker.state = Fabric.IDLE;
+    marker.job = null;
+    marker.busyUntil = 0;
+  }
+
+  XB.Marker = {
+    enumeratePaths: enumeratePaths,
+    selectPath: selectPath,
+    huntToGroup: huntToGroup,
+    huntToTerminal: huntToTerminal,
+    closePath: closePath,
+    releasePath: releasePath,
+    crosspointsFor: crosspointsFor,
+    translate: translate,
+    seizeMarker: seizeMarker,
+    holdMarker: holdMarker,
+    releaseMarker: releaseMarker
+  };
+})(window.XB = window.XB || {});
+
+/* ===== src/engine/office.js ===== */
+/*
+ * No. 5 Crossbar — call processing and the office clock.
+ *
+ * This is the sequence a 5XB call actually walks, including the one step that
+ * surprises people: the call-back principle. When the completing marker is
+ * ready to finish the call, it does not extend the connection the caller has
+ * been sitting on. It TEARS THAT PATH DOWN -- line link, junctor, trunk link,
+ * register and all -- and builds a fresh one to the intraoffice trunk.
+ *
+ * That looks wasteful and is the opposite. The concentrating path from a line
+ * to a register is held during dialling, which is the slowest part of a call
+ * by a wide margin; a human takes ten seconds to dial where the marker takes
+ * under one. Dropping it the instant the digits are in gives those links back
+ * to the office while the call is still being set up. The links are scarce.
+ * The dial tone connection is not worth holding.
+ */
+(function (XB) {
+  'use strict';
+
+  var Fabric = XB.Fabric;
+  var Marker = XB.Marker;
+
+  function rand(rnd, lo, hi) { return lo + rnd() * (hi - lo); }
+
+  function log(office, call, text, tag) {
+    var entry = {
+      t: office.clock,
+      callId: call ? call.id : null,
+      text: text,
+      tag: tag || 'info'
+    };
+    (call ? call.log : office.log).push(entry);
+    office.feed.push(entry);
+    if (office.feed.length > 400) office.feed.shift();
+    return entry;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Originating a call
+   * ------------------------------------------------------------------ */
+
+  function originate(office, callingLine, calledStation) {
+    if (callingLine.state !== 'idle') return null;
+
+    var call = {
+      id: office.nextCallId++,
+      kind: 'intraoffice',
+      callingLineId: callingLine.id,
+      calledStation: calledStation || null,
+      calledLineId: null,
+      state: 'off-hook',
+      stateSince: office.clock,
+      nextAt: office.clock,
+      markerId: null,
+      originating: null,     // line -> originating register
+      legA: null,            // calling line -> intraoffice trunk, side A
+      legB: null,            // intraoffice trunk side B -> called line
+      intraofficeTrunkId: null,
+      lastHunt: null,
+      translation: null,
+      digits: '',
+      outcome: null,
+      log: []
+    };
+
+    callingLine.state = 'originating';
+    callingLine.call = call.id;
+    office.calls.push(call);
+    office.stats.attempts++;
+
+    log(office, call,
+      'Receiver off hook at ' + callingLine.dn +
+      ' — line relay operates, line link frame asks for a marker', 'origin');
+    return call;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * The state machine
+   * ------------------------------------------------------------------ */
+
+  function advance(office, call, rnd) {
+    var cfg = office.cfg;
+    var T = cfg.timing;
+    var callingLine = office.lines[call.callingLineId];
+
+    switch (call.state) {
+
+      /* ---- Dial tone marker -------------------------------------- */
+      case 'off-hook': {
+        var dtm = Marker.seizeMarker(office, 'dialTone');
+        if (!dtm) {
+          office.stats.markerQueued++;
+          call.nextAt = office.clock + 60;   // wait and try again
+          return;
+        }
+        Marker.holdMarker(office, dtm, call.id, T.markerDialToneJob);
+        call.markerId = dtm.index;
+        setState(office, call, 'dtm-working', T.markerDialToneJob);
+        log(office, call,
+          dtm.id + ' seized — identifies calling line at LLF ' + callingLine.llf +
+          ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical +
+          ', class ' + callingLine.cos, 'marker');
+        break;
+      }
+
+      case 'dtm-working': {
+        // Hunt to any idle originating register, path and register together.
+        var hunt = Marker.huntToGroup(office, callingLine, function (t) {
+          return t.kind === 'register';
+        }, office.rotation++);
+        call.lastHunt = hunt;
+
+        if (!hunt.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call,
+            hunt.failure === 'no-idle-terminal'
+              ? 'No idle originating register — caller gets no dial tone'
+              : 'No idle path to any register — the fabric is blocked',
+            hunt.failure === 'no-idle-terminal' ? 'registers-busy' : 'no-path-register');
+          return;
+        }
+
+        call.originating = Marker.closePath(
+          office, callingLine, hunt.found.path, hunt.found.terminal
+        );
+        office.terminals[hunt.found.terminal.id].call = call.id;
+        office.junctors[hunt.found.path.junctor.id].call = call.id;
+
+        log(office, call,
+          'Path closed on channel ' + hunt.found.path.channel +
+          ' — line link L' + hunt.found.path.lineLink.level +
+          ', junctor ' + hunt.found.path.junctor.id +
+          ', trunk link ' + hunt.found.path.trunkLink.appearance +
+          ' — to ' + hunt.found.terminal.group, 'path');
+
+        releaseMarkerFor(office, call);
+        log(office, call, 'Marker releases. Dial tone.', 'marker');
+
+        callingLine.state = 'dialing';
+        setState(office, call, 'dial-tone', rand(rnd, 300, 900));
+        break;
+      }
+
+      /* ---- Dialling ----------------------------------------------- */
+      case 'dial-tone': {
+        if (!call.calledStation) {
+          call.calledStation = pickCalledStation(office, call, rnd);
+        }
+        setState(office, call, 'dialing', T.interdigit);
+        log(office, call, 'Subscriber dials ' + call.calledStation +
+          ' — originating register stores the digits', 'dial');
+        break;
+      }
+
+      case 'dialing': {
+        // The register's pretranslator has decided how many digits to expect;
+        // once they are in, the register seizes a completing marker.
+        var cm = Marker.seizeMarker(office, 'completing');
+        if (!cm) {
+          office.stats.markerQueued++;
+          call.nextAt = office.clock + 80;
+          return;
+        }
+        Marker.holdMarker(office, cm, call.id, T.markerCompletingJob);
+        call.markerId = cm.index;
+        setState(office, call, 'cm-working', T.numberGroupLookup);
+        log(office, call, cm.id + ' seized by the register — called number and ' +
+          'calling line location passed over', 'marker');
+        break;
+      }
+
+      /* ---- Completing marker -------------------------------------- */
+      case 'cm-working': {
+        var translation = Marker.translate(office, call.calledStation);
+        call.translation = translation;
+
+        if (!translation.ok) {
+          releaseMarkerFor(office, call);
+          fail(office, call,
+            translation.reason === 'vacant'
+              ? 'Vacant number — routed to intercept'
+              : 'No number group frame for that thousands group',
+            'vacant');
+          return;
+        }
+
+        log(office, call, 'Number group frame ' + translation.group +
+          ' translates ' + call.calledStation + ' to LLF ' + translation.len.llf +
+          ', line switch ' + translation.len.lineSwitch +
+          ', vertical ' + translation.len.vertical, 'translate');
+
+        call.calledLineId = translation.lineId;
+        var calledLine = office.lines[call.calledLineId];
+
+        if (calledLine.state !== 'idle') {
+          releaseMarkerFor(office, call);
+          fail(office, call,
+            'Called line ' + calledLine.dn + ' is busy — busy tone', 'called-busy');
+          return;
+        }
+        if (calledLine.id === callingLine.id) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'Called own line', 'called-busy');
+          return;
+        }
+
+        setState(office, call, 'cm-completing', 60);
+        break;
+      }
+
+      case 'cm-completing': {
+        var called = office.lines[call.calledLineId];
+
+        // Leg A: calling line out to an idle intraoffice trunk.
+        var huntA = Marker.huntToGroup(office, callingLine, function (t) {
+          return t.kind === 'intraoffice' && t.side === 'A' &&
+                 !office.terminals[t.mate].state;
+        }, office.rotation++);
+        call.lastHunt = huntA;
+
+        if (!huntA.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call,
+            huntA.failure === 'no-idle-terminal'
+              ? 'No idle intraoffice trunk — all trunks busy'
+              : 'No idle path to an intraoffice trunk',
+            huntA.failure === 'no-idle-terminal' ? 'trunks-busy' : 'no-path-trunk');
+          return;
+        }
+
+        var trunkA = huntA.found.terminal;
+        var trunkB = office.terminals[trunkA.mate];
+
+        // Leg B: that same trunk's other appearance in to the called line.
+        var huntB = Marker.huntToTerminal(office, called, trunkB, office.rotation++);
+        if (!huntB.found) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'No idle path from intraoffice trunk ' +
+            trunkA.group + ' to the called line', 'no-path-called');
+          return;
+        }
+
+        // The call-back. Everything the caller has been holding since dial
+        // tone goes back to the office before the new path is built.
+        if (call.originating) {
+          Marker.releasePath(office, call.originating);
+          log(office, call,
+            'Call-back: originating connection released — line link, junctor ' +
+            call.originating.junctorId + ', trunk link and register all handed ' +
+            'back before the talking path is built', 'callback');
+          call.originating = null;
+        }
+
+        call.legA = Marker.closePath(office, callingLine, huntA.found.path, trunkA);
+        call.legB = Marker.closePath(office, called, huntB.found.path, trunkB);
+        call.intraofficeTrunkId = trunkA.id;
+        trunkA.call = call.id;
+        trunkB.call = call.id;
+        office.junctors[huntA.found.path.junctor.id].call = call.id;
+        office.junctors[huntB.found.path.junctor.id].call = call.id;
+
+        log(office, call, 'Talking path closed through ' + trunkA.group +
+          ' — calling side channel ' + huntA.found.path.channel +
+          ', called side channel ' + huntB.found.path.channel, 'path');
+
+        called.state = 'ringing';
+        called.call = call.id;
+        callingLine.state = 'ringing';
+
+        releaseMarkerFor(office, call);
+        log(office, call, 'Marker releases. Ringing ' + called.dn +
+          ', audible ring to the caller.', 'marker');
+
+        setState(office, call, 'ringing',
+          rand(rnd, office.cfg.timing.answerDelayMin, office.cfg.timing.answerDelayMax));
+        break;
+      }
+
+      /* ---- Talking and release ------------------------------------ */
+      case 'ringing': {
+        var answeredLine = office.lines[call.calledLineId];
+        answeredLine.state = 'talking';
+        callingLine.state = 'talking';
+        log(office, call, answeredLine.dn + ' answers — the intraoffice trunk ' +
+          'cuts through, ringing trips', 'answer');
+        setState(office, call, 'talking',
+          rand(rnd, office.cfg.timing.conversationMin, office.cfg.timing.conversationMax));
+        break;
+      }
+
+      case 'talking': {
+        log(office, call, 'On hook — hold magnets release, every crosspoint ' +
+          'in the path opens at once', 'release');
+        clearCall(office, call, 'completed');
+        office.stats.completed++;
+        break;
+      }
+
+      case 'failed': {
+        clearCall(office, call, call.outcome || 'failed');
+        break;
+      }
+    }
+  }
+
+  function setState(office, call, state, delayMs) {
+    call.state = state;
+    call.stateSince = office.clock;
+    call.nextAt = office.clock + delayMs;
+  }
+
+  /*
+   * Detach the call from its marker. The marker itself stays seized until its
+   * holding time is up, even if the logic finished early -- the office feels
+   * marker congestion according to how long a marker is really tied up, not
+   * how long our state machine took to think.
+   */
+  function releaseMarkerFor(office, call) {
+    if (call.markerId === null || call.markerId === undefined) return;
+    var marker = office.markers[call.markerId];
+    if (marker && marker.job === call.id) marker.job = null;
+    call.markerId = null;
+  }
+
+  /*
+   * `key` buckets the failure so the office can report causes the way a
+   * traffic study would: all-trunks-busy and no-path-to-an-idle-trunk are
+   * different problems with different fixes, and lumping them together would
+   * hide the one thing the path hunt exists to prevent.
+   */
+  function fail(office, call, reason, key) {
+    call.outcome = 'blocked';
+    call.failureReason = reason;
+    call.failureKey = key || 'other';
+    office.stats.blocked++;
+    office.stats.reasons[call.failureKey] = (office.stats.reasons[call.failureKey] || 0) + 1;
+    log(office, call, reason, 'blocked');
+    setState(office, call, 'failed', 2500);
+  }
+
+  function clearCall(office, call, outcome) {
+    Marker.releasePath(office, call.originating);
+    Marker.releasePath(office, call.legA);
+    Marker.releasePath(office, call.legB);
+    call.originating = call.legA = call.legB = null;
+
+    var calling = office.lines[call.callingLineId];
+    if (calling && calling.call === call.id) { calling.state = 'idle'; calling.call = null; }
+    if (call.calledLineId !== null) {
+      var called = office.lines[call.calledLineId];
+      if (called && called.call === call.id) { called.state = 'idle'; called.call = null; }
+    }
+    releaseMarkerFor(office, call);
+
+    call.state = 'done';
+    call.outcome = outcome;
+    call.endedAt = office.clock;
+  }
+
+  function pickCalledStation(office, call, rnd) {
+    // Prefer an idle line on a different frame, so the junctor grouping gets
+    // a workout rather than every call staying inside one line link frame.
+    var calling = office.lines[call.callingLineId];
+    for (var tries = 0; tries < 24; tries++) {
+      var line = office.lines[Math.floor(rnd() * office.lines.length)];
+      if (line.id === calling.id) continue;
+      if (line.state !== 'idle') continue;
+      if (tries < 12 && line.llf === calling.llf) continue;
+      return line.station;
+    }
+    return office.lines[0].station;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Clock
+   * ------------------------------------------------------------------ */
+
+  function step(office, dtMs, rnd) {
+    rnd = rnd || Math.random;
+    office.clock += dtMs;
+
+    var i, marker;
+    for (i = 0; i < office.markers.length; i++) {
+      marker = office.markers[i];
+      if (marker.state && office.clock >= marker.busyUntil && marker.job === null) {
+        Marker.releaseMarker(marker);
+      }
+    }
+
+    for (i = 0; i < office.calls.length; i++) {
+      var call = office.calls[i];
+      if (call.state === 'done') continue;
+      var guard = 0;
+      while (office.clock >= call.nextAt && call.state !== 'done' && guard++ < 8) {
+        advance(office, call, rnd);
+      }
+    }
+
+    // Retire finished calls, keeping the recent ones for the log panel.
+    if (office.calls.length > 240) {
+      office.calls = office.calls.filter(function (c) {
+        return c.state !== 'done' || office.clock - c.endedAt < 30000;
+      });
+    }
+  }
+
+  /*
+   * Background traffic. offeredLoad is calls per line per hour; 3 is a quiet
+   * residential office, 8 is a busy hour, 20 is the afternoon a hurricane
+   * makes landfall and everyone calls their mother at once.
+   */
+  function generateTraffic(office, dtMs, offeredLoad, rnd) {
+    rnd = rnd || Math.random;
+    var idle = 0;
+    for (var i = 0; i < office.lines.length; i++) {
+      if (office.lines[i].state === 'idle') idle++;
+    }
+    var expected = (idle * offeredLoad * dtMs) / 3600000;
+    var attempts = Math.floor(expected);
+    if (rnd() < expected - attempts) attempts++;
+
+    for (var a = 0; a < attempts; a++) {
+      for (var tries = 0; tries < 20; tries++) {
+        var line = office.lines[Math.floor(rnd() * office.lines.length)];
+        if (line.state === 'idle') { originate(office, line, null); break; }
+      }
+    }
+  }
+
+  function create(cfg, rnd) {
+    var office = Fabric.build(cfg || XB.config, rnd);
+    office.log = [];
+    office.feed = [];
+    office.rotation = 0;
+    return office;
+  }
+
+  XB.Office = {
+    create: create,
+    originate: originate,
+    step: step,
+    advance: advance,
+    generateTraffic: generateTraffic,
+    clearCall: clearCall,
+    census: Fabric.census
+  };
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/dom.js ===== */
+/* Small DOM and SVG helpers. No framework — the diagrams are the app. */
+(function (XB) {
+  'use strict';
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    apply(node, attrs);
+    append(node, children);
+    return node;
+  }
+
+  function svg(tag, attrs, children) {
+    var node = document.createElementNS(SVGNS, tag);
+    apply(node, attrs, true);
+    append(node, children);
+    return node;
+  }
+
+  function apply(node, attrs, isSvg) {
+    if (!attrs) return;
+    Object.keys(attrs).forEach(function (key) {
+      var value = attrs[key];
+      if (value === null || value === undefined || value === false) return;
+      if (key === 'text') { node.textContent = value; return; }
+      if (key === 'html') { node.innerHTML = value; return; }
+      if (key === 'class') { node.setAttribute('class', value); return; }
+      if (key.slice(0, 2) === 'on' && typeof value === 'function') {
+        node.addEventListener(key.slice(2).toLowerCase(), value);
+        return;
+      }
+      if (!isSvg && key in node && key !== 'list' && typeof value !== 'object') {
+        try { node[key] = value; return; } catch (e) { /* fall through */ }
+      }
+      node.setAttribute(key, value);
+    });
+  }
+
+  function append(node, children) {
+    if (children === null || children === undefined) return;
+    (Array.isArray(children) ? children : [children]).forEach(function (child) {
+      if (child === null || child === undefined || child === false) return;
+      node.appendChild(typeof child === 'object' ? child : document.createTextNode(child));
+    });
+  }
+
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  function mount(node, children) { clear(node); append(node, children); return node; }
+
+  function $(selector, scope) { return (scope || document).querySelector(selector); }
+
+  /* A labelled tick along an axis of a drawing. */
+  function tick(x, y, label, anchor) {
+    return svg('text', {
+      x: x, y: y, 'text-anchor': anchor || 'middle', text: label
+    });
+  }
+
+  /* Format engine milliseconds as the office clock: seconds to one decimal. */
+  function clock(ms) { return (ms / 1000).toFixed(1).padStart(5, ' ') + 's'; }
+
+  /*
+   * Run a callback on each animation frame while the page is visible, and
+   * only while the element is on screen. Keeps five simulations from fighting
+   * over the main thread when only one of them is being looked at.
+   */
+  function ticker(element, onFrame) {
+    var running = false, raf = 0, last = 0, visible = false;
+
+    var observer = new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      sync();
+    }, { threshold: 0.01 });
+    observer.observe(element);
+
+    document.addEventListener('visibilitychange', sync);
+
+    var wanted = false;
+    function sync() {
+      var should = wanted && visible && !document.hidden;
+      if (should === running) return;
+      running = should;
+      if (running) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      else { cancelAnimationFrame(raf); }
+    }
+
+    function frame(now) {
+      if (!running) return;
+      var dt = Math.min(now - last, 250);
+      last = now;
+      onFrame(dt);
+      raf = requestAnimationFrame(frame);
+    }
+
+    return {
+      start: function () { wanted = true; sync(); },
+      stop: function () { wanted = false; sync(); },
+      get running() { return wanted; }
+    };
+  }
+
+  XB.dom = {
+    el: el, svg: svg, clear: clear, mount: mount, $: $,
+    tick: tick, clock: clock, ticker: ticker
+  };
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/crosspoint.js ===== */
+/*
+ * Sheet 1 — one crosspoint, in detail.
+ * Sheet 2 — a whole 200-point switch you can operate.
+ *
+ * Everything else in the office is a consequence of what happens here, so it
+ * is worth watching all five phases: the interesting one is phase 3, where
+ * the select magnet lets go and the connection stays up anyway.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 1 — crosspoint detail
+   * ------------------------------------------------------------------ */
+
+  var PHASES = [
+    {
+      name: 'At rest',
+      text: 'The select bar carries ten flexible select fingers. The vertical ' +
+            'carries an actuating card, and at its foot, the hold magnet. ' +
+            'Nothing is touching anything.'
+    },
+    {
+      name: 'Select magnet operates',
+      text: 'The bar rotates a few degrees and every finger on it tilts at once. ' +
+            'No contact has closed. All the bar has done is choose a level — and ' +
+            'it has chosen that level for all twenty verticals at the same time.'
+    },
+    {
+      name: 'Hold magnet operates',
+      text: 'One vertical clamps, trapping this one finger between the holding ' +
+            'bar and the actuating card. Three pairs of contacts close: tip, ' +
+            'ring, sleeve. The crosspoint is made.'
+    },
+    {
+      name: 'Select magnet releases',
+      text: 'The bar springs back to normal — and the connection stays up. The ' +
+            'finger is flexible, so it simply bends and remains trapped. The path ' +
+            'is now held by the hold magnet alone, and the select bar is free to ' +
+            'go and build somebody else’s call.'
+    },
+    {
+      name: 'Hold magnet releases',
+      text: 'At the end of the call the hold magnet drops out. The finger springs ' +
+            'free, the contacts open, and the crosspoint is idle again.'
+    }
+  ];
+
+  function crosspointDetail(mount) {
+    var root = svg('svg', {
+      viewBox: '0 0 560 330',
+      role: 'img',
+      'aria-label': 'Cross-section of a single crossbar crosspoint through its five phases of operation'
+    });
+
+    // --- static structure ------------------------------------------------
+    var frame = svg('g', null, [
+      // select magnet
+      svg('rect', { x: 26, y: 62, width: 52, height: 34, class: 'svg-fill svg-rule' }),
+      svg('path', {
+        d: 'M36 62v34M46 62v34M56 62v34M66 62v34',
+        class: 'svg-soft'
+      }),
+      svg('text', { x: 52, y: 110, 'text-anchor': 'middle', text: 'SELECT MAG' }),
+
+      // hold magnet under our vertical
+      svg('rect', { x: 254, y: 262, width: 52, height: 32, class: 'svg-fill svg-rule' }),
+      svg('path', { d: 'M264 262v32M274 262v32M286 262v32M296 262v32', class: 'svg-soft' }),
+      svg('text', { x: 280, y: 308, 'text-anchor': 'middle', text: 'HOLD MAG' }),
+
+      // the other two verticals, to show the finger is shared
+      vertical(150), vertical(410),
+      svg('text', { x: 150, y: 250, 'text-anchor': 'middle', text: 'VERT 6' }),
+      svg('text', { x: 410, y: 250, 'text-anchor': 'middle', text: 'VERT 8' })
+    ]);
+
+    function vertical(x) {
+      return svg('g', null, [
+        svg('rect', {
+          x: x - 9, y: 118, width: 18, height: 120, rx: 2,
+          class: 'svg-panel svg-rule'
+        })
+      ]);
+    }
+
+    // --- moving parts ----------------------------------------------------
+    var bar = svg('g', { id: 'xpt-bar' }, [
+      svg('rect', { x: 82, y: 68, width: 400, height: 15, rx: 3, class: 'svg-fill svg-rule' }),
+      svg('text', { x: 462, y: 61, 'text-anchor': 'end', class: 'lbl', text: 'SELECT BAR 3' })
+    ]);
+    bar.style.transformBox = 'fill-box';
+    bar.style.transformOrigin = 'left center';
+    bar.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
+
+    function finger(x, id) {
+      var g = svg('g', { id: id }, [
+        svg('path', {
+          d: 'M' + x + ' 83 L' + x + ' 132',
+          stroke: 'var(--rule)', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round'
+        })
+      ]);
+      g.style.transformBox = 'fill-box';
+      g.style.transformOrigin = 'top center';
+      g.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
+      return g;
+    }
+
+    var fingerA = finger(150, 'f-a');
+    var fingerB = finger(280, 'f-b');
+    var fingerC = finger(410, 'f-c');
+
+    // the vertical that will hold: drawn separately so it can clamp
+    var holdVertical = svg('rect', {
+      x: 271, y: 118, width: 18, height: 120, rx: 2, class: 'svg-panel svg-rule'
+    });
+    holdVertical.style.transformBox = 'fill-box';
+    holdVertical.style.transformOrigin = 'center bottom';
+    holdVertical.style.transition = 'transform 260ms ease, fill 260ms ease';
+
+    var card = svg('rect', {
+      x: 289, y: 126, width: 8, height: 22, rx: 1,
+      fill: 'var(--paper-sunk)', stroke: 'var(--rule)', 'stroke-width': 0.8
+    });
+    card.style.transformBox = 'fill-box';
+    card.style.transformOrigin = 'center';
+    card.style.transition = 'transform 260ms ease';
+
+    // contact springs — tip, ring, sleeve
+    var contacts = svg('g', null, [0, 1, 2].map(function (i) {
+      var y = 160 + i * 20;
+      return svg('g', { id: 'c-' + i }, [
+        svg('path', {
+          d: 'M300 ' + y + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
+        }),
+        svg('path', {
+          id: 'cm-' + i,
+          d: 'M300 ' + (y + 7) + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
+        }),
+        svg('text', {
+          x: 360, y: y + 7, class: 'lbl', text: ['TIP', 'RING', 'SLEEVE'][i]
+        })
+      ]);
+    }));
+
+    var contactMoving = [0, 1, 2].map(function (i) {
+      var node = contacts.querySelector('#cm-' + i);
+      node.style.transformBox = 'fill-box';
+      node.style.transformOrigin = 'center';
+      node.style.transition = 'transform 220ms ease, stroke 220ms ease';
+      return node;
+    });
+
+    // the talking path, lit only while the contacts are closed
+    var talkPath = svg('path', {
+      d: 'M300 160 H352 M300 180 H352 M300 200 H352',
+      class: 'wire--live', opacity: 0
+    });
+    talkPath.style.transition = 'opacity 220ms ease';
+
+    var trapGlow = svg('circle', {
+      cx: 283, cy: 137, r: 9, fill: 'none',
+      stroke: 'var(--signal)', 'stroke-width': 2, opacity: 0
+    });
+    trapGlow.style.transition = 'opacity 260ms ease';
+
+    root.appendChild(frame);
+    root.appendChild(contacts);
+    root.appendChild(talkPath);
+    root.appendChild(holdVertical);
+    root.appendChild(card);
+    root.appendChild(bar);
+    root.appendChild(fingerA);
+    root.appendChild(fingerB);
+    root.appendChild(fingerC);
+    root.appendChild(trapGlow);
+    root.appendChild(svg('text', { x: 280, y: 250, 'text-anchor': 'middle', class: 'lbl', text: 'VERT 7' }));
+
+    // --- phase machine ---------------------------------------------------
+    function setPhase(phase) {
+      var selectOperated = phase === 1 || phase === 2;
+      var trapped = phase === 2 || phase === 3;
+      var holdOperated = phase === 2 || phase === 3;
+
+      // Fingers tilt together — the bar cannot tilt one without the others.
+      var tilt = selectOperated ? 'rotate(13deg)' : 'rotate(0deg)';
+      fingerA.style.transform = tilt;
+      fingerC.style.transform = tilt;
+      // Ours stays tilted while trapped, even after the bar returns.
+      fingerB.style.transform = (selectOperated || trapped) ? 'rotate(13deg)' : 'rotate(0deg)';
+
+      bar.style.transform = selectOperated ? 'rotate(-1.1deg)' : 'rotate(0deg)';
+
+      holdVertical.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
+      holdVertical.style.fill = holdOperated ? 'var(--signal-wash)' : 'var(--paper-2)';
+      card.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
+
+      contactMoving.forEach(function (node) {
+        node.style.transform = holdOperated ? 'translateY(-7px)' : 'translateY(0)';
+        node.style.stroke = holdOperated ? 'var(--signal)' : 'var(--rule)';
+      });
+      talkPath.style.opacity = holdOperated ? 1 : 0;
+      trapGlow.style.opacity = (phase === 3) ? 1 : 0;
+    }
+
+    d.mount(mount, root);
+    return { setPhase: setPhase, phases: PHASES };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 2 — a 200-point switch
+   * ------------------------------------------------------------------ */
+
+  function switchBoard(mount, opts) {
+    opts = opts || {};
+    var LEVELS = 10, VERTS = 20;
+    var cell = 20, x0 = 128, y0 = 46;
+    var gridW = VERTS * cell, gridH = LEVELS * cell;
+
+    var held = {};             // "level:vertical" -> true
+    var heldByVertical = {};   // vertical -> level
+    var animating = false;
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + (x0 + gridW + 110) + ' ' + (y0 + gridH + 96),
+      role: 'group',
+      'aria-label': '200 point crossbar switch, ten levels by twenty verticals'
+    });
+
+    // --- select bars ------------------------------------------------------
+    var bars = [];
+    for (var b = 0; b < 5; b++) {
+      var by = y0 + b * cell * 2;
+      var g = svg('g', null, [
+        svg('rect', {
+          x: 18, y: by + 4, width: 66, height: cell * 2 - 8, rx: 2,
+          class: 'svg-fill svg-rule'
+        }),
+        svg('text', { x: 51, y: by + cell + 3, 'text-anchor': 'middle', class: 'lbl', text: 'BAR ' + b })
+      ]);
+      root.appendChild(g);
+      bars.push(g.firstChild);
+    }
+    root.appendChild(svg('text', {
+      x: 51, y: y0 - 14, 'text-anchor': 'middle', text: 'SELECT'
+    }));
+
+    // --- level rails ------------------------------------------------------
+    for (var lv = 0; lv < LEVELS; lv++) {
+      var ly = y0 + lv * cell + cell / 2;
+      root.appendChild(svg('path', {
+        d: 'M' + x0 + ' ' + ly + ' H' + (x0 + gridW), class: 'svg-soft'
+      }));
+      root.appendChild(svg('text', {
+        x: x0 - 26, y: ly + 3, 'text-anchor': 'end', text: 'L' + lv
+      }));
+      // which way the bar must turn to reach this level
+      root.appendChild(svg('text', {
+        x: x0 - 8, y: ly + 3, 'text-anchor': 'end', class: 'lbl',
+        text: (lv % 2 ? '▾' : '▴')
+      }));
+    }
+
+    // --- verticals and hold magnets --------------------------------------
+    var holdMagnets = [];
+    for (var v = 0; v < VERTS; v++) {
+      var vx = x0 + v * cell + cell / 2;
+      root.appendChild(svg('path', {
+        d: 'M' + vx + ' ' + y0 + ' V' + (y0 + gridH), class: 'svg-soft'
+      }));
+      var mag = svg('rect', {
+        x: vx - 6, y: y0 + gridH + 8, width: 12, height: 16, rx: 1,
+        class: 'svg-fill svg-rule'
+      });
+      mag.style.transition = 'fill 200ms ease';
+      root.appendChild(mag);
+      holdMagnets.push(mag);
+      if (v % 5 === 0 || v === VERTS - 1) {
+        root.appendChild(svg('text', {
+          x: vx, y: y0 + gridH + 38, 'text-anchor': 'middle', text: String(v)
+        }));
+      }
+    }
+    root.appendChild(svg('text', {
+      x: x0 + gridW / 2, y: y0 + gridH + 56, 'text-anchor': 'middle', text: 'HOLD MAGNETS — ONE PER VERTICAL'
+    }));
+
+    // --- crosspoints ------------------------------------------------------
+    var points = {};
+    for (var l2 = 0; l2 < LEVELS; l2++) {
+      for (var v2 = 0; v2 < VERTS; v2++) {
+        (function (level, vertical) {
+          var key = level + ':' + vertical;
+          var cx = x0 + vertical * cell + cell / 2;
+          var cy = y0 + level * cell + cell / 2;
+          var pt = svg('rect', {
+            x: cx - 5, y: cy - 5, width: 10, height: 10, rx: 1.5,
+            class: 'xpt',
+            role: 'button',
+            tabindex: 0,
+            'aria-label': 'Crosspoint level ' + level + ' vertical ' + vertical
+          });
+          pt.style.cursor = 'pointer';
+          pt.style.transition = 'fill 180ms ease';
+          function activate() { operate(level, vertical); }
+          pt.addEventListener('click', activate);
+          pt.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); activate(); }
+          });
+          root.appendChild(pt);
+          points[key] = pt;
+        })(l2, v2);
+      }
+    }
+
+    var status = svg('text', { x: x0, y: 24, class: 'lbl-b', text: '' });
+    status.setAttribute('font-size', '11');
+    root.appendChild(status);
+
+    function say(text, hot) {
+      status.textContent = text;
+      status.setAttribute('class', hot ? 'hot' : 'lbl-b');
+    }
+
+    /*
+     * Operate one crosspoint, in the real order and with the real constraint:
+     * one select magnet at a time, and a vertical whose hold magnet is already
+     * committed to another call cannot take a second one.
+     */
+    function operate(level, vertical) {
+      if (animating) return;
+      var key = level + ':' + vertical;
+
+      if (held[key]) {
+        release(level, vertical);
+        return;
+      }
+      if (heldByVertical[vertical] !== undefined) {
+        say('Vertical ' + vertical + ' is already held on level ' +
+            heldByVertical[vertical] + ' — its hold magnet is committed', true);
+        flash(points[heldByVertical[vertical] + ':' + vertical]);
+        return;
+      }
+
+      animating = true;
+      var bar = Math.floor(level / 2);
+      var direction = level % 2 ? 'down' : 'up';
+
+      // 1. select magnet operates — the whole bar tilts
+      bars[bar].style.fill = 'var(--control-wash)';
+      bars[bar].style.stroke = 'var(--control)';
+      say('Select magnet ' + bar + ' operates ' + direction +
+          ' — level ' + level + ' chosen for every vertical');
+      if (opts.onClick) opts.onClick('select');
+
+      setTimeout(function () {
+        // 2. hold magnet operates — this vertical traps the finger
+        holdMagnets[vertical].style.fill = 'var(--signal)';
+        points[key].setAttribute('class', 'xpt xpt--live');
+        say('Hold magnet ' + vertical + ' operates — crosspoint ' +
+            level + '/' + vertical + ' made');
+        if (opts.onClick) opts.onClick('hold');
+
+        setTimeout(function () {
+          // 3. select magnet releases — and the crosspoint stays made
+          bars[bar].style.fill = '';
+          bars[bar].style.stroke = '';
+          held[key] = true;
+          heldByVertical[vertical] = level;
+          say('Select magnet releases. Bar ' + bar + ' is free again; the ' +
+              'crosspoint is held by hold magnet ' + vertical + ' alone.');
+          animating = false;
+          report();
+        }, 480);
+      }, 460);
+    }
+
+    function release(level, vertical) {
+      var key = level + ':' + vertical;
+      delete held[key];
+      delete heldByVertical[vertical];
+      points[key].setAttribute('class', 'xpt');
+      holdMagnets[vertical].style.fill = '';
+      say('Hold magnet ' + vertical + ' releases — crosspoint ' + level + '/' + vertical + ' opens');
+      if (opts.onClick) opts.onClick('release');
+      report();
+    }
+
+    function flash(node) {
+      if (!node) return;
+      node.setAttribute('class', 'xpt xpt--held');
+      setTimeout(function () {
+        node.setAttribute('class', 'xpt xpt--live');
+      }, 420);
+    }
+
+    function releaseAll() {
+      Object.keys(held).forEach(function (key) {
+        var parts = key.split(':');
+        release(+parts[0], +parts[1]);
+      });
+      say('All hold magnets released');
+    }
+
+    function report() {
+      if (opts.onChange) {
+        opts.onChange({
+          held: Object.keys(held).length,
+          verticalsCommitted: Object.keys(heldByVertical).length
+        });
+      }
+    }
+
+    say('Click any crosspoint. Watch the select bar let go afterwards.');
+    d.mount(mount, root);
+    report();
+
+    return { releaseAll: releaseAll, operate: operate };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.crosspointDetail = crosspointDetail;
+  XB.ui.switchBoard = switchBoard;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/hunt.js ===== */
+/*
+ * Sheet 5 — the path hunt, drawn as a channel ladder.
+ *
+ * Ten channels, one per row, each showing its three links laid out in the
+ * order the call crosses them. Every candidate path in the office is on this
+ * one picture at the same time, which is the point: the marker is not walking
+ * this list. It is looking at all of it at once and then closing one path.
+ *
+ * 10 channels x 5 junctors in the group x 2 trunk link appearances = 100.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  var ROW_H = 30, HEAD_H = 52;
+  var X_CH = 4, X_LL = 62, W_LL = 74;
+  var X_JCT = 168, W_JCT = 26, GAP_JCT = 6;
+  var X_TL = 352, W_TL = 34, GAP_TL = 10;
+  var X_CNT = 458;   // clear of the traced path, which ends at 442
+  var WIDTH = 500;
+
+  function channelLadder(mount) {
+    var rows = [];
+    var root = svg('svg', {
+      viewBox: '0 0 ' + WIDTH + ' ' + (HEAD_H + ROW_H * 10 + 16),
+      role: 'img',
+      'aria-label': 'Path hunt ladder: ten channels, each showing its line link, junctors and trunk links'
+    });
+
+    // --- column headings --------------------------------------------------
+    root.appendChild(svg('text', { x: X_CH, y: 16, class: 'lbl', text: 'CH' }));
+    root.appendChild(svg('text', { x: X_LL, y: 16, class: 'lbl', text: 'LINE LINK' }));
+    root.appendChild(svg('text', { x: X_JCT, y: 16, class: 'lbl', text: 'JUNCTORS TO FRAME' }));
+    root.appendChild(svg('text', { x: X_TL, y: 16, class: 'lbl', text: 'TRUNK LINK' }));
+    root.appendChild(svg('text', { x: X_CNT, y: 16, class: 'lbl', text: 'PATHS' }));
+
+    root.appendChild(svg('text', { x: X_LL, y: 30, text: 'LINE SW LEVEL' }));
+    root.appendChild(svg('text', { x: X_JCT, y: 30, text: 'PRE-WIRED, 5 PER CHANNEL' }));
+    root.appendChild(svg('text', { x: X_TL, y: 30, text: 'A / B' }));
+
+    root.appendChild(svg('path', {
+      d: 'M0 ' + (HEAD_H - 12) + ' H' + WIDTH, class: 'svg-rule'
+    }));
+
+    // --- rows -------------------------------------------------------------
+    for (var ch = 0; ch < 10; ch++) {
+      rows.push(buildRow(root, ch));
+    }
+
+    var summary = svg('text', { x: 0, y: HEAD_H + ROW_H * 10 + 10, class: 'lbl-b', text: '' });
+    summary.setAttribute('font-size', '11');
+    root.appendChild(summary);
+
+    d.mount(mount, root);
+
+    function buildRow(parent, ch) {
+      var y = HEAD_H + ch * ROW_H;
+      var mid = y + ROW_H / 2 - 6;
+      var g = svg('g', null);
+
+      var label = svg('text', { x: X_CH, y: mid + 4, class: 'lbl', text: String(ch) });
+      g.appendChild(label);
+
+      // hairline showing the run of the path across the row
+      var spine = svg('path', {
+        d: 'M' + X_LL + ' ' + mid + ' H' + (X_TL + W_TL * 2 + GAP_TL),
+        class: 'svg-soft'
+      });
+      g.appendChild(spine);
+
+      var lineLink = cell(X_LL, mid - 8, W_LL, 16);
+      g.appendChild(lineLink);
+
+      var junctors = [];
+      for (var j = 0; j < 5; j++) {
+        var c = cell(X_JCT + j * (W_JCT + GAP_JCT), mid - 8, W_JCT, 16);
+        junctors.push(c);
+        g.appendChild(c);
+      }
+
+      var trunkLinks = [];
+      for (var t = 0; t < 2; t++) {
+        var c2 = cell(X_TL + t * (W_TL + GAP_TL), mid - 8, W_TL, 16);
+        trunkLinks.push(c2);
+        g.appendChild(c2);
+      }
+
+      var count = svg('text', { x: X_CNT, y: mid + 4, text: '' });
+      g.appendChild(count);
+
+      // the chosen path, traced over the top
+      var trace = svg('path', { d: '', class: 'wire--live', opacity: 0 });
+      trace.style.transition = 'opacity 260ms ease';
+      g.appendChild(trace);
+
+      parent.appendChild(g);
+      return {
+        ch: ch, y: mid, group: g, label: label, spine: spine,
+        lineLink: lineLink, junctors: junctors, trunkLinks: trunkLinks,
+        count: count, trace: trace
+      };
+    }
+
+    function cell(x, y, w, h) {
+      var r = svg('rect', { x: x, y: y, width: w, height: h, rx: 2, class: 'xpt' });
+      r.style.transition = 'fill 220ms ease, stroke 220ms ease';
+      return r;
+    }
+
+    /*
+     * Set fill via inline style, not the fill attribute: the .xpt class rule
+     * would win over a presentation attribute and the cell would never change
+     * colour at all.
+     */
+    function paint(node, state) {
+      if (state === 'busy') {
+        node.style.fill = 'var(--busy)';
+        node.style.stroke = 'none';
+      } else if (state === 'chosen') {
+        node.style.fill = 'var(--signal)';
+        node.style.stroke = 'none';
+      } else {
+        node.style.fill = 'var(--cell-idle)';
+        node.style.stroke = 'var(--rule-soft)';
+      }
+    }
+
+    /*
+     * Group the flat candidate list back into the ten channels, so each row
+     * can show the state of the actual links rather than of combinations.
+     */
+    function digest(candidates) {
+      var byChannel = {};
+      candidates.forEach(function (c) {
+        var row = byChannel[c.channel] || (byChannel[c.channel] = {
+          lineLink: c.lineLink, junctors: {}, trunkLinks: {}, usable: 0
+        });
+        row.junctors[c.junctor.id] = c.junctor.idle;
+        row.trunkLinks[c.trunkLink.vertical] = {
+          idle: c.trunkLink.idle, appearance: c.trunkLink.appearance
+        };
+        if (c.usable) row.usable++;
+      });
+      return byChannel;
+    }
+
+    function show(hunt, opts) {
+      opts = opts || {};
+      var byChannel = digest(hunt.candidates || []);
+      var chosen = hunt.found ? hunt.found.path : null;
+      var usableTotal = 0, total = 0;
+
+      rows.forEach(function (row) {
+        var data = byChannel[row.ch];
+        row.trace.setAttribute('opacity', 0);
+
+        if (!data) {
+          paint(row.lineLink, 'idle');
+          row.junctors.forEach(function (c) { paint(c, 'idle'); });
+          row.trunkLinks.forEach(function (c) { paint(c, 'idle'); });
+          row.count.textContent = '';
+          row.group.setAttribute('opacity', 0.35);
+          return;
+        }
+
+        var isChosen = chosen && chosen.channel === row.ch;
+        var junctorIds = Object.keys(data.junctors).map(Number).sort(function (a, b) { return a - b; });
+        var trunkVerts = Object.keys(data.trunkLinks).map(Number).sort(function (a, b) { return a - b; });
+
+        paint(row.lineLink,
+          !data.lineLink.idle ? 'busy'
+            : (isChosen ? 'chosen' : 'idle'));
+
+        row.junctors.forEach(function (cellNode, i) {
+          var id = junctorIds[i];
+          if (id === undefined) { paint(cellNode, 'idle'); cellNode.setAttribute('opacity', 0.25); return; }
+          cellNode.setAttribute('opacity', 1);
+          var isThe = isChosen && chosen.junctor.id === id;
+          paint(cellNode, isThe ? 'chosen' : (data.junctors[id] ? 'idle' : 'busy'));
+        });
+
+        row.trunkLinks.forEach(function (cellNode, i) {
+          var v = trunkVerts[i];
+          if (v === undefined) { paint(cellNode, 'idle'); return; }
+          var isThe = isChosen && chosen.trunkLink.vertical === v;
+          paint(cellNode, isThe ? 'chosen' : (data.trunkLinks[v].idle ? 'idle' : 'busy'));
+        });
+
+        total += 10;
+        usableTotal += data.usable;
+        row.count.textContent = data.usable ? String(data.usable) : '0';
+        row.count.setAttribute('class', data.usable ? 'lbl' : '');
+        row.count.style.fill = data.usable ? '' : 'var(--busy)';
+        // Dim a dead channel, but not so far that its held links stop reading
+        // as the same red used everywhere else.
+        row.group.setAttribute('opacity', data.usable ? 1 : 0.78);
+
+        if (isChosen) {
+          var jIndex = junctorIds.indexOf(chosen.junctor.id);
+          var tIndex = trunkVerts.indexOf(chosen.trunkLink.vertical);
+          var jx = X_JCT + Math.max(jIndex, 0) * (W_JCT + GAP_JCT) + W_JCT / 2;
+          var tx = X_TL + Math.max(tIndex, 0) * (W_TL + GAP_TL) + W_TL / 2;
+          row.trace.setAttribute('d',
+            'M' + X_LL + ' ' + row.y + ' H' + (X_LL + W_LL) +
+            ' M' + (X_LL + W_LL) + ' ' + row.y + ' H' + jx +
+            ' M' + jx + ' ' + row.y + ' H' + tx +
+            ' M' + tx + ' ' + row.y + ' H' + (X_TL + W_TL * 2 + GAP_TL + 12));
+          row.trace.setAttribute('opacity', 1);
+          row.group.setAttribute('opacity', 1);
+        }
+      });
+
+      if (opts.summary === false) {
+        summary.textContent = '';
+      } else if (chosen) {
+        summary.textContent = total + ' candidate paths tested together · ' +
+          usableTotal + ' idle · channel ' + chosen.channel + ' taken';
+        summary.setAttribute('class', 'hot');
+      } else {
+        summary.textContent = total + ' candidate paths tested together · ' +
+          usableTotal + ' idle · ' + (hunt.failure === 'no-idle-terminal'
+            ? 'all trunks busy' : 'no path — call blocked');
+        summary.setAttribute('class', usableTotal ? 'lbl-b' : 'hot');
+      }
+
+      return { total: total, usable: usableTotal, chosen: chosen };
+    }
+
+    function reset() {
+      rows.forEach(function (row) {
+        paint(row.lineLink, 'idle');
+        row.junctors.forEach(function (c) { paint(c, 'idle'); c.setAttribute('opacity', 1); });
+        row.trunkLinks.forEach(function (c) { paint(c, 'idle'); });
+        row.count.textContent = '';
+        row.trace.setAttribute('opacity', 0);
+        row.group.setAttribute('opacity', 1);
+      });
+      summary.textContent = '';
+    }
+
+    return { show: show, reset: reset };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.channelLadder = channelLadder;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/officeview.js ===== */
+/*
+ * Sheet 4 — the office, and how the junctor grouping is cabled.
+ * Sheet 7 — live occupancy of every link in the building.
+ *
+ * The schematic is SVG because it is linework with labels. The occupancy
+ * boards are canvas because there are nineteen hundred cells on them and they
+ * repaint continuously.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 4 — office schematic
+   * ------------------------------------------------------------------ */
+
+  function officeSchematic(mount, office) {
+    var cfg = office.cfg;
+    var W = 960, H = 470;
+    var llfX = 92, llfW = 150, tlfX = 640, tlfW = 150;
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img',
+      'aria-label': 'Office schematic: four line link frames cabled through the junctor grouping to two trunk link frames'
+    });
+
+    var llfBoxes = [], tlfBoxes = [];
+    var llfCount = cfg.lineLinkFrames, tlfCount = cfg.trunkLinkFrames;
+    var llfH = 82, llfGap = 26;
+    var llfTop = (H - (llfCount * llfH + (llfCount - 1) * llfGap)) / 2;
+
+    var tlfH = 150, tlfGap = 60;
+    var tlfTop = (H - (tlfCount * tlfH + (tlfCount - 1) * tlfGap)) / 2;
+
+    // --- line link frames -------------------------------------------------
+    for (var f = 0; f < llfCount; f++) {
+      var y = llfTop + f * (llfH + llfGap);
+      llfBoxes.push({ x: llfX, y: y, w: llfW, h: llfH, cy: y + llfH / 2 });
+
+      root.appendChild(svg('rect', {
+        x: llfX, y: y, width: llfW, height: llfH, class: 'svg-panel svg-rule'
+      }));
+      root.appendChild(svg('text', {
+        x: llfX + 9, y: y + 17, class: 'lbl-b', 'font-size': 11, text: 'LLF ' + f
+      }));
+      root.appendChild(svg('text', {
+        x: llfX + 9, y: y + 32, text: cfg.derived.linesPerLLF + ' LINES'
+      }));
+      root.appendChild(svg('text', {
+        x: llfX + 9, y: y + 45, text: '20 LINE SW · 10 JCT SW'
+      }));
+      root.appendChild(svg('text', {
+        x: llfX + 9, y: y + 58, class: 'lbl', text: cfg.derived.junctorsPerLLF + ' JUNCTORS OUT'
+      }));
+
+      // subscriber lines entering from the left
+      for (var s = 0; s < 7; s++) {
+        var sy = y + 12 + s * 10;
+        root.appendChild(svg('path', {
+          d: 'M' + (llfX - 46) + ' ' + sy + ' H' + llfX, class: 'svg-soft'
+        }));
+      }
+    }
+    root.appendChild(svg('text', {
+      x: 4, y: llfTop - 12, class: 'lbl', text: 'SUBSCRIBER LINES'
+    }));
+    root.appendChild(svg('text', {
+      x: 4, y: llfTop + 2, text: cfg.derived.totalLines + ' TOTAL'
+    }));
+
+    // --- trunk link frames ------------------------------------------------
+    for (var t = 0; t < tlfCount; t++) {
+      var ty = tlfTop + t * (tlfH + tlfGap);
+      tlfBoxes.push({ x: tlfX, y: ty, w: tlfW, h: tlfH, cy: ty + tlfH / 2 });
+
+      root.appendChild(svg('rect', {
+        x: tlfX, y: ty, width: tlfW, height: tlfH, class: 'svg-panel svg-rule'
+      }));
+      root.appendChild(svg('text', {
+        x: tlfX + 9, y: ty + 17, class: 'lbl-b', 'font-size': 11, text: 'TLF ' + t
+      }));
+      root.appendChild(svg('text', {
+        x: tlfX + 9, y: ty + 32, text: '200 JUNCTORS IN'
+      }));
+      root.appendChild(svg('text', {
+        x: tlfX + 9, y: ty + 45, text: '200 TRUNK LINKS'
+      }));
+      root.appendChild(svg('text', {
+        x: tlfX + 9, y: ty + 58, class: 'lbl', text: cfg.derived.trunksPerTLF + ' TERMINALS'
+      }));
+
+      var kinds = [
+        ['ORIG REGISTERS', 'register'],
+        ['INTRAOFFICE TK', 'intraoffice'],
+        ['OUTGOING TK', 'outgoing'],
+        ['INCOMING TK', 'incoming']
+      ];
+      kinds.forEach(function (kind, i) {
+        var ky = ty + 80 + i * 15;
+        root.appendChild(svg('path', {
+          d: 'M' + (tlfX + tlfW) + ' ' + ky + ' H' + (tlfX + tlfW + 40), class: 'svg-soft'
+        }));
+        root.appendChild(svg('text', {
+          x: tlfX + tlfW + 44, y: ky + 3, text: kind[0]
+        }));
+      });
+    }
+
+    // --- the junctor grouping --------------------------------------------
+    /*
+     * One group from each line link frame to each trunk link frame. Nothing
+     * here is switched; it is a cable rack. The marker's whole freedom of
+     * movement is which of these pre-wired junctors it lights up.
+     */
+    var groupSize = cfg.derived.junctorsPerGroup;
+    var bundles = [];
+
+    for (var lf = 0; lf < llfCount; lf++) {
+      for (var tf = 0; tf < tlfCount; tf++) {
+        var a = llfBoxes[lf], b = tlfBoxes[tf];
+        var x1 = a.x + a.w, x2 = b.x;
+        var spread = 26;
+        var y1 = a.cy + (tf - (tlfCount - 1) / 2) * spread * 0.7;
+        var y2 = b.cy + (lf - (llfCount - 1) / 2) * (b.h / (llfCount + 1)) * 0.9;
+        var mx = (x1 + x2) / 2;
+        var path = 'M' + x1 + ' ' + y1 + ' C' + (mx - 30) + ' ' + y1 +
+                   ' ' + (mx + 30) + ' ' + y2 + ' ' + x2 + ' ' + y2;
+
+        var band = svg('path', {
+          d: path, fill: 'none',
+          stroke: 'var(--rule-soft)', 'stroke-width': 7, opacity: 0.55
+        });
+        var hair = svg('path', { d: path, class: 'svg-rule' });
+        root.appendChild(band);
+        root.appendChild(hair);
+        bundles.push({ llf: lf, tlf: tf, band: band, hair: hair, path: path });
+      }
+    }
+
+    root.appendChild(svg('rect', {
+      x: 300, y: 8, width: 300, height: 30, class: 'svg-fill svg-rule'
+    }));
+    root.appendChild(svg('text', {
+      x: 450, y: 21, 'text-anchor': 'middle', class: 'lbl-b', 'font-size': 10,
+      text: 'JUNCTOR GROUPING FRAME'
+    }));
+    root.appendChild(svg('text', {
+      x: 450, y: 33, 'text-anchor': 'middle',
+      text: cfg.derived.totalJunctors + ' JUNCTORS · ' + groupSize + ' PER GROUP · NOT SWITCHED'
+    }));
+
+    // --- live path overlay ------------------------------------------------
+    var overlay = svg('g', null);
+    root.appendChild(overlay);
+
+    /*
+     * Trace one held path across the schematic. A talking path is drawn in
+     * signal amber; it enters at a line link frame, crosses one bundle, and
+     * lands on a trunk link frame terminal.
+     */
+    function trace(held, kind) {
+      if (!held) return;
+      var junctor = office.junctors[held.junctorId];
+      if (!junctor) return;
+      var a = llfBoxes[junctor.llf], b = tlfBoxes[junctor.tlf];
+      if (!a || !b) return;
+
+      var bundle = bundles.filter(function (x) {
+        return x.llf === junctor.llf && x.tlf === junctor.tlf;
+      })[0];
+
+      overlay.appendChild(svg('path', {
+        d: 'M' + (a.x - 46) + ' ' + a.cy + ' H' + (a.x + a.w),
+        class: 'wire--live', opacity: 0.9
+      }));
+      if (bundle) {
+        overlay.appendChild(svg('path', {
+          d: bundle.path, fill: 'none',
+          stroke: kind === 'control' ? 'var(--control)' : 'var(--signal)',
+          'stroke-width': 2.6, 'stroke-linecap': 'round'
+        }));
+      }
+      overlay.appendChild(svg('path', {
+        d: 'M' + b.x + ' ' + b.cy + ' H' + (b.x + b.w + 40),
+        class: 'wire--live', opacity: 0.9
+      }));
+    }
+
+    function clearTrace() { d.clear(overlay); }
+
+    d.mount(mount, root);
+    return { trace: trace, clearTrace: clearTrace };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 7 — occupancy boards
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Every link in the office as one cell. Idle cells are quiet; held cells
+   * burn. Watching these fill up under load is the whole argument for why the
+   * marker bothers to test three links at once.
+   */
+  function occupancyBoards(mount, office) {
+    var cfg = office.cfg;
+    var canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.display = 'block';
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label',
+      'Live occupancy of junctors, line links, trunk links and trunk terminals');
+
+    var ctx = canvas.getContext('2d');
+    var CELL = 7, PAD = 1, BLOCK_GAP = 16, SECTION_GAP = 34, LABEL_H = 20;
+
+    // Each board: rows x cols per block, and how many blocks.
+    var boards = [
+      {
+        title: 'JUNCTORS', sub: cfg.derived.totalJunctors + ' · BY LINE LINK FRAME',
+        blocks: cfg.lineLinkFrames, cols: cfg.junctorSwitchesPerLLF, rows: cfg.junctorsPerJunctorSwitch,
+        blockLabel: function (i) { return 'LLF ' + i; },
+        state: function (block, col, row) {
+          var j = office.junctors[block * 100 + col * 10 + row];
+          return j && j.state ? 1 : 0;
+        }
+      },
+      {
+        title: 'LINE LINKS', sub: '800 · 20 SWITCHES x 10 LEVELS PER FRAME',
+        blocks: cfg.lineLinkFrames, cols: cfg.lineSwitchesPerLLF, rows: cfg.levelsPerSwitch,
+        blockLabel: function (i) { return 'LLF ' + i; },
+        state: function (block, col, row) {
+          return office.lineLinkBusy[block][col * cfg.levelsPerSwitch + row] ? 1 : 0;
+        }
+      },
+      {
+        title: 'TRUNK LINKS', sub: '400 · 10 SWITCHES x 20 VERTICALS PER FRAME',
+        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: cfg.verticalsPerSwitch,
+        blockLabel: function (i) { return 'TLF ' + i; },
+        state: function (block, col, row) {
+          return office.trunkLinkBusy[block][col * cfg.verticalsPerSwitch + row] ? 1 : 0;
+        }
+      },
+      {
+        title: 'TRUNK TERMINALS', sub: '320 · REGISTERS, INTRAOFFICE, OUTGOING, INCOMING',
+        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: 16,
+        blockLabel: function (i) { return 'TLF ' + i; },
+        state: function (block, col, row) {
+          var term = office.terminals[block * 160 + col * 16 + row];
+          if (!term) return 0;
+          if (term.kind === 'spare') return -1;
+          return term.state ? 1 : 0;
+        },
+        tone: function (block, col, row) {
+          var term = office.terminals[block * 160 + col * 16 + row];
+          return term ? term.kind : null;
+        }
+      }
+    ];
+
+    // Lay the boards out in two columns where there is room.
+    function layout(width) {
+      var perBoardW = 0;
+      boards.forEach(function (b) {
+        var blockW = b.cols * (CELL + PAD);
+        var w = b.blocks * blockW + (b.blocks - 1) * BLOCK_GAP;
+        b.blockW = blockW;
+        b.boardW = w;
+        b.boardH = b.rows * (CELL + PAD) + LABEL_H;
+        perBoardW = Math.max(perBoardW, w);
+      });
+
+      var twoUp = width >= perBoardW * 2 + SECTION_GAP;
+      var x = 0, y = 0, rowH = 0, col = 0;
+      boards.forEach(function (b) {
+        b.x = x; b.y = y;
+        rowH = Math.max(rowH, b.boardH);
+        col++;
+        if (twoUp && col < 2) {
+          x += perBoardW + SECTION_GAP;
+        } else {
+          x = 0; y += rowH + SECTION_GAP; rowH = 0; col = 0;
+        }
+      });
+      return { width: perBoardW * (twoUp ? 2 : 1) + (twoUp ? SECTION_GAP : 0), height: y };
+    }
+
+    var css = {};
+    function readTokens() {
+      var s = getComputedStyle(document.body);
+      css.busy = s.getPropertyValue('--busy').trim() || '#9C3123';
+      css.idle = s.getPropertyValue('--cell-idle').trim() || '#C6CABC';
+      css.ink3 = s.getPropertyValue('--ink-3').trim() || '#6C7871';
+      css.ink2 = s.getPropertyValue('--ink-2').trim() || '#47534C';
+      css.rule = s.getPropertyValue('--rule-soft').trim() || '#BAC2B5';
+      css.control = s.getPropertyValue('--control').trim() || '#1B6169';
+    }
+
+    var dims = { w: 0, h: 0 };
+
+    function resize() {
+      var rect = mount.getBoundingClientRect();
+      var width = Math.max(rect.width || 600, 320);
+      var box = layout(width);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dims.w = box.width;
+      dims.h = box.height;
+      canvas.width = Math.round(box.width * dpr);
+      canvas.height = Math.round(box.height * dpr);
+      canvas.style.height = 'auto';
+      canvas.style.maxWidth = box.width + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      readTokens();
+      draw();
+    }
+
+    function draw() {
+      if (!dims.w) return;
+      ctx.clearRect(0, 0, dims.w, dims.h);
+      ctx.font = '9px "DM Mono", ui-monospace, monospace';
+      ctx.textBaseline = 'alphabetic';
+
+      boards.forEach(function (b) {
+        ctx.fillStyle = css.ink2;
+        ctx.fillText(b.title, b.x, b.y + 9);
+        ctx.fillStyle = css.ink3;
+        ctx.fillText(b.sub, b.x, b.y + 9 + 11);
+
+        for (var blk = 0; blk < b.blocks; blk++) {
+          var bx = b.x + blk * (b.blockW + BLOCK_GAP);
+          var by = b.y + LABEL_H;
+          for (var c = 0; c < b.cols; c++) {
+            for (var r = 0; r < b.rows; r++) {
+              var state = b.state(blk, c, r);
+              if (state === -1) {
+                ctx.fillStyle = css.rule;
+                ctx.globalAlpha = 0.3;
+              } else if (state === 1) {
+                ctx.fillStyle = css.busy;
+                ctx.globalAlpha = 1;
+              } else {
+                ctx.fillStyle = css.idle;
+                ctx.globalAlpha = 1;
+              }
+              ctx.fillRect(bx + c * (CELL + PAD), by + r * (CELL + PAD), CELL, CELL);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+
+    d.mount(mount, canvas);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(mount);
+    window.addEventListener('resize', resize);
+    // Repaint when the viewer flips theme.
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', function () { readTokens(); draw(); });
+    }
+    requestAnimationFrame(resize);
+
+    return { draw: draw, refreshTokens: function () { readTokens(); draw(); } };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.officeSchematic = officeSchematic;
+  XB.ui.occupancyBoards = occupancyBoards;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/app.js ===== */
+/*
+ * Page wiring. Each sheet gets its own office so that loading one to
+ * destruction does not disturb the others.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var el = d.el;
+
+  /* A config with shorter human delays, so the demonstrations do not spend
+     three minutes waiting out a conversation. The fabric is untouched. */
+  function demoConfig() {
+    var cfg = Object.create(XB.config);
+    cfg.timing = Object.assign({}, XB.config.timing, {
+      answerDelayMin: 1400,
+      answerDelayMax: 2600,
+      conversationMin: 12000,
+      conversationMax: 45000
+    });
+    return cfg;
+  }
+
+  function ready(fn) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fn);
+    } else { fn(); }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Hero — the crosspoint, cycling
+   * ------------------------------------------------------------------ */
+
+  function initCrosspoint() {
+    var stage = d.$('#hero-xpt');
+    var bar = d.$('#hero-xpt-bar');
+    var caption = d.$('#hero-xpt-caption');
+    var stepsMount = d.$('#xpt-steps');
+    if (!stage) return;
+
+    var view = XB.ui.crosspointDetail(stage);
+    var phase = 0, playing = true, elapsed = 0;
+
+    // The five phases also appear as the sequence panel on Sheet 1.
+    var stepNodes = view.phases.map(function (p, i) {
+      return el('div', { class: 'step', 'data-active': 'false' }, [
+        el('div', { class: 'step__no', text: String(i) }),
+        el('div', { class: 'step__body' }, [
+          el('div', { class: 'step__title', text: p.name }),
+          el('div', { class: 'step__text', text: p.text })
+        ])
+      ]);
+    });
+    if (stepsMount) d.mount(stepsMount, stepNodes);
+
+    var phaseLabel = el('span', { class: 'note mono' });
+    var playButton = el('button', {
+      type: 'button', class: 'primary', text: 'Pause',
+      onclick: function () {
+        playing = !playing;
+        playButton.textContent = playing ? 'Pause' : 'Play';
+      }
+    });
+    var stepButton = el('button', {
+      type: 'button', text: 'Step',
+      onclick: function () {
+        playing = false;
+        playButton.textContent = 'Play';
+        show((phase + 1) % view.phases.length);
+      }
+    });
+    d.mount(bar, [playButton, stepButton, phaseLabel]);
+
+    function show(next) {
+      phase = next;
+      elapsed = 0;
+      view.setPhase(phase);
+      var info = view.phases[phase];
+      phaseLabel.textContent = phase + ' / ' + (view.phases.length - 1) + ' · ' + info.name;
+      caption.innerHTML = '<b>' + info.name + '.</b> ' + info.text;
+      stepNodes.forEach(function (node, i) {
+        node.setAttribute('data-active', i === phase ? 'true' : 'false');
+      });
+    }
+
+    show(0);
+
+    var ticker = d.ticker(stage, function (dt) {
+      if (!playing) return;
+      elapsed += dt;
+      // Linger on phase 3, which is the one that matters.
+      var dwell = phase === 3 ? 3400 : 1900;
+      if (elapsed >= dwell) show((phase + 1) % view.phases.length);
+    });
+    ticker.start();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Hero statistics
+   * ------------------------------------------------------------------ */
+
+  function initStats() {
+    var mount = d.$('#hero-stats');
+    if (!mount) return;
+    var c = XB.config, dv = c.derived;
+    var items = [
+      [dv.totalLines.toLocaleString(), 'Subscriber lines'],
+      [dv.totalJunctors.toLocaleString(), 'Junctors'],
+      [String(c.markers.length), 'Markers'],
+      ['100', 'Candidate paths per hunt'],
+      ['< 1 s', 'Marker holding time']
+    ];
+    d.mount(mount, items.map(function (item) {
+      return el('div', { class: 'stat' }, [
+        el('div', { class: 'stat__value', text: item[0] }),
+        el('div', { class: 'stat__label', text: item[1] })
+      ]);
+    }));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 2 — the switch
+   * ------------------------------------------------------------------ */
+
+  function initSwitch() {
+    var mount = d.$('#switch-board');
+    if (!mount) return;
+    var readout = d.$('#switch-readout');
+
+    var board = XB.ui.switchBoard(mount, {
+      onChange: function (state) {
+        readout.textContent = state.held + ' crosspoint' + (state.held === 1 ? '' : 's') +
+          ' held · ' + state.verticalsCommitted + ' of 20 verticals committed · ' +
+          'all 5 select bars free';
+      }
+    });
+
+    d.$('#switch-clear').addEventListener('click', function () { board.releaseAll(); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 3 — office schematic
+   * ------------------------------------------------------------------ */
+
+  function initSchematic() {
+    var mount = d.$('#office-schematic');
+    if (!mount) return;
+    XB.ui.officeSchematic(mount, XB.Office.create(demoConfig()));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 4 — the path hunt
+   * ------------------------------------------------------------------ */
+
+  function initHunt() {
+    var mount = d.$('#hunt-ladder');
+    if (!mount) return;
+
+    var cfg = demoConfig();
+    var office = XB.Office.create(cfg);
+    var ladder = XB.ui.channelLadder(mount);
+    var caption = d.$('#hunt-caption');
+    var baseCaption = caption.innerHTML;
+
+    function idleLine() {
+      for (var i = 0; i < 400; i++) {
+        var line = office.lines[Math.floor(Math.random() * office.lines.length)];
+        if (line.state === 'idle') return line;
+      }
+      return null;
+    }
+
+    function runHunt() {
+      var line = idleLine();
+      if (!line) { caption.textContent = 'Every line in the office is busy.'; return; }
+
+      var hunt = XB.Marker.huntToGroup(office, line, function (t) {
+        return t.kind === 'register';
+      }, office.rotation++);
+
+      var result = ladder.show(hunt);
+      var census = XB.Fabric.census(office);
+
+      if (result.chosen) {
+        caption.innerHTML = '<b>' + line.dn + '</b> off hook at LLF ' + line.llf +
+          ', line switch ' + line.lineSwitch + ', vertical ' + line.vertical +
+          '. The marker tested ' + result.total + ' paths together, found ' +
+          result.usable + ' idle, and took channel ' + result.chosen.channel +
+          '. Fabric currently holding ' + census.junctorsBusy + ' of ' +
+          census.junctorsTotal + ' junctors.';
+      } else {
+        caption.innerHTML = '<b>Blocked.</b> ' + line.dn + ' can reach no idle ' +
+          'register: all ' + result.total + ' candidate paths have at least one ' +
+          'held link. In a step office this call would have failed much earlier.';
+      }
+    }
+
+    /* Put real calls into the office so the red cells mean something. */
+    function addTraffic() {
+      for (var i = 0; i < 26; i++) {
+        var line = idleLine();
+        if (line) XB.Office.originate(office, line, null);
+      }
+      for (var t = 0; t < 240; t++) XB.Office.step(office, 50);
+      runHunt();
+    }
+
+    function reset() {
+      office = XB.Office.create(cfg);
+      ladder.reset();
+      caption.innerHTML = baseCaption;
+    }
+
+    d.$('#hunt-run').addEventListener('click', runHunt);
+    d.$('#hunt-load').addEventListener('click', addTraffic);
+    d.$('#hunt-reset').addEventListener('click', reset);
+    runHunt();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 5 — one call, end to end
+   * ------------------------------------------------------------------ */
+
+  var CALL_STEPS = [
+    {
+      title: 'Receiver off hook',
+      text: 'The line relay operates and the line link frame asks for a marker.',
+      match: function (c) { return c.state === 'off-hook'; }
+    },
+    {
+      title: 'Dial tone marker seized',
+      text: 'The marker identifies the calling line’s equipment location and reads ' +
+            'its class of service.',
+      match: function (c) { return c.state === 'dtm-working'; }
+    },
+    {
+      title: 'Path hunt to an originating register',
+      text: 'Register and path are chosen together — an idle register the marker ' +
+            'cannot reach is no use to anybody.',
+      match: function (c) { return c.state === 'dial-tone' && c.originating; }
+    },
+    {
+      title: 'Dial tone, and the digits',
+      text: 'The marker has already released. The register holds the connection and ' +
+            'stores the dialled number.',
+      match: function (c) { return c.state === 'dialing'; }
+    },
+    {
+      title: 'Completing marker and number group',
+      text: 'The register hands over the called number. A number group frame ' +
+            'translates it to a line equipment location.',
+      match: function (c) { return c.state === 'cm-working'; }
+    },
+    {
+      title: 'Call-back — the dial tone path is released',
+      text: 'Line link, junctor, trunk link and register all go back into service ' +
+            'before the talking path is built.',
+      match: function (c) { return c.state === 'cm-completing'; }
+    },
+    {
+      title: 'Talking path through an intraoffice trunk',
+      text: 'Two fresh paths: calling line to the trunk’s A appearance, B appearance ' +
+            'to the called line.',
+      match: function (c) { return c.state === 'ringing'; }
+    },
+    {
+      title: 'Answer',
+      text: 'Ringing trips, the trunk cuts through, and every crosspoint holds itself ' +
+            'until somebody hangs up.',
+      match: function (c) { return c.state === 'talking'; }
+    }
+  ];
+
+  function initCall() {
+    var mount = d.$('#call-ladder');
+    if (!mount) return;
+
+    var cfg = demoConfig();
+    var office = XB.Office.create(cfg);
+    var ladder = XB.ui.channelLadder(mount);
+    var logMount = d.$('#call-log');
+    var stepsMount = d.$('#call-steps');
+    var fromInput = d.$('#call-from');
+    var toInput = d.$('#call-to');
+
+    var stepNodes = CALL_STEPS.map(function (s, i) {
+      return el('div', { class: 'step', 'data-active': 'false' }, [
+        el('div', { class: 'step__no', text: String(i + 1) }),
+        el('div', { class: 'step__body' }, [
+          el('div', { class: 'step__title', text: s.title }),
+          el('div', { class: 'step__text', text: s.text })
+        ])
+      ]);
+    });
+    d.mount(stepsMount, stepNodes);
+
+    var active = null;
+    var lastHunt = null;
+    var logged = 0;
+
+    function pickPair() {
+      var a = office.lines[Math.floor(Math.random() * office.lines.length)];
+      var b;
+      do { b = office.lines[Math.floor(Math.random() * office.lines.length)]; }
+      while (b.id === a.id || b.llf === a.llf);
+      fromInput.value = a.dn;
+      toInput.value = b.dn;
+    }
+
+    function findLine(text) {
+      var digits = String(text).replace(/\D/g, '');
+      var station = +digits.slice(-4);
+      for (var i = 0; i < office.lines.length; i++) {
+        if (office.lines[i].station === station) return office.lines[i];
+      }
+      return null;
+    }
+
+    function place() {
+      // A fresh office each time, so one demonstration cannot poison the next.
+      office = XB.Office.create(cfg);
+      logged = 0;
+      lastHunt = null;
+      d.clear(logMount);
+      ladder.reset();
+
+      var from = findLine(fromInput.value);
+      var to = findLine(toInput.value);
+
+      if (!from || !to || from.id === to.id) {
+        appendLog({
+          t: 0, tag: 'blocked',
+          text: 'No such line in this office. Directory numbers run ' +
+                office.lines[0].dn + ' to ' + office.lines[office.lines.length - 1].dn + '.'
+        });
+        return;
+      }
+
+      active = XB.Office.originate(office, from, to.station);
+      ticker.start();
+    }
+
+    function appendLog(entry) {
+      logMount.appendChild(el('div', { class: 'log__row', 'data-tag': entry.tag }, [
+        el('span', { class: 'log__t', text: d.clock(entry.t) }),
+        el('span', { class: 'log__text', text: entry.text })
+      ]));
+      logMount.scrollTop = logMount.scrollHeight;
+    }
+
+    function paintSteps(call) {
+      stepNodes.forEach(function (node, i) {
+        node.setAttribute('data-active',
+          CALL_STEPS[i].match(call) ? 'true' : 'false');
+      });
+    }
+
+    var ticker = d.ticker(mount, function (dt) {
+      if (!active) { ticker.stop(); return; }
+      XB.Office.step(office, Math.min(dt, 60));
+
+      while (logged < active.log.length) appendLog(active.log[logged++]);
+      paintSteps(active);
+
+      if (active.lastHunt && active.lastHunt !== lastHunt) {
+        lastHunt = active.lastHunt;
+        ladder.show(lastHunt);
+      }
+
+      // Stop once the call is up (or has failed) rather than sitting through
+      // the whole conversation.
+      if (active.state === 'talking' || active.state === 'failed' || active.state === 'done') {
+        paintSteps(active);
+        ticker.stop();
+        active = null;
+      }
+    });
+
+    d.$('#call-place').addEventListener('click', place);
+    d.$('#call-random').addEventListener('click', function () { pickPair(); place(); });
+    [fromInput, toInput].forEach(function (input) {
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') place();
+      });
+    });
+
+    pickPair();
+    place();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 6 — traffic
+   * ------------------------------------------------------------------ */
+
+  var FAILURE_LABELS = {
+    'trunks-busy': 'All intraoffice trunks busy',
+    'registers-busy': 'All originating registers busy',
+    'no-path-register': 'No path to an idle register',
+    'no-path-trunk': 'No path to an idle trunk',
+    'no-path-called': 'No path to the called line',
+    'called-busy': 'Called line busy',
+    'vacant': 'Vacant number',
+    'other': 'Other'
+  };
+
+  function initTraffic() {
+    var mount = d.$('#traffic-boards');
+    if (!mount) return;
+
+    var office = XB.Office.create(XB.config);
+    var boards = XB.ui.occupancyBoards(mount, office);
+    var readout = d.$('#traffic-readout');
+    var failures = d.$('#traffic-failures');
+    var loadInput = d.$('#traffic-load');
+    var loadValue = d.$('#traffic-load-value');
+    var runButton = d.$('#traffic-run');
+
+    var SPEED = 8;    // office seconds per wall-clock second
+    var since = 0;
+
+    function loadLabel(v) {
+      if (v <= 1) return v + ' — quiet evening';
+      if (v <= 3) return v + ' — busy hour';
+      if (v <= 7) return v + ' — heavy';
+      return v + ' — overload';
+    }
+
+    function syncLoad() { loadValue.textContent = loadLabel(+loadInput.value); }
+    loadInput.addEventListener('input', syncLoad);
+    syncLoad();
+
+    function rows() {
+      var c = XB.Fabric.census(office);
+      var s = office.stats;
+      var pct = s.attempts ? (100 * s.blocked / s.attempts) : 0;
+
+      var items = [
+        ['Office clock', Math.floor(office.clock / 1000) + ' s'],
+        ['Call attempts', s.attempts.toLocaleString()],
+        ['Completed', s.completed.toLocaleString()],
+        ['Blocked', s.blocked.toLocaleString() + '  (' + pct.toFixed(1) + '%)'],
+        ['Lines busy', c.linesBusy + ' / ' + c.linesTotal]
+      ];
+
+      var meters = [
+        ['Junctors', c.junctorsBusy, c.junctorsTotal],
+        ['Line links', c.lineLinksBusy, c.lineLinksTotal],
+        ['Trunk links', c.trunkLinksBusy, c.trunkLinksTotal],
+        ['Intraoffice trunks', c.intraofficeBusy, c.intraofficeTotal],
+        ['Originating registers', c.registersBusy, c.registersTotal],
+        ['Markers', c.markersBusy, c.markersTotal]
+      ];
+
+      var nodes = [];
+      items.forEach(function (item) {
+        nodes.push(el('dt', { text: item[0] }));
+        nodes.push(el('dd', { text: item[1] }));
+      });
+      meters.forEach(function (m) {
+        var ratio = m[2] ? m[1] / m[2] : 0;
+        nodes.push(el('dt', { text: m[0] }));
+        nodes.push(el('dd', { text: m[1] + ' / ' + m[2] }));
+        nodes.push(el('span', { class: 'meter' }, [
+          el('i', {
+            style: 'width:' + (ratio * 100).toFixed(1) + '%',
+            'data-hot': ratio > 0.85 ? 'true' : 'false'
+          })
+        ]));
+      });
+      d.mount(readout, nodes);
+
+      var reasons = Object.keys(office.stats.reasons).sort(function (a, b) {
+        return office.stats.reasons[b] - office.stats.reasons[a];
+      });
+      if (!reasons.length) {
+        d.mount(failures, el('tr', null, [
+          el('td', { colspan: 2, style: 'color:var(--ink-3)', text: 'No failures yet.' })
+        ]));
+      } else {
+        d.mount(failures, reasons.map(function (key) {
+          return el('tr', null, [
+            el('td', { text: FAILURE_LABELS[key] || key }),
+            el('td', { style: 'text-align:right', text: office.stats.reasons[key].toLocaleString() })
+          ]);
+        }));
+      }
+    }
+
+    var ticker = d.ticker(mount, function (dt) {
+      var officeMs = dt * SPEED;
+      var slice = 100;
+      for (var t = 0; t < officeMs; t += slice) {
+        var step = Math.min(slice, officeMs - t);
+        XB.Office.generateTraffic(office, step, +loadInput.value);
+        XB.Office.step(office, step);
+      }
+      boards.draw();
+      since += dt;
+      if (since > 220) { since = 0; rows(); }
+    });
+
+    runButton.addEventListener('click', function () {
+      if (ticker.running) { ticker.stop(); runButton.textContent = 'Run'; }
+      else { ticker.start(); runButton.textContent = 'Pause'; }
+    });
+
+    d.$('#traffic-reset').addEventListener('click', function () {
+      // Refill the existing office object rather than making a new one: the
+      // occupancy boards hold a reference to it, and rebuilding the canvas
+      // would leave the old one observing resizes forever.
+      var fresh = XB.Office.create(XB.config);
+      Object.keys(fresh).forEach(function (key) { office[key] = fresh[key]; });
+      boards.draw();
+      rows();
+    });
+
+    rows();
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  ready(function () {
+    initStats();
+    initCrosspoint();
+    initSwitch();
+    initSchematic();
+    initHunt();
+    initCall();
+    initTraffic();
+  });
+})(window.XB = window.XB || {});
+
+</script>
