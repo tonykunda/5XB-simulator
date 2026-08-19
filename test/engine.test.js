@@ -258,10 +258,11 @@ test('the call-back really drops the dial tone path before ringing', function ()
   while (call.state !== 'done' && elapsed < 400000) {
     XB.Office.step(office, 25, rnd);
     elapsed += 25;
-    if (call.originating) sawOriginating = true;
+    if (call.dialingChannel) sawOriginating = true;
     if (call.state === 'ringing') {
-      sawCallback = sawCallback || call.originating === null;
-      registerFreedBeforeRinging = call.originating === null && call.legA !== null;
+      sawCallback = sawCallback || call.dialingChannel === null;
+      registerFreedBeforeRinging = call.dialingChannel === null &&
+        call.originatingChannel !== null && call.terminatingChannel !== null;
       break;
     }
   }
@@ -272,6 +273,55 @@ test('the call-back really drops the dial tone path before ringing', function ()
     'the talking path must exist while the dial tone path does not');
   assert.ok(call.log.some(function (e) { return e.tag === 'callback'; }),
     'the call-back should be narrated');
+});
+
+/*
+ * The Ed Bulletin's order, sketches 11 and 12. The marker closes the
+ * TERMINATING channel first, and only then goes back for the originating
+ * channel -- releasing the dialing channel in between selecting it and
+ * closing it. Getting this backwards would still produce a working call,
+ * which is exactly why it needs a test.
+ */
+test('terminating channel is closed before the originating channel', function () {
+  var rnd = seeded(31);
+  var office = XB.Office.create(XB.config, rnd);
+  var call = runCall(office, office.lines[10], office.lines[900].station, rnd);
+  assert.strictEqual(call.outcome, 'completed', call.failureReason);
+
+  var text = call.log.map(function (e) { return e.text; });
+  function indexOf(pattern) {
+    for (var i = 0; i < text.length; i++) if (pattern.test(text[i])) return i;
+    return -1;
+  }
+
+  var terminating = indexOf(/Sketch 11 — terminating channel closed/);
+  var released = indexOf(/Sketch 12 — dialing channel and originating register released/);
+  var originating = indexOf(/Sketch 12 — originating channel closed/);
+
+  assert.ok(terminating >= 0, 'terminating channel is logged');
+  assert.ok(released >= 0, 'dialing channel release is logged');
+  assert.ok(originating >= 0, 'originating channel is logged');
+  assert.ok(terminating < released,
+    'the terminating channel must be up before the dialing channel is released');
+  assert.ok(released < originating,
+    'the dialing channel must be released before the originating channel closes');
+});
+
+test('the dialing channel line link can be reused for the originating channel', function () {
+  var rnd = seeded(32);
+  var office = XB.Office.create(XB.config, rnd);
+  var reused = 0, completed = 0;
+
+  for (var i = 0; i < 40; i++) {
+    var call = runCall(office, office.lines[i * 7], office.lines[600 + i].station, rnd);
+    if (call.outcome !== 'completed') continue;
+    completed++;
+    if (call.log.some(function (e) { return /line link reused/.test(e.text); })) reused++;
+  }
+
+  assert.ok(completed > 20, 'enough calls completed: ' + completed);
+  assert.ok(reused > 0,
+    'the line link should sometimes be reused, as the bulletin describes');
 });
 
 test('calling a busy line gets busy tone, not a wedged path', function () {

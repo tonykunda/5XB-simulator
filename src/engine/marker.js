@@ -34,7 +34,7 @@
    * Candidate count per terminal:
    *   10 channels x 5 junctors in the group x 2 trunk link appearances = 100
    */
-  function enumeratePaths(office, line, terminal) {
+  function enumeratePaths(office, line, terminal, exemptLineLink) {
     var cfg = office.cfg;
     var candidates = [];
 
@@ -42,7 +42,7 @@
       // Link 1 -- the line link. The line's switch is fixed; the level is the
       // marker's choice, and the level IS the channel.
       var lineLinkIdle = Fabric.isLineLinkIdle(
-        office, line.llf, line.lineSwitch, channel
+        office, line.llf, line.lineSwitch, channel, exemptLineLink
       );
 
       // Link 2 -- the junctor. Pre-wired: only junctors that leave this line
@@ -99,13 +99,34 @@
    * channel 0 and wearing out one set of crosspoints. We rotate the start the
    * same way.
    */
-  function selectPath(candidates, rotation) {
+  function selectPath(candidates, rotation, preferLineLink) {
     var usable = candidates.filter(function (c) { return c.usable; });
     if (!usable.length) return null;
 
     var channels = XB.config.derived.channels;
     var start = rotation % channels;
+
+    /*
+     * `preferLineLink` puts the line link the call is already holding at the
+     * front of the preference order. This is the reuse the Ed Bulletin
+     * describes -- "the line link portion of the dialing channel may be reused
+     * as part of the originating channel" -- and it is the reason the
+     * originating register stores that line link and hands it back.
+     *
+     * The bulletin says "may", not "will", so treating it as a preference is
+     * our reading; see README. Without it the behaviour is unreachable, since
+     * the rotating preference order would only land on the same line link by
+     * coincidence.
+     */
+    function reuses(c) {
+      return preferLineLink &&
+        c.lineLink.lineSwitch === preferLineLink.lineSwitch &&
+        c.lineLink.level === preferLineLink.level ? 0 : 1;
+    }
+
     usable.sort(function (x, y) {
+      var xr = reuses(x), yr = reuses(y);
+      if (xr !== yr) return xr - yr;
       var xc = (x.channel - start + channels) % channels;
       var yc = (y.channel - start + channels) % channels;
       if (xc !== yc) return xc - yc;
@@ -124,7 +145,7 @@
    * terminal that is idle but unreachable is no good to anybody, and the
    * marker knows that before it commits to either.
    */
-  function huntToGroup(office, line, filter, rotation) {
+  function huntToGroup(office, line, filter, rotation, exemptLineLink) {
     var pool = office.terminals.filter(function (t) {
       return !t.state && filter(t);
     });
@@ -146,7 +167,7 @@
     var offset = rotation % pool.length;
     for (var i = 0; i < pool.length; i++) {
       var terminal = pool[(i + offset) % pool.length];
-      var candidates = enumeratePaths(office, line, terminal);
+      var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
       result.terminalsTried++;
 
       var chosen = selectPath(candidates, rotation);
@@ -165,9 +186,9 @@
   }
 
   /* Hunt from a line to one specific terminal -- a called line's own path. */
-  function huntToTerminal(office, line, terminal, rotation) {
-    var candidates = enumeratePaths(office, line, terminal);
-    var chosen = selectPath(candidates, rotation);
+  function huntToTerminal(office, line, terminal, rotation, exemptLineLink) {
+    var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
+    var chosen = selectPath(candidates, rotation, exemptLineLink);
     return {
       found: chosen ? { terminal: terminal, path: chosen } : null,
       candidates: candidates,

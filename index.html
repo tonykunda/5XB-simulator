@@ -330,7 +330,7 @@
       <p class="note">
         Calls added here are held indefinitely so that occupancy accumulates as you
         press — this sheet is a bench for looking at the fabric at a given load,
-        not a clock. Sheet 6 runs the office in real time with realistic holding
+        not a clock. Sheet 7 runs the office in real time with realistic holding
         times.
       </p>
     </div>
@@ -440,12 +440,83 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 6 — TRAFFIC                                                 -->
+<!-- SHEET 6 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 6</span>
+      <span>Completion of a call</span>
+      <span>Ed. Bulletin 2.5-B-1</span>
+    </div>
+    <h2>Fifteen sketches, and every frame the call touches.</h2>
+    <p class="lede">
+      Western Electric's own training bulletin walked one intraoffice call across
+      fifteen sketches, lighting up the frames involved at each stage. This is
+      that sequence, with a real call from the engine underneath it.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="bulletin-diagram"></div>
+    <div class="figure__bar">
+      <button type="button" class="primary" id="bulletin-play" aria-pressed="false">Play sequence</button>
+      <button type="button" id="bulletin-prev">Back</button>
+      <button type="button" id="bulletin-next">Next</button>
+      <div class="pips" id="bulletin-rail" role="group" aria-label="Jump to a sketch"></div>
+    </div>
+    <figcaption>
+      <span class="legend" style="margin-bottom:.5rem">
+        <span class="legend__item"><span class="swatch swatch--signal"></span>Talking path</span>
+        <span class="legend__item"><span class="swatch swatch--control"></span>Control leads</span>
+      </span>
+      Frames not yet involved are left as blank outlines, the way the bulletin
+      draws them. The equipment named below each sketch is what the marker
+      actually selected on this call, not an illustration.
+    </figcaption>
+  </figure>
+
+  <div class="cols cols--aside" style="margin-top:2rem">
+    <div class="prose">
+      <p class="eyebrow" id="bulletin-number"></p>
+      <h3 id="bulletin-title"></h3>
+      <p id="bulletin-text"></p>
+      <p class="mono note" id="bulletin-detail" style="color:var(--signal)"></p>
+    </div>
+
+    <aside class="prose">
+      <h3>What the sequence gets right that a summary would not</h3>
+      <p class="note">
+        <b>The connector frames are real frames.</b> A marker does not touch a line
+        link frame directly — it goes through a line link connector frame, and the
+        line link frame reaches the marker through a <em>different</em> frame again,
+        the line link marker connector. Four connector frames appear in this call,
+        each seized and released within the second the marker is working.
+      </p>
+      <p class="note">
+        <b>The terminating channel is built first.</b> Sketch 11 closes the path from
+        the intra-office trunk to the called line; only in sketch 12 does the marker
+        go back for the calling line. Doing it the other way round would still
+        produce a working call, which is exactly why it is worth being precise.
+      </p>
+      <p class="note">
+        <b>The dialing channel is released between selecting and closing.</b> In
+        sketch 12 the marker picks the originating channel while the caller is still
+        connected to the register, then drops that connection, then closes through.
+        And the line link it was using may be reused as part of the new channel —
+        which is why the register was told to remember it back in sketch 5.
+      </p>
+    </aside>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 7 — TRAFFIC                                                 -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 7</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -531,11 +602,16 @@
         than from a script.
       </p>
       <p class="note">
+        The connector frames on Sheet 6 are named and sequenced as the bulletin
+        gives them, but their capacity is not modelled — they are never a source of
+        congestion here, and the sources consulted do not give their quantities.
+      </p>
+      <p class="note">
         Not modelled: relay-by-relay marker internals, sender and incoming register
         MF signalling, AMA recording, ringing selection and party-line frequency
-        coding, coin control, PBX line hunting, and the outgoing and incoming trunk
-        call flows — the trunk groups exist on the frames and occupy terminals, but
-        only intraoffice calls are processed end to end.
+        coding, coin control, PBX line hunting, tone trunks, and the outgoing and
+        incoming trunk call flows — those trunk groups exist on the frames and
+        occupy terminals, but only intraoffice calls are processed end to end.
       </p>
     </div>
     <div class="prose">
@@ -557,15 +633,25 @@
           Junctor grouping is described as "approximately equal groups". The
           modelled office divides evenly because its dimensions happen to allow it.
         </li>
+        <li>
+          The Ed Bulletin says the line link portion of the dialing channel
+          <i>may</i> be reused as part of the originating channel. This model treats
+          that as a preference, so the marker takes it when it is free. Left purely
+          to the rotating preference order the reuse would essentially never
+          happen, and a documented behaviour would be invisible.
+        </li>
       </ul>
     </div>
   </div>
 
   <p class="note" style="margin-top:2rem">
     Built from the published Bell System descriptions of the No. 5 Crossbar
-    switching system. Engine and diagrams are original work; the arithmetic is
-    checked by a test suite that verifies path exhaustion, link recovery, and that
-    blocking emerges from load.
+    switching system, and from Western Electric Educational Bulletin 2.5-B-1,
+    <i>Crossbar No. 5 Dial Telephone System — Completion of a Call</i> (Training
+    Department, Hawthorne Works), which supplies the call sequence and frame
+    terminology on Sheet 6. Engine and diagrams are original work; the arithmetic
+    is checked by a test suite that verifies path exhaustion, link recovery, the
+    order of the completing sequence, and that blocking emerges from load.
   </p>
 </footer>
 
@@ -576,6 +662,7 @@
 <script src="src/ui/dom.js"></script>
 <script src="src/ui/crosspoint.js"></script>
 <script src="src/ui/hunt.js"></script>
+<script src="src/ui/bulletin.js"></script>
 <script src="src/ui/officeview.js"></script>
 <script src="src/ui/app.js"></script>
 </body>

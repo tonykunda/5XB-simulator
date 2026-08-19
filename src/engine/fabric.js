@@ -310,15 +310,32 @@
    * Occupancy helpers
    * ------------------------------------------------------------------ */
 
-  function isLineLinkIdle(office, llf, lineSwitch, level) {
+  /*
+   * `exempt` names one held line link that should be treated as idle.
+   *
+   * This exists for one specific moment in a call, and the Ed Bulletin spells
+   * it out: "the line link portion of the dialing channel may be reused as
+   * part of the originating channel". When the completing marker selects the
+   * originating channel, the dialing channel is still up -- but the marker is
+   * about to release it, and it knows that, so its own line link must not be
+   * allowed to block it. That is why the originating register stores the line
+   * link portion of the dialing channel and hands it back to the marker.
+   */
+  function isLineLinkIdle(office, llf, lineSwitch, level, exempt) {
     var cfg = office.cfg;
-    var idx = lineLinkIndex(cfg, lineSwitch, level);
-    if (office.lineLinkBusy[llf][idx]) return false;
-    // The shared junctor switch appearance: switch N and N+10 collide.
     var half = cfg.lineSwitchesPerLLF / 2;
+
+    function held(sw) {
+      if (exempt && exempt.llf === llf && exempt.lineSwitch === sw && exempt.level === level) {
+        return false;
+      }
+      return !!office.lineLinkBusy[llf][lineLinkIndex(cfg, sw, level)];
+    }
+
+    if (held(lineSwitch)) return false;
+    // The shared junctor switch appearance: switch N and N+10 collide.
     var partner = lineSwitch < half ? lineSwitch + half : lineSwitch - half;
-    var partnerIdx = lineLinkIndex(cfg, partner, level);
-    return !office.lineLinkBusy[llf][partnerIdx];
+    return !held(partner);
   }
 
   function holdLineLink(office, llf, lineSwitch, level) {

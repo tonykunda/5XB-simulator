@@ -52,9 +52,10 @@
       stateSince: office.clock,
       nextAt: office.clock,
       markerId: null,
-      originating: null,     // line -> originating register
-      legA: null,            // calling line -> intraoffice trunk, side A
-      legB: null,            // intraoffice trunk side B -> called line
+      // The three connections the Ed Bulletin names, in the order they exist:
+      dialingChannel: null,      // calling line -> originating register
+      originatingChannel: null,  // calling line -> intraoffice trunk, side A
+      terminatingChannel: null,  // intraoffice trunk side B -> called line
       intraofficeTrunkId: null,
       lastHunt: null,
       translation: null,
@@ -120,18 +121,18 @@
           return;
         }
 
-        call.originating = Marker.closePath(
+        call.dialingChannel = Marker.closePath(
           office, callingLine, hunt.found.path, hunt.found.terminal
         );
         office.terminals[hunt.found.terminal.id].call = call.id;
         office.junctors[hunt.found.path.junctor.id].call = call.id;
 
         log(office, call,
-          'Path closed on channel ' + hunt.found.path.channel +
-          ' — line link L' + hunt.found.path.lineLink.level +
+          'Sketch 5 — dialing channel closed on channel ' + hunt.found.path.channel +
+          ': line link L' + hunt.found.path.lineLink.level +
           ', junctor ' + hunt.found.path.junctor.id +
           ', trunk link ' + hunt.found.path.trunkLink.appearance +
-          ' — to ' + hunt.found.terminal.group, 'path');
+          ' to ' + hunt.found.terminal.group, 'path');
 
         releaseMarkerFor(office, call);
         log(office, call, 'Marker releases. Dial tone.', 'marker');
@@ -208,68 +209,122 @@
         break;
       }
 
+      /*
+       * Sketches 8 to 13 of the Ed Bulletin, in the order it gives them.
+       *
+       * The order is not arbitrary and it is not the obvious one. The marker
+       * closes the TERMINATING channel first -- intraoffice trunk to called
+       * line -- and only then goes back for the ORIGINATING channel from the
+       * calling line. The dialing channel the caller has been sitting on since
+       * dial tone is released at that last moment, in between selecting the
+       * originating channel and closing it.
+       */
       case 'cm-completing': {
         var called = office.lines[call.calledLineId];
+        var dialing = call.dialingChannel;
 
-        // Leg A: calling line out to an idle intraoffice trunk.
-        var huntA = Marker.huntToGroup(office, callingLine, function (t) {
-          return t.kind === 'intraoffice' && t.side === 'A' &&
+        // The line link the dialing channel is holding. The marker is about to
+        // release it, so it must not block the originating channel -- the
+        // bulletin notes it may be reused as part of that channel, which is
+        // exactly why the register stored it and handed it back.
+        var reusable = dialing ? dialing.lineLink : null;
+
+        /*
+         * Sketch 8 and 9: check all trunk link frames for idle intraoffice
+         * trunks. A trunk is only any use if BOTH its channels can be built,
+         * so both are tested before any of it is committed to.
+         */
+        var pool = office.terminals.filter(function (t) {
+          return !t.state && t.kind === 'intraoffice' && t.side === 'A' &&
                  !office.terminals[t.mate].state;
-        }, office.rotation++);
-        call.lastHunt = huntA;
+        });
 
-        if (!huntA.found) {
+        if (!pool.length) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'No idle intraoffice trunk — all trunks busy', 'trunks-busy');
+          return;
+        }
+
+        var choice = null, lastTerminating = null, lastOriginating = null;
+        var offset = office.rotation % pool.length;
+
+        for (var i = 0; i < pool.length && !choice; i++) {
+          var candidateA = pool[(i + offset) % pool.length];
+          var candidateB = office.terminals[candidateA.mate];
+
+          // Sketch 11: terminating channel, intraoffice trunk to called line.
+          var terminating = Marker.huntToTerminal(
+            office, called, candidateB, office.rotation++
+          );
+          lastTerminating = terminating;
+          if (!terminating.found) continue;
+
+          // Sketch 12: originating channel, calling line to the same trunk.
+          var originating = Marker.huntToTerminal(
+            office, callingLine, candidateA, office.rotation++, reusable
+          );
+          lastOriginating = originating;
+          if (!originating.found) continue;
+
+          choice = { a: candidateA, b: candidateB, terminating: terminating, originating: originating };
+        }
+
+        if (!choice) {
+          call.lastHunt = lastTerminating || lastOriginating;
           releaseMarkerFor(office, call);
           fail(office, call,
-            huntA.failure === 'no-idle-terminal'
-              ? 'No idle intraoffice trunk — all trunks busy'
-              : 'No idle path to an intraoffice trunk',
-            huntA.failure === 'no-idle-terminal' ? 'trunks-busy' : 'no-path-trunk');
+            'No idle path through any intraoffice trunk to ' + called.dn,
+            'no-path-trunk');
           return;
         }
 
-        var trunkA = huntA.found.terminal;
-        var trunkB = office.terminals[trunkA.mate];
-
-        // Leg B: that same trunk's other appearance in to the called line.
-        var huntB = Marker.huntToTerminal(office, called, trunkB, office.rotation++);
-        if (!huntB.found) {
-          releaseMarkerFor(office, call);
-          fail(office, call, 'No idle path from intraoffice trunk ' +
-            trunkA.group + ' to the called line', 'no-path-called');
-          return;
-        }
-
-        // The call-back. Everything the caller has been holding since dial
-        // tone goes back to the office before the new path is built.
-        if (call.originating) {
-          Marker.releasePath(office, call.originating);
-          log(office, call,
-            'Call-back: originating connection released — line link, junctor ' +
-            call.originating.junctorId + ', trunk link and register all handed ' +
-            'back before the talking path is built', 'callback');
-          call.originating = null;
-        }
-
-        call.legA = Marker.closePath(office, callingLine, huntA.found.path, trunkA);
-        call.legB = Marker.closePath(office, called, huntB.found.path, trunkB);
+        var trunkA = choice.a, trunkB = choice.b;
         call.intraofficeTrunkId = trunkA.id;
-        trunkA.call = call.id;
-        trunkB.call = call.id;
-        office.junctors[huntA.found.path.junctor.id].call = call.id;
-        office.junctors[huntB.found.path.junctor.id].call = call.id;
 
-        log(office, call, 'Talking path closed through ' + trunkA.group +
-          ' — calling side channel ' + huntA.found.path.channel +
-          ', called side channel ' + huntB.found.path.channel, 'path');
+        // Sketch 11 closes first.
+        call.lastHunt = choice.terminating;
+        call.terminatingChannel = Marker.closePath(
+          office, called, choice.terminating.found.path, trunkB
+        );
+        trunkB.call = call.id;
+        office.junctors[choice.terminating.found.path.junctor.id].call = call.id;
+        log(office, call, 'Sketch 11 — terminating channel closed from ' +
+          trunkA.group + ' to ' + called.dn + ' on channel ' +
+          choice.terminating.found.path.channel +
+          '; intraoffice trunk connected to the ringing selection switch', 'path');
+
+        // Sketch 12: the call-back. Select, then release, then close.
+        var reused = reusable &&
+          choice.originating.found.path.lineLink.level === reusable.level &&
+          choice.originating.found.path.lineLink.lineSwitch === reusable.lineSwitch;
+
+        if (dialing) {
+          Marker.releasePath(office, dialing);
+          log(office, call,
+            'Sketch 12 — dialing channel and originating register released' +
+            (reused ? ', its line link reused for the originating channel' :
+                      ', line link, junctor and trunk link all back in service'),
+            'callback');
+          call.dialingChannel = null;
+        }
+
+        call.lastHunt = choice.originating;
+        call.originatingChannel = Marker.closePath(
+          office, callingLine, choice.originating.found.path, trunkA
+        );
+        trunkA.call = call.id;
+        office.junctors[choice.originating.found.path.junctor.id].call = call.id;
+        log(office, call, 'Sketch 12 — originating channel closed from ' +
+          callingLine.dn + ' to ' + trunkA.group + ' on channel ' +
+          choice.originating.found.path.channel, 'path');
 
         called.state = 'ringing';
         called.call = call.id;
         callingLine.state = 'ringing';
 
         releaseMarkerFor(office, call);
-        log(office, call, 'Marker releases. Ringing ' + called.dn +
-          ', audible ring to the caller.', 'marker');
+        log(office, call, 'Sketch 13 — marker releases. Ringing applied to ' +
+          called.dn + ' over the terminating channel.', 'marker');
 
         setState(office, call, 'ringing',
           rand(rnd, office.cfg.timing.answerDelayMin, office.cfg.timing.answerDelayMax));
@@ -339,10 +394,10 @@
   }
 
   function clearCall(office, call, outcome) {
-    Marker.releasePath(office, call.originating);
-    Marker.releasePath(office, call.legA);
-    Marker.releasePath(office, call.legB);
-    call.originating = call.legA = call.legB = null;
+    Marker.releasePath(office, call.dialingChannel);
+    Marker.releasePath(office, call.originatingChannel);
+    Marker.releasePath(office, call.terminatingChannel);
+    call.dialingChannel = call.originatingChannel = call.terminatingChannel = null;
 
     var calling = office.lines[call.callingLineId];
     if (calling && calling.call === call.id) { calling.state = 'idle'; calling.call = null; }

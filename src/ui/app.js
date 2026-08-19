@@ -469,6 +469,166 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Sheet 7 — Completion of a call (Ed Bulletin 2.5-B-1)
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Run one call to the talking state and record what the marker actually
+   * chose along the way. The channels have to be snapshotted as they are
+   * built, because the dialing channel is released before the call is up --
+   * that is the whole point of the call-back, and it means the finished call
+   * object no longer knows what it used.
+   */
+  function traceCall(office, from, to) {
+    var call = XB.Office.originate(office, from, to.station);
+    if (!call) return null;
+
+    var trace = {
+      callingDn: from.dn,
+      calledDn: to.dn,
+      callingLen: { llf: from.llf, lineSwitch: from.lineSwitch, vertical: from.vertical },
+      callingCos: from.cos,
+      calledLen: { llf: to.llf, lineSwitch: to.lineSwitch, vertical: to.vertical },
+      registersIdle: 0, registersTotal: 0,
+      trunksIdle: 0, trunksTotal: 0,
+      lineLinkReused: false
+    };
+
+    var census = XB.Fabric.census(office);
+    trace.registersIdle = census.registersTotal - census.registersBusy;
+    trace.registersTotal = census.registersTotal;
+
+    var elapsed = 0;
+    while (call.state !== 'talking' && call.state !== 'done' &&
+           call.state !== 'failed' && elapsed < 120000) {
+      var before = call.state;
+      XB.Office.step(office, 25);
+      elapsed += 25;
+
+      // Snapshot each channel while it exists.
+      if (!trace.dialing && call.dialingChannel) {
+        trace.dialing = call.dialingChannel;
+        var reg = office.terminals[call.dialingChannel.terminalId];
+        trace.registerGroup = reg.group;
+        trace.registerTlf = reg.tlf;
+        trace.dialToneMarker = markerNameFrom(call, 'dialTone');
+        var c2 = XB.Fabric.census(office);
+        trace.trunksIdle = (c2.intraofficeTotal - c2.intraofficeBusy) / 2;
+        trace.trunksTotal = c2.intraofficeTotal / 2;
+      }
+      if (!trace.completingMarker && before === 'cm-working') {
+        trace.completingMarker = markerNameFrom(call, 'completing');
+      }
+      if (!trace.terminating && call.terminatingChannel) {
+        trace.terminating = call.terminatingChannel;
+        trace.trunkGroup = office.terminals[call.intraofficeTrunkId].group;
+      }
+      if (!trace.originating && call.originatingChannel) {
+        trace.originating = call.originatingChannel;
+        trace.lineLinkReused = !!(trace.dialing &&
+          trace.dialing.lineLink.level === call.originatingChannel.lineLink.level &&
+          trace.dialing.lineLink.lineSwitch === call.originatingChannel.lineLink.lineSwitch);
+      }
+    }
+
+    if (call.state !== 'talking') return null;
+
+    trace.numberGroup = call.translation ? call.translation.group : '—';
+    trace.sameMarker = trace.dialToneMarker === trace.completingMarker;
+    // Both marker seizures, the dial tone job and the completing job.
+    trace.markerMs = office.cfg.timing.markerDialToneJob +
+                     office.cfg.timing.markerCompletingJob;
+    trace.call = call;
+    return trace;
+  }
+
+  function markerNameFrom(call, kind) {
+    for (var i = 0; i < call.log.length; i++) {
+      var m = call.log[i].text.match(/^(DTM \d+|CM \d+)/);
+      if (m) {
+        var isDtm = m[1].indexOf('DTM') === 0;
+        if ((kind === 'dialTone') === isDtm) return m[1];
+      }
+    }
+    return kind === 'dialTone' ? 'DTM 0' : 'CM 0';
+  }
+
+  function initBulletin() {
+    var mount = d.$('#bulletin-diagram');
+    if (!mount) return;
+
+    var diagram = XB.ui.frameDiagram(mount);
+    var sketches = diagram.sketches;
+    var titleEl = d.$('#bulletin-title');
+    var numberEl = d.$('#bulletin-number');
+    var textEl = d.$('#bulletin-text');
+    var detailEl = d.$('#bulletin-detail');
+    var railEl = d.$('#bulletin-rail');
+    var playButton = d.$('#bulletin-play');
+
+    var cfg = demoConfig();
+    var trace = null;
+    for (var attempt = 0; attempt < 12 && !trace; attempt++) {
+      var office = XB.Office.create(cfg);
+      var from = office.lines[Math.floor(Math.random() * office.lines.length)];
+      var to;
+      do { to = office.lines[Math.floor(Math.random() * office.lines.length)]; }
+      while (to.id === from.id || to.llf === from.llf);
+      trace = traceCall(office, from, to);
+    }
+
+    // Step markers along the top, so the whole sequence is visible at once.
+    var railNodes = sketches.map(function (sketch, i) {
+      return el('button', {
+        type: 'button', class: 'pip', 'aria-label': 'Sketch ' + sketch.n + ': ' + sketch.title,
+        text: String(sketch.n),
+        onclick: function () { pause(); show(i); }
+      });
+    });
+    d.mount(railEl, railNodes);
+
+    var index = 0, playing = false, elapsed = 0;
+
+    function show(next) {
+      index = (next + sketches.length) % sketches.length;
+      elapsed = 0;
+      var sketch = sketches[index];
+      diagram.setStep(sketch);
+      numberEl.textContent = 'Sketch ' + sketch.n + ' of 15';
+      titleEl.textContent = sketch.title;
+      textEl.textContent = sketch.text;
+      detailEl.textContent = trace ? sketch.detail(trace) : '';
+      railNodes.forEach(function (node, i) {
+        node.setAttribute('aria-current', i === index ? 'true' : 'false');
+      });
+    }
+
+    function pause() {
+      playing = false;
+      playButton.textContent = 'Play sequence';
+      playButton.setAttribute('aria-pressed', 'false');
+    }
+
+    playButton.addEventListener('click', function () {
+      playing = !playing;
+      playButton.textContent = playing ? 'Pause' : 'Play sequence';
+      playButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      elapsed = 0;
+    });
+    d.$('#bulletin-prev').addEventListener('click', function () { pause(); show(index - 1); });
+    d.$('#bulletin-next').addEventListener('click', function () { pause(); show(index + 1); });
+
+    var ticker = d.ticker(mount, function (dt) {
+      if (!playing) return;
+      elapsed += dt;
+      if (elapsed >= 4200) show(index + 1);
+    });
+    ticker.start();
+
+    show(0);
+  }
+
+  /* ------------------------------------------------------------------ *
    * Sheet 6 — traffic
    * ------------------------------------------------------------------ */
 
@@ -606,6 +766,7 @@
     initSchematic();
     initHunt();
     initCall();
+    initBulletin();
     initTraffic();
   });
 })(window.XB = window.XB || {});

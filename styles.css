@@ -380,6 +380,31 @@ input[type="text"] { width: 11ch; }
 
 input[type="range"] { accent-color: var(--signal); width: min(220px, 45vw); }
 
+/* Sketch pips — the fifteen stages, visible as a whole while you step. */
+.pips { display: flex; flex-wrap: wrap; gap: 3px; }
+
+.pips .pip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+}
+
+.pips .pip:hover { border-color: var(--ink-2); color: var(--ink); }
+
+.pips .pip[aria-current="true"] {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #fff;
+}
+
 /* ------------------------------------------------------------------ *
  * Legend
  * ------------------------------------------------------------------ */
