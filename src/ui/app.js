@@ -156,11 +156,34 @@
     var mount = d.$('#hunt-ladder');
     if (!mount) return;
 
-    var cfg = demoConfig();
+    var BATCH = 25;
+
+    /*
+     * A demonstration bench, not a clock. Conversations are made long so that
+     * calls added by the button STAY up: this sheet is about showing the
+     * fabric at a given occupancy, and with ordinary holding times the calls
+     * expired as fast as they were added and the office simply plateaued.
+     */
+    var cfg = Object.create(XB.config);
+    cfg.timing = Object.assign({}, XB.config.timing, {
+      answerDelayMin: 300,
+      answerDelayMax: 700,
+      conversationMin: 600000,
+      conversationMax: 900000
+    });
     var office = XB.Office.create(cfg);
     var ladder = XB.ui.channelLadder(mount);
     var caption = d.$('#hunt-caption');
-    var baseCaption = caption.innerHTML;
+    var state = d.$('#hunt-state');
+
+    /*
+     * The calling line is PINNED. Re-rolling it on every press was the whole
+     * problem: the ladder redrew for a different subscriber each time, so
+     * there was no way to watch one line's options being eaten away by
+     * traffic. Now the line stays put until you deliberately change it, and
+     * every other button is measured against it.
+     */
+    var callingLine = null;
 
     function idleLine() {
       for (var i = 0; i < 400; i++) {
@@ -170,51 +193,108 @@
       return null;
     }
 
-    function runHunt() {
-      var line = idleLine();
-      if (!line) { caption.textContent = 'Every line in the office is busy.'; return; }
+    function pickLine() {
+      callingLine = idleLine();
+      runHunt();
+    }
 
-      var hunt = XB.Marker.huntToGroup(office, line, function (t) {
+    function showState() {
+      var census = XB.Fabric.census(office);
+      var calls = office.calls.filter(function (c) { return c.state !== 'done'; }).length;
+      state.textContent = calls + ' calls up · ' +
+        census.junctorsBusy + '/' + census.junctorsTotal + ' junctors · ' +
+        census.registersBusy + '/' + census.registersTotal + ' registers held';
+    }
+
+    /*
+     * A demonstration hunt: it works out what the marker would do right now
+     * and draws it, but deliberately does NOT close the path. Nothing on this
+     * sheet becomes busy by looking at it — only Add calls changes the office.
+     */
+    function runHunt() {
+      if (!callingLine || callingLine.state !== 'idle') callingLine = idleLine();
+      if (!callingLine) {
+        caption.innerHTML = '<b>Every line in the office is busy.</b> ' +
+          'Clear the office to start again.';
+        showState();
+        return;
+      }
+
+      var hunt = XB.Marker.huntToGroup(office, callingLine, function (t) {
         return t.kind === 'register';
       }, office.rotation++);
 
       var result = ladder.show(hunt);
-      var census = XB.Fabric.census(office);
+      var where = callingLine.dn + ' at LLF ' + callingLine.llf +
+        ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical;
 
       if (result.chosen) {
-        caption.innerHTML = '<b>' + line.dn + '</b> off hook at LLF ' + line.llf +
-          ', line switch ' + line.lineSwitch + ', vertical ' + line.vertical +
-          '. The marker tested ' + result.total + ' paths together, found ' +
-          result.usable + ' idle, and took channel ' + result.chosen.channel +
-          '. Fabric currently holding ' + census.junctorsBusy + ' of ' +
-          census.junctorsTotal + ' junctors.';
+        caption.innerHTML = '<b>' + where + '</b> goes off hook. The marker tests all ' +
+          result.total + ' candidate paths together, finds <b>' + result.usable +
+          '</b> with all three links idle, and takes channel ' + result.chosen.channel +
+          '. Nothing was seized to draw this — press <b>Add ' + BATCH + ' calls</b> to ' +
+          'put real traffic in the way and hunt for this same line again.';
       } else {
-        caption.innerHTML = '<b>Blocked.</b> ' + line.dn + ' can reach no idle ' +
-          'register: all ' + result.total + ' candidate paths have at least one ' +
-          'held link. In a step office this call would have failed much earlier.';
+        caption.innerHTML = '<b>Blocked — ' + where + '.</b> All ' + result.total +
+          ' candidate paths now have at least one held link, so there is no way ' +
+          'to reach an idle register. Note how far the office got before this ' +
+          'happened: a step office would have failed much earlier, and on a call ' +
+          'that a free path existed for.';
       }
+      showState();
     }
 
-    /* Put real calls into the office so the red cells mean something. */
+    /*
+     * Real calls seizing real links.
+     *
+     * Part of each batch is drawn from the calling line's OWN line switch and
+     * the switch multipled with it, because that is where contention actually
+     * bites for one subscriber: thirty-odd lines on those two switches share
+     * the same ten line links, so they are the first thing this line runs out
+     * of. Spraying the batch across the whole office instead barely moved this
+     * line's options at all, which made the button look like it did nothing.
+     */
+    function neighbourLine() {
+      if (!callingLine) return null;
+      var half = office.cfg.lineSwitchesPerLLF / 2;
+      var partner = callingLine.lineSwitch < half
+        ? callingLine.lineSwitch + half
+        : callingLine.lineSwitch - half;
+
+      var pool = office.lines.filter(function (line) {
+        return line.state === 'idle' &&
+               line.id !== callingLine.id &&
+               line.llf === callingLine.llf &&
+               (line.lineSwitch === callingLine.lineSwitch || line.lineSwitch === partner);
+      });
+      if (!pool.length) return null;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
     function addTraffic() {
-      for (var i = 0; i < 26; i++) {
-        var line = idleLine();
-        if (line) XB.Office.originate(office, line, null);
+      for (var i = 0; i < BATCH; i++) {
+        // A few of each batch land on the calling line's own switch: enough
+        // that its line links visibly go, gradually rather than all at once.
+        var line = (i % 9 === 0 ? neighbourLine() : null) || idleLine();
+        if (line && line !== callingLine) XB.Office.originate(office, line, null);
       }
-      for (var t = 0; t < 240; t++) XB.Office.step(office, 50);
+      // Let the batch settle into conversation so it is holding talking
+      // paths, not sitting in registers part-way through dialling.
+      for (var t = 0; t < 150; t++) XB.Office.step(office, 50);
       runHunt();
     }
 
     function reset() {
       office = XB.Office.create(cfg);
-      ladder.reset();
-      caption.innerHTML = baseCaption;
+      callingLine = null;
+      pickLine();
     }
 
     d.$('#hunt-run').addEventListener('click', runHunt);
     d.$('#hunt-load').addEventListener('click', addTraffic);
+    d.$('#hunt-line').addEventListener('click', pickLine);
     d.$('#hunt-reset').addEventListener('click', reset);
-    runHunt();
+    pickLine();
   }
 
   /* ------------------------------------------------------------------ *

@@ -265,14 +265,18 @@
     <figure class="figure">
       <div class="figure__stage" id="hunt-ladder"></div>
       <div class="figure__bar">
-        <button type="button" class="primary" id="hunt-run">Hunt a path</button>
-        <button type="button" id="hunt-load">Add traffic</button>
+        <button type="button" class="primary" id="hunt-load">Add 25 calls</button>
+        <button type="button" id="hunt-run">Hunt again</button>
+        <button type="button" id="hunt-line">New calling line</button>
         <button type="button" id="hunt-reset">Clear the office</button>
+      </div>
+      <div class="figure__bar">
         <span class="legend">
           <span class="legend__item"><span class="swatch"></span>Idle</span>
           <span class="legend__item"><span class="swatch swatch--busy"></span>Held</span>
           <span class="legend__item"><span class="swatch swatch--signal"></span>Chosen</span>
         </span>
+        <span class="note mono" id="hunt-state"></span>
       </div>
       <figcaption id="hunt-caption">
         Each row is one channel; each cell is one real link. The marker does not
@@ -300,13 +304,34 @@
       <p class="claim">
         The marker never takes a first step it might regret.
       </p>
+      <h3>Working the ladder</h3>
       <p>
-        Press <b>Add traffic</b> and watch cells go red. Individual channels drop
-        out of contention while their line links or junctors are held elsewhere, and
-        the marker simply routes around them. Keep going and the count in the
-        right-hand column falls toward zero; when it gets there, the call is
-        blocked — not because the office is out of trunks, but because it is out of
-        ways to reach one.
+        One subscriber is off hook, named in the caption, and the ladder shows
+        every path the marker could give <em>that</em> line right now. Drawing it
+        seizes nothing — the office only changes when you add calls.
+      </p>
+      <p>
+        <b>Add 25 calls</b> puts twenty-five real calls into the office from other
+        subscribers and runs them until they settle into conversation. They seize
+        real links, which is why cells go red. A few of each batch are placed on
+        the calling line's own line switch and the switch multipled with it,
+        because that is where contention actually bites for one subscriber:
+        thirty-odd lines on those two switches share the same ten line links, so
+        they are the first thing this line runs out of.
+      </p>
+      <p>
+        Press it a few times. Channels drop out as their line links and junctors
+        are held elsewhere and the marker routes around them, so the count in the
+        right-hand column slides down from a hundred toward none — how fast depends
+        on where the calling line happens to sit. When it reaches zero, look at what has
+        <em>not</em> happened: most of the office's registers are still idle. The
+        office has not run out of registers. It has run out of ways to reach one.
+      </p>
+      <p class="note">
+        Calls added here are held indefinitely so that occupancy accumulates as you
+        press — this sheet is a bench for looking at the fabric at a given load,
+        not a clock. Sheet 6 runs the office in real time with realistic holding
+        times.
       </p>
     </div>
   </div>
