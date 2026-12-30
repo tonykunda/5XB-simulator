@@ -331,6 +331,81 @@
     pick('first');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 7 — registers and senders
+   * ------------------------------------------------------------------ */
+
+  function initPulsing() {
+    var mount = d.$('#pulsing-view');
+    if (!mount) return;
+    var caption = d.$('#pulsing-caption');
+    var view = XB.ui.pulsingView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var t = view.select(key);
+      var html = '<b>' + t.name + ' (' + t.abbr + ').</b> ' + t.text;
+      if (t.quote) {
+        html += '<span class="note" style="display:block;margin-top:.6rem;' +
+                'border-left:2px solid var(--rule);padding-left:.8rem">' +
+                'The practice\u2019s own definition: \u201C' + t.quote + '\u201D</span>';
+      }
+      caption.innerHTML = html;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    view.types.forEach(function (t) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: t.abbr,
+        'aria-label': t.name,
+        onclick: function () { pick(t.key); }
+      });
+      b.dataset.key = t.key;
+      buttons.push(b);
+    });
+
+    d.mount(d.$('#pulsing-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'OUTGOING SENDER TYPE' })].concat(buttons))
+    ]);
+    pick('mf');
+  }
+
+  function initRegisterPaths() {
+    var mount = d.$('#register-paths');
+    if (!mount) return;
+    var caption = d.$('#paths-caption');
+    var buttons = [];
+
+    var view = XB.ui.registerPaths(mount, {
+      onPick: function (spec) { say(spec); }
+    });
+
+    function say(spec) {
+      caption.innerHTML = '<b>' + spec.to[0].toLowerCase()
+        .replace(/^./, function (c) { return c.toUpperCase(); }) + '.</b> ' + spec.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === spec.key ? 'true' : 'false');
+      });
+    }
+
+    view.rows.forEach(function (r) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { say(view.select(r.key)); }
+      });
+      b.dataset.key = r.key;
+      buttons.push(b);
+    });
+
+    d.mount(d.$('#paths-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    say(view.select('out'));
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -579,6 +654,81 @@
       el('div', { class: 'pips', style: 'align-items:center' }, buttons)
     ]);
     pick('first');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 7 — registers and senders
+   * ------------------------------------------------------------------ */
+
+  function initPulsing() {
+    var mount = d.$('#pulsing-view');
+    if (!mount) return;
+    var caption = d.$('#pulsing-caption');
+    var view = XB.ui.pulsingView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var t = view.select(key);
+      var html = '<b>' + t.name + ' (' + t.abbr + ').</b> ' + t.text;
+      if (t.quote) {
+        html += '<span class="note" style="display:block;margin-top:.6rem;' +
+                'border-left:2px solid var(--rule);padding-left:.8rem">' +
+                'The practice\u2019s own definition: \u201C' + t.quote + '\u201D</span>';
+      }
+      caption.innerHTML = html;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    view.types.forEach(function (t) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: t.abbr,
+        'aria-label': t.name,
+        onclick: function () { pick(t.key); }
+      });
+      b.dataset.key = t.key;
+      buttons.push(b);
+    });
+
+    d.mount(d.$('#pulsing-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'OUTGOING SENDER TYPE' })].concat(buttons))
+    ]);
+    pick('mf');
+  }
+
+  function initRegisterPaths() {
+    var mount = d.$('#register-paths');
+    if (!mount) return;
+    var caption = d.$('#paths-caption');
+    var buttons = [];
+
+    var view = XB.ui.registerPaths(mount, {
+      onPick: function (spec) { say(spec); }
+    });
+
+    function say(spec) {
+      caption.innerHTML = '<b>' + spec.to[0].toLowerCase()
+        .replace(/^./, function (c) { return c.toUpperCase(); }) + '.</b> ' + spec.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === spec.key ? 'true' : 'false');
+      });
+    }
+
+    view.rows.forEach(function (r) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { say(view.select(r.key)); }
+      });
+      b.dataset.key = r.key;
+      buttons.push(b);
+    });
+
+    d.mount(d.$('#paths-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    say(view.select('out'));
   }
 
   function initSwitch() {
@@ -1362,6 +1512,8 @@
     initTrunkLinkView();
     initMarkerBoard();
     initMarkerRecycle();
+    initPulsing();
+    initRegisterPaths();
     initHunt();
     initCall();
     initBulletin();

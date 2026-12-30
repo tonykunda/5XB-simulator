@@ -27,6 +27,7 @@ src/ui/switchview.js    the whole switch, axonometric (BSP Fig. 1)
 src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
 src/ui/linkview.js      link distribution, interactive (BSP Figs. 5 and 10)
 src/ui/markerview.js    the marker, its connectors and its recycle (BSP Fig. 3)
+src/ui/signalview.js    the five pulsing types and the link frames (BSP 3.19-3.33)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -85,6 +86,34 @@ marker having looked twice.
 
 Note that the practice gives no marker holding time in this section, so the site
 states none. The engine's own step timings are model parameters, not history.
+
+## Registers and senders
+
+Sheet 7, from BSP 3.19 to 3.33.
+
+A No. 5 crossbar office did not pick its neighbours. The trunk leaving the
+building might land in a panel office, a step-by-step office, an older crossbar
+or another No. 5, so the office keeps **five types of outgoing sender** -- dial
+pulse, multifrequency, revertive pulse, panel call indicator and frequency shift
+pulsing -- and the marker chooses the one the distant office understands.
+Incoming registers have the same problem in reverse and come in four types, with
+revertive splitting into a local and a tandem variety.
+
+Revertive pulsing is the one worth reading twice, and the practice's glossary
+spells it out: the near end presets itself with the count it needs and counts
+pulses sent *from the far end*, then breaks the dc path to say it has had enough.
+The pulses travel backwards and the far end never learns the digit.
+
+**Sender link frames** (BSP 3.31). "One sender link frame, designated OSL, mounts
+ten 200-point crossbar switches." The office reaches its own senders through the
+same article it uses to connect customers to trunks -- once you have a good
+switch you use it for everything.
+
+The site draws only what the practice describes. MF is shown as two of six
+frequencies sent together because that is what the glossary says; which two
+encode which digit is not given here, so the drawing does not claim it. PCI is
+listed as one of the five types with its signalling left undrawn for the same
+reason.
 
 ## The model
 
