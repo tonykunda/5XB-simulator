@@ -337,7 +337,7 @@
         the third. Pick junctor switch 3 instead and the pattern turns inside out.
       </p>
       <p class="note">
-        This is also where the channel number on Sheet 6 comes from. The horizontal
+        This is also where the channel number on Sheet 7 comes from. The horizontal
         a line link uses and the junctor switch it reaches are the same number, so
         naming one names the other.
       </p>
@@ -448,12 +448,157 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 5 — THE PATH HUNT                                           -->
+<!-- SHEET 5 — THE MARKER                                              -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 5</span>
+      <span>The marker</span>
+      <span>BSP Fig. 3</span>
+    </div>
+    <h2>Nothing in the office knows how to make a call except this.</h2>
+    <p class="lede">
+      The frames are dumb. They hold paths open and that is all they do. Every
+      decision on every call is made by a marker, which is not part of any frame
+      and is attached to the call for about as long as it takes to read this
+      sentence.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="marker-board"></div>
+    <div class="figure__bar" id="marker-bar"></div>
+    <figcaption id="marker-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Why the connectors are there</h3>
+      <p>
+        A marker has to reach every line link frame, every trunk link frame, every
+        number group, every register and every sender in the office. Wiring all of
+        that to all of the markers permanently would be an enormous amount of copper
+        to leave idle.
+      </p>
+      <p>
+        So it does not. Between the marker and everything it touches sits a row of
+        connectors, and a connector attaches the marker to one frame at a time. The
+        practice describes the end of a call in five words that tell you everything
+        about how the machine is organised: the marker then releases the associated
+        connectors and itself.
+      </p>
+      <p>
+        That is why a handful of markers can run an office of thousands of lines.
+        A marker is attached to a call only while it is deciding something, and once
+        the path is closed it has no further interest in it. The conversation that
+        follows is held up by the crosspoints and the trunk, with nothing clever
+        anywhere near it.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Two kinds of marker</h3>
+      <p>
+        The <em class="term">dial tone marker</em> does the small job: a customer
+        lifts the receiver, and it finds a path from that line to an idle originating
+        register so the digits have somewhere to go. It fits on a single bay.
+      </p>
+      <p>
+        The <em class="term">completing marker</em> does everything else, and takes
+        several frames to do it: a common equipment frame, a translator and code
+        treatment frame, and a route relay frame.
+      </p>
+      <p class="note">
+        A marker group and its associated equipment serves at most 40,000 customer
+        numbers and 4,000 trunk numbers. Past that the office needs a second marker
+        group, and calls between the two groups go through intermarker group trunks
+        as though the other half were a different office.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="marker-recycle"></div>
+    <div class="figure__bar" id="recycle-bar"></div>
+    <figcaption id="recycle-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>It gets exactly one second chance</h3>
+      <p>
+        A trunk being idle is not the same as being reachable. The marker can pick a
+        perfectly free intraoffice trunk and then find that every channel to it is
+        taken, which is a failure of the fabric rather than of the trunk group.
+      </p>
+      <p>
+        So it is allowed to change its mind once. It drops the trunk it was holding,
+        takes another one, preferably on a different frame, and tries the channel
+        test again. If that fails too it stops trying and sends the call to a tone
+        trunk.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Why only one</h3>
+      <p>
+        Because the marker is the scarce thing. Every second it spends hunting for a
+        path for one call is a second it is not available to the next, and an office
+        where markers queue up behind hopeless calls fails much harder than one that
+        gives up quickly and says so.
+      </p>
+      <p class="note">
+        Overflow tone is the sound of this decision. It does not mean the called
+        party is busy, and it does not mean anything is broken. It means the marker
+        looked twice and the office had no path to give.
+      </p>
+    </div>
+  </div>
+
+  <div class="prose" style="margin-top:2rem">
+    <h3>What the practice says a completing marker is for</h3>
+    <p>
+      Section 3.13 lists seven jobs. They are worth reading as a list, because
+      together they are the entire intelligence of a telephone exchange, written
+      down as seven bullet points and implemented in relays.
+    </p>
+  </div>
+
+  <div class="cols cols--split" style="margin-top:1rem">
+    <div class="prose">
+      <p><b>(a) Route.</b> Work out where the call should go, from the
+      called number and the calling customer's class of service, by way of wire
+      cross-connections placed in the marker itself.</p>
+      <p><b>(b) Connect.</b> Connect a customer to a trunk, or for
+      incoming and tandem calls, a trunk to a trunk or a trunk to a customer.</p>
+      <p><b>(c) Senders.</b> Where the digits say a sender is needed,
+      select one of the right type and pass it the digits and the trunk.</p>
+      <p><b>(d) Billing.</b> Decide from the area or office code whether
+      AMA action is required, and hand the recording equipment what it needs.</p>
+    </div>
+    <div class="prose">
+      <p><b>(e) Translate.</b> Connect to the correct number group frame
+      to find the called number's exact line link location and ringing code.</p>
+      <p><b>(f) Trouble, in the ordinary sense.</b> Recognise circuit
+      busy, channel busy, line busy, vacant numbers, intercept numbers and trouble
+      conditions, and control hunting in PBX groups.</p>
+      <p><b>(g) Trouble, in the serious sense.</b> On an abnormally
+      delayed operation, start the trouble recorder, which punches a card describing
+      the call so somebody can find the fault later.</p>
+      <p>
+        Item (g) is the one that dates it. The machine does not log; it punches a
+        card, and a person reads the card.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 6 — THE PATH HUNT                                           -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 6</span>
       <span>The path hunt</span>
       <span>Conditional selection</span>
     </div>
@@ -537,19 +682,19 @@
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 8 runs the office in real time with sensible holding times.
+        than a clock. Sheet 9 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 6 — THE CALL                                                -->
+<!-- SHEET 7 — THE CALL                                                -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 6</span>
+      <span class="sheetno">Sheet 7</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -639,12 +784,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 7 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 8 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 7</span>
+      <span class="sheetno">Sheet 8</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -725,12 +870,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 8 — TRAFFIC                                                 -->
+<!-- SHEET 9 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 8</span>
+      <span class="sheetno">Sheet 9</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -797,7 +942,7 @@
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 7. A register and
+      Which is the best argument there is for the call-back on Sheet 8. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -839,11 +984,11 @@
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 8 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 9 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 7 are named and sequenced as the documents give
+        The connector frames on Sheet 8 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -928,6 +1073,7 @@
 <script src="src/ui/bulletin.js"></script>
 <script src="src/ui/officeview.js"></script>
 <script src="src/ui/linkview.js"></script>
+<script src="src/ui/markerview.js"></script>
 <script src="src/ui/app.js"></script>
 </body>
 </html>

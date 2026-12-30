@@ -219,6 +219,118 @@
    * Sheet 2 — the switch
    * ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 5 — the marker and its connectors
+   * ------------------------------------------------------------------ */
+
+  function initMarkerBoard() {
+    var mount = d.$('#marker-board');
+    if (!mount) return;
+    var caption = d.$('#marker-caption');
+    var barEl = d.$('#marker-bar');
+
+    var board = XB.ui.markerBoard(mount, {
+      onPick: function (spec) {
+        stop();
+        step = -1;
+        paintSteps();
+        caption.innerHTML = '<b>' + spec.unit.join(' ').toLowerCase()
+          .replace(/^./, function (c) { return c.toUpperCase(); }) + '.</b> ' +
+          spec.text + ' <span class="note mono">' + spec.ref + '</span>';
+      }
+    });
+
+    var seq = board.sequence;
+    var step = 0, timer = null;
+
+    function render() {
+      var s2 = seq[step];
+      board.show(s2.cols, s2.cols.length > 0);
+      caption.innerHTML = '<b>' + s2.label + '.</b> ' + s2.text;
+      paintSteps();
+    }
+
+    function paintSteps() {
+      stepButtons.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === step ? 'true' : 'false');
+      });
+      counter.textContent = step < 0
+        ? 'CONNECTOR DETAIL'
+        : (step + ' / ' + (seq.length - 1) + ' \u00B7 ' + seq[step].label);
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'PLAY';
+    }
+
+    function play() {
+      if (timer) { stop(); return; }
+      if (step < 0 || step >= seq.length - 1) step = 0;
+      render();
+      playBtn.textContent = 'PAUSE';
+      timer = setInterval(function () {
+        if (step >= seq.length - 1) { stop(); return; }
+        step += 1; render();
+      }, 1700);
+    }
+
+    var playBtn = el('button', { type: 'button', class: 'step', text: 'PLAY',
+      onclick: play });
+    var nextBtn = el('button', { type: 'button', class: 'step', text: 'STEP',
+      onclick: function () {
+        stop();
+        step = (step < 0 || step >= seq.length - 1) ? 0 : step + 1;
+        render();
+      } });
+    var counter = el('span', { class: 'note mono', text: '' });
+
+    var stepButtons = seq.map(function (s2, i) {
+      return el('button', {
+        type: 'button', class: 'pip', text: String(i), 'aria-label': s2.label,
+        onclick: function () { stop(); step = i; render(); }
+      });
+    });
+
+    d.mount(barEl, [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [playBtn, nextBtn, counter]),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'ONE INTRAOFFICE CALL' })]
+          .concat(stepButtons))
+    ]);
+    render();
+  }
+
+  function initMarkerRecycle() {
+    var mount = d.$('#marker-recycle');
+    if (!mount) return;
+    var caption = d.$('#recycle-caption');
+    var view = XB.ui.markerRecycle(mount);
+    var buttons = [];
+
+    function pick(key) {
+      view.show(key);
+      caption.innerHTML = '<b>' + view.routes[key].label + '.</b> ' + view.routes[key].text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.route === key ? 'true' : 'false');
+      });
+    }
+
+    ['first', 'recycle', 'fail'].forEach(function (key) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.routes[key].btn,
+        onclick: function () { pick(key); }
+      });
+      b.dataset.route = key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#recycle-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('first');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -355,6 +467,118 @@
           'vertical ' + i + '.' + only;
       }
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 5 — the marker and its connectors
+   * ------------------------------------------------------------------ */
+
+  function initMarkerBoard() {
+    var mount = d.$('#marker-board');
+    if (!mount) return;
+    var caption = d.$('#marker-caption');
+    var barEl = d.$('#marker-bar');
+
+    var board = XB.ui.markerBoard(mount, {
+      onPick: function (spec) {
+        stop();
+        step = -1;
+        paintSteps();
+        caption.innerHTML = '<b>' + spec.unit.join(' ').toLowerCase()
+          .replace(/^./, function (c) { return c.toUpperCase(); }) + '.</b> ' +
+          spec.text + ' <span class="note mono">' + spec.ref + '</span>';
+      }
+    });
+
+    var seq = board.sequence;
+    var step = 0, timer = null;
+
+    function render() {
+      var s2 = seq[step];
+      board.show(s2.cols, s2.cols.length > 0);
+      caption.innerHTML = '<b>' + s2.label + '.</b> ' + s2.text;
+      paintSteps();
+    }
+
+    function paintSteps() {
+      stepButtons.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === step ? 'true' : 'false');
+      });
+      counter.textContent = step < 0
+        ? 'CONNECTOR DETAIL'
+        : (step + ' / ' + (seq.length - 1) + ' \u00B7 ' + seq[step].label);
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'PLAY';
+    }
+
+    function play() {
+      if (timer) { stop(); return; }
+      if (step < 0 || step >= seq.length - 1) step = 0;
+      render();
+      playBtn.textContent = 'PAUSE';
+      timer = setInterval(function () {
+        if (step >= seq.length - 1) { stop(); return; }
+        step += 1; render();
+      }, 1700);
+    }
+
+    var playBtn = el('button', { type: 'button', class: 'step', text: 'PLAY',
+      onclick: play });
+    var nextBtn = el('button', { type: 'button', class: 'step', text: 'STEP',
+      onclick: function () {
+        stop();
+        step = (step < 0 || step >= seq.length - 1) ? 0 : step + 1;
+        render();
+      } });
+    var counter = el('span', { class: 'note mono', text: '' });
+
+    var stepButtons = seq.map(function (s2, i) {
+      return el('button', {
+        type: 'button', class: 'pip', text: String(i), 'aria-label': s2.label,
+        onclick: function () { stop(); step = i; render(); }
+      });
+    });
+
+    d.mount(barEl, [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [playBtn, nextBtn, counter]),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'ONE INTRAOFFICE CALL' })]
+          .concat(stepButtons))
+    ]);
+    render();
+  }
+
+  function initMarkerRecycle() {
+    var mount = d.$('#marker-recycle');
+    if (!mount) return;
+    var caption = d.$('#recycle-caption');
+    var view = XB.ui.markerRecycle(mount);
+    var buttons = [];
+
+    function pick(key) {
+      view.show(key);
+      caption.innerHTML = '<b>' + view.routes[key].label + '.</b> ' + view.routes[key].text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.route === key ? 'true' : 'false');
+      });
+    }
+
+    ['first', 'recycle', 'fail'].forEach(function (key) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.routes[key].btn,
+        onclick: function () { pick(key); }
+      });
+      b.dataset.route = key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#recycle-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('first');
   }
 
   function initSwitch() {
@@ -1136,6 +1360,8 @@
     initSchematic();
     initLinkView();
     initTrunkLinkView();
+    initMarkerBoard();
+    initMarkerRecycle();
     initHunt();
     initCall();
     initBulletin();

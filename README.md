@@ -26,6 +26,7 @@ src/ui/                 diagrams and page wiring
 src/ui/switchview.js    the whole switch, axonometric (BSP Fig. 1)
 src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
 src/ui/linkview.js      link distribution, interactive (BSP Figs. 5 and 10)
+src/ui/markerview.js    the marker, its connectors and its recycle (BSP Fig. 3)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -57,6 +58,33 @@ dozens of held paths sit underneath it.
 
 The animation interpolates frame by frame rather than cutting between states,
 because the bow is the thing a still drawing cannot show.
+
+## The marker
+
+Sheet 5 is the marker, drawn from BSP Fig. 3 and section 3.13.
+
+Fig. 3 draws the marker as a single bar running the width of the office with a
+row of *connectors* between it and everything it touches, and that shape is the
+whole idea. A marker is not part of any frame and is not permanently wired to
+one: it reaches a frame through a connector, decides something, and lets go.
+The practice ends a call in five words that explain the architecture -- "the
+marker then releases the associated connectors and itself" -- which is why a
+handful of markers can run an office of thousands of lines.
+
+¶3.13 lists seven jobs for a completing marker: route, connect, pick a sender,
+handle billing, translate through the number group, recognise busy and vacant
+and trouble conditions, and start the trouble recorder. Together they are the
+entire intelligence of the exchange.
+
+**Recycle** (BSP 4.29, 4.39). A trunk being idle is not the same as being
+reachable, so when the marker finds no idle channel to its chosen outlet it gets
+exactly one second chance: it releases that trunk, takes another (preferring a
+different frame) and tests again. "If there is no idle channel on this recycle,
+the marker reroutes the call to a tone trunk." Overflow tone is the sound of a
+marker having looked twice.
+
+Note that the practice gives no marker holding time in this section, so the site
+states none. The engine's own step timings are model parameters, not history.
 
 ## The model
 
