@@ -39,6 +39,7 @@ src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31
 src/ui/tollview.js      the switchboard lamp field and pulse conversion (BSP 4.112, 4.124)
 src/ui/featureview.js   where each special feature attaches (BSP 4.207-4.226)
 src/ui/tandemview.js    the two tandem flows and the number group's two questions
+src/ui/multiview.js     the hundreds-block number plan and the dual-role sender
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -446,6 +447,63 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Multioffice operation
+
+Sheet 19, from BSP 4.152-4.175 (Figs 34-36). Two halves.
+
+**One machine pretending to be several offices** (4.152-4.160). A marker group
+handles at most 40,000 numbers, directory and trunk. Past 10,000 it needs at
+least one office code per number series of 0000-9999, and can carry six series.
+The early 20,000-number groups took three office codes per series, and the
+practice's names for them are the find of the section:
+
+    Physical office A            Physical office B
+    Theoretical office A         Theoretical office B
+    Extra-theoretical office A   Extra-theoretical office B
+
+A theoretical office is an office that does not exist; extra-theoretical is a
+third fiction on top of the second. Later 40,000-number groups dropped the
+vocabulary for six plain number series, group A = 0, 2, 4 and group B = 1, 3, 5.
+
+Two reasons for any of it. 4.154: where one marker group replaced several
+central offices, the old names and numbers were kept "to eliminate wholesale
+number changes" -- the basement was gutted and nobody had to learn a new
+telephone number. And 4.153: where customers of one group fall in subdivisions
+with different tariffs, a distinct code per subdivision "enables the equipment
+to provide distinctive charging and routing treatments." The fiction is
+load-bearing; it is what makes the bill right.
+
+The first figure draws 4.158-4.159: numbers assigned in increments of 100, any
+ratio, not necessarily consecutive, with the one rule that a block of 100 may
+never hold two subdivisions -- plus the blocks deliberately left
+nondiscriminating, the "common numbers" carrying "official lines, business
+office lines, test lines." The map shown is illustrative; the practice fixes
+only the rules.
+
+**Two real marker groups in one building** (4.161-4.175). Intermarker group
+trunks carry traffic between them directly, which "avoids using the conventional
+outgoing senders, incoming registers, and interoffice trunks." Three kinds, and
+their appearances follow Sheet 18's rule exactly (4.162): customer-to-customer
+and trunk-to-customer take a trunk link appearance in each group, while
+customer-to-trunk takes a trunk link appearance in the nontandem group and both
+a line link and a trunk link appearance in the tandem one.
+
+The second figure is 4.163:
+
+> "The intermarker group sender serves both as an incoming register and as an
+> outgoing sender. It acts as an outgoing sender when connected to a calling
+> marker and as an incoming register when connected to a called marker."
+
+Sheet 7 drew registers and senders as opposites. Here is one device that is
+named by whichever end it is facing, and it is both on the same call.
+
+Fig. 33 also confirms two things claimed on earlier sheets: the number group
+circuit "translates directory number into called customer line location for
+local completing and also trunk number into line location for calls through
+marker group" (Sheet 18's two questions), and "the second line link appearance
+intertoll trunk is used if a channel cannot be established with the first line
+link appearance" -- so that second appearance is a retry, not load sharing.
 
 ## Tandem and toll
 

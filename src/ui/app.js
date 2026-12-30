@@ -1222,6 +1222,22 @@
     view.set('trunk');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 19 — multioffice operation
+   * ------------------------------------------------------------------ */
+
+  function initPlan() {
+    caseBar('#plan-view', '#plan-bar', '#plan-caption',
+      function (m, o) { return XB.ui.numberPlan(m, { onPick: o.onPick }); },
+      'SHOWING', function (o) { return o.name + '.'; }, 'phys');
+  }
+
+  function initImgSender() {
+    stepper('#img-view', '#img-bar', '#img-caption', function (m, o) {
+      return XB.ui.imgSender(m, { onStep: o.onStep });
+    });
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2080,6 +2096,8 @@
     initImpostor();
     initTandem();
     initAsk();
+    initPlan();
+    initImgSender();
     initHunt();
     initCall();
     initBulletin();
