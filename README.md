@@ -112,9 +112,9 @@ rather than the intuitive order, and the difference is real:
 4. Seize the calling line link frame and select the **originating channel**;
    release the dialing channel and the register; then close through (sketch 12).
 
-Building the originating channel first would still produce a working call,
-which is exactly why it is worth a test — `terminating channel is closed before
-the originating channel` pins it down.
+Building the originating channel first would still produce a working call, which
+is why it has a test: `terminating channel is closed before the originating
+channel`.
 
 The bulletin also notes that the line link portion of the dialing channel may be
 reused as part of the originating channel, which is why the originating register
@@ -143,12 +143,12 @@ link frame the trunk is on, and hands the marker the digits. One channel, trunk 
 called line — and **no originating register and no dialing connection at all**,
 because nobody dialled in this building.
 
-The asymmetry worth noticing: the incoming call is the cheapest the office carries
-and the one the marker can do least for. On the other two it may **recycle** —
-release the trunk it was holding, take another, usually on another frame — and
-reroute to a tone trunk if that fails too (BSP 4.29, 4.39). On an incoming call the
-trunk was chosen by the distant office, so there is nothing to swap; failing, the
-marker sets reorder on the ringing selection switch and lets go (BSP 4.45).
+Note the asymmetry. The incoming call is the cheapest the office carries and the
+one the marker can do least for. On the other two it may **recycle**: release the
+trunk it was holding, take another, usually on another frame, and fall back to a
+tone trunk if that fails too (BSP 4.29, 4.39). On an incoming call the distant
+office chose the trunk, so there is nothing to swap. Failing, the marker sets
+reorder on the ringing selection switch and lets go (BSP 4.45).
 
 ## What is modelled
 

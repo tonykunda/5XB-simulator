@@ -215,7 +215,7 @@
       if (!callingLine || callingLine.state !== 'idle') callingLine = idleLine();
       if (!callingLine) {
         caption.innerHTML = '<b>Every line in the office is busy.</b> ' +
-          'Clear the office to start again.';
+          'Clear it out and start again.';
         showState();
         return;
       }
@@ -228,17 +228,19 @@
       var where = callingLine.dn + ' at ' + XB.Fabric.len(callingLine);
 
       if (result.chosen) {
-        caption.innerHTML = '<b>' + where + '</b> goes off hook. Of the ' +
+        caption.innerHTML = '<b>' + where + '</b> has gone off hook. Of the ' +
           result.total + ' channels to that trunk link frame, <b>' + result.idle +
-          '</b> are idle end to end; the marker took channel ' + result.chosen.channel +
-          ' in ' + result.rounds + (result.rounds === 1 ? ' test' : ' tests') +
-          ' of ten. Nothing was seized to draw this — press <b>Add ' + BATCH +
-          ' calls</b> to put real traffic in the way and hunt for this same line again.';
+          '</b> are idle all the way through. The marker took channel ' +
+          result.chosen.channel + ' in ' + result.rounds +
+          (result.rounds === 1 ? ' test' : ' tests') + ' of ten. Drawing this did not ' +
+          'seize anything, so press <b>Add ' + BATCH + ' calls</b> to put some real ' +
+          'traffic in the way and try the same line again.';
       } else {
-        caption.innerHTML = '<b>Blocked — ' + where + '.</b> All ' + result.total +
-          ' channels have at least one held link, so there is no way to reach an ' +
-          'idle register. Note how far the office got before this happened: a step ' +
-          'office would have failed much earlier, and on a call a free path existed for.';
+        caption.innerHTML = '<b>Blocked. ' + where + '.</b> Every one of the ' +
+          result.total + ' channels has at least one link held, so there is no way ' +
+          'through to an idle register. Worth noting how loaded the office had to get ' +
+          'first: a step office would have given up long before this, and on calls ' +
+          'that had a free path going spare.';
       }
       showState();
     }
@@ -253,18 +255,20 @@
      * of. Spraying the batch across the whole office instead barely moved this
      * line's options at all, which made the button look like it did nothing.
      */
+    /*
+     * Another line on the calling line's own line switch. Those 29 lines share
+     * the switch's ten line links, so they are what this subscriber runs out
+     * of first. (An earlier version also picked from a "multipled" partner
+     * switch; there is no such multipling -- BSP 2.33 gives one line link per
+     * line switch per junctor switch and no sharing between switches.)
+     */
     function neighbourLine() {
       if (!callingLine) return null;
-      var half = office.cfg.lineSwitchesPerLLF / 2;
-      var partner = callingLine.lineSwitch < half
-        ? callingLine.lineSwitch + half
-        : callingLine.lineSwitch - half;
-
       var pool = office.lines.filter(function (line) {
         return line.state === 'idle' &&
                line.id !== callingLine.id &&
                line.llf === callingLine.llf &&
-               (line.lineSwitch === callingLine.lineSwitch || line.lineSwitch === partner);
+               line.lineSwitch === callingLine.lineSwitch;
       });
       if (!pool.length) return null;
       return pool[Math.floor(Math.random() * pool.length)];
@@ -303,31 +307,30 @@
   var CALL_STEPS = [
     {
       title: 'Receiver off hook',
-      text: 'The line relay operates and the line link frame asks for a marker.',
+      text: 'The line relay operates, and the frame goes looking for a marker.',
       match: function (c) { return c.state === 'off-hook'; }
     },
     {
       title: 'Dial tone marker seized',
-      text: 'The marker identifies the calling line’s equipment location and reads ' +
-            'its class of service.',
+      text: 'It works out where the calling line is and reads its class of service.',
       match: function (c) { return c.state === 'dtm-working'; }
     },
     {
       title: 'Path hunt to an originating register',
-      text: 'Register and path are chosen together — an idle register the marker ' +
-            'cannot reach is no use to anybody.',
+      text: 'Register and path get chosen together. An idle register you cannot ' +
+            'reach is no use to anyone.',
       match: function (c) { return c.state === 'dial-tone' && c.originating; }
     },
     {
       title: 'Dial tone, and the digits',
-      text: 'The marker has already released. The register holds the connection and ' +
-            'stores the dialled number.',
+      text: 'The marker has already gone. The register holds the connection and ' +
+            'stores the number as it is dialled.',
       match: function (c) { return c.state === 'dialing'; }
     },
     {
       title: 'Completing marker and number group',
-      text: 'The register hands over the called number. A number group frame ' +
-            'translates it to a line equipment location.',
+      text: 'The register hands over the number, and a number group frame turns it ' +
+            'into an equipment location.',
       match: function (c) { return c.state === 'cm-working'; }
     },
     {
@@ -338,14 +341,14 @@
     },
     {
       title: 'Talking path through an intraoffice trunk',
-      text: 'Two fresh paths: calling line to the trunk’s A appearance, B appearance ' +
-            'to the called line.',
+      text: 'Two fresh paths: calling line to the trunk’s A appearance, and B ' +
+            'appearance out to the called line.',
       match: function (c) { return c.state === 'ringing'; }
     },
     {
       title: 'Answer',
-      text: 'Ringing trips, the trunk cuts through, and every crosspoint holds itself ' +
-            'until somebody hangs up.',
+      text: 'Ringing trips, the trunk cuts through, and every crosspoint holds on by ' +
+            'itself until somebody hangs up.',
       match: function (c) { return c.state === 'talking'; }
     }
   ];

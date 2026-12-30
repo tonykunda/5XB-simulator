@@ -19,32 +19,32 @@
   var PHASES = [
     {
       name: 'At rest',
-      text: 'The select bar carries ten flexible select fingers. The vertical ' +
-            'carries an actuating card, and at its foot, the hold magnet. ' +
-            'Nothing is touching anything.'
+      text: 'The select bar carries ten flexible fingers. The vertical carries an ' +
+            'actuating card, and a hold magnet at its foot. Nothing is touching ' +
+            'anything yet.'
     },
     {
       name: 'Select magnet operates',
-      text: 'The bar rotates a few degrees and every finger on it tilts at once. ' +
-            'No contact has closed. All the bar has done is choose a level — and ' +
-            'it has chosen that level for all twenty verticals at the same time.'
+      text: 'The bar turns a few degrees and every finger on it tilts together. No ' +
+            'contact has closed. All the bar has done is pick a level, and it has ' +
+            'picked it for all twenty verticals at once.'
     },
     {
       name: 'Hold magnet operates',
-      text: 'One vertical clamps, trapping this one finger between the holding ' +
-            'bar and the actuating card. Three pairs of contacts close: tip, ' +
-            'ring, sleeve. The crosspoint is made.'
+      text: 'One vertical clamps down and traps this one finger between the holding ' +
+            'bar and the actuating card. Three pairs of contacts close under it: ' +
+            'tip, ring and sleeve. The crosspoint is made.'
     },
     {
       name: 'Select magnet releases',
-      text: 'The bar springs back to normal — and the connection stays up. The ' +
-            'finger is flexible, so it simply bends and remains trapped. The path ' +
-            'is now held by the hold magnet alone, and the select bar is free to ' +
-            'go and build somebody else’s call.'
+      text: 'The bar springs back, and the connection stays up. The finger is ' +
+            'flexible, so it simply bends and stays put. The hold magnet is doing ' +
+            'all the work now, and the select bar is free to go and build somebody ' +
+            'else\u2019s call.'
     },
     {
       name: 'Hold magnet releases',
-      text: 'At the end of the call the hold magnet drops out. The finger springs ' +
+      text: 'At the end of the call the hold magnet drops out, the finger springs ' +
             'free, the contacts open, and the crosspoint is idle again.'
     }
   ];
@@ -339,7 +339,7 @@
       }
       if (heldByVertical[vertical] !== undefined) {
         say('Vertical ' + vertical + ' is already held on level ' +
-            heldByVertical[vertical] + ' — its hold magnet is committed', true);
+            heldByVertical[vertical] + '. Its hold magnet is spoken for.', true);
         flash(points[heldByVertical[vertical] + ':' + vertical]);
         return;
       }
@@ -352,15 +352,15 @@
       bars[bar].style.fill = 'var(--control-wash)';
       bars[bar].style.stroke = 'var(--control)';
       say('Select magnet ' + bar + ' operates ' + direction +
-          ' — level ' + level + ' chosen for every vertical');
+          '. Level ' + level + ' is now chosen for every vertical.');
       if (opts.onClick) opts.onClick('select');
 
       setTimeout(function () {
         // 2. hold magnet operates — this vertical traps the finger
         holdMagnets[vertical].style.fill = 'var(--signal)';
         points[key].setAttribute('class', 'xpt xpt--live');
-        say('Hold magnet ' + vertical + ' operates — crosspoint ' +
-            level + '/' + vertical + ' made');
+        say('Hold magnet ' + vertical + ' operates. Crosspoint ' +
+            level + '/' + vertical + ' is made.');
         if (opts.onClick) opts.onClick('hold');
 
         setTimeout(function () {
@@ -369,8 +369,8 @@
           bars[bar].style.stroke = '';
           held[key] = true;
           heldByVertical[vertical] = level;
-          say('Select magnet releases. Bar ' + bar + ' is free again; the ' +
-              'crosspoint is held by hold magnet ' + vertical + ' alone.');
+          say('Select magnet releases. Bar ' + bar + ' is free again, and hold ' +
+              'magnet ' + vertical + ' is holding the crosspoint on its own.');
           animating = false;
           report();
         }, 480);
@@ -383,7 +383,7 @@
       delete heldByVertical[vertical];
       points[key].setAttribute('class', 'xpt');
       holdMagnets[vertical].style.fill = '';
-      say('Hold magnet ' + vertical + ' releases — crosspoint ' + level + '/' + vertical + ' opens');
+      say('Hold magnet ' + vertical + ' releases. Crosspoint ' + level + '/' + vertical + ' opens.');
       if (opts.onClick) opts.onClick('release');
       report();
     }
@@ -413,7 +413,7 @@
       }
     }
 
-    say('Click any crosspoint. Watch the select bar let go afterwards.');
+    say('Click any crosspoint, then watch the select bar let go afterwards.');
     d.mount(mount, root);
     report();
 

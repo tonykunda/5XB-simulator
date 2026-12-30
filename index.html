@@ -24,15 +24,16 @@
   <div class="hero__grid">
     <div class="prose">
       <p class="lede">
-        That is the whole trick, and everything else in a No. 5 Crossbar office is
-        built on top of it. This page is a working model of one: the frames, the
-        junctor grouping, and a marker that genuinely hunts for a path.
+        That one detail is why the rest of the machine works the way it does. This
+        page is a working model of a No. 5 Crossbar office: the frames, the cabling
+        between them, and a marker that goes looking for a path the way the real one
+        did.
       </p>
       <p>
-        Nothing below is choreographed. The switching fabric is modelled link by
-        link, calls really seize registers and intraoffice trunks, and if you load
-        the office hard enough it will start blocking calls on its own — with the
-        reasons a switchman would have written on the trouble card.
+        None of it is faked. The fabric is modelled link by link, calls take real
+        registers and real trunks, and if you load the office hard enough it starts
+        turning calls away by itself. The reasons it gives are the ones a switchman
+        would have written on a trouble card.
       </p>
     </div>
 
@@ -62,37 +63,36 @@
   <div class="cols cols--aside">
     <div class="prose">
       <p>
-        A crossbar switch closes a contact in two stages, and it needs both. Five
-        <em class="term">select bars</em> run horizontally across the switch, each
-        able to rotate a few degrees in either direction — five bars, two
-        directions, ten levels. Each bar carries a set of flexible
-        <em class="term">select fingers</em>. Rotating a bar tilts every finger on
-        it at once, which chooses a level for the entire switch and closes
-        precisely nothing.
+        Closing a contact takes two steps, and you need both of them. Five
+        <em class="term">select bars</em> run across the switch, and each one can
+        rotate a few degrees up or down. Five bars with two positions each gives you
+        ten levels to aim at. Every bar carries a row of flexible
+        <em class="term">select fingers</em>, so when a bar turns, all of its fingers
+        tilt together. At this point the switch has chosen a level and closed nothing
+        at all.
       </p>
       <p>
-        Then the <em class="term">hold magnet</em> at the foot of one vertical
-        operates. The vertical clamps, trapping that one finger between the holding
-        bar and the actuating card, and the contacts under it close — three pairs
-        for a 3-wire switch, tip, ring and sleeve; six on the trunk switches.
+        Now a <em class="term">hold magnet</em> pulls in at the foot of one vertical.
+        That vertical clamps down and traps a single finger between the holding bar
+        and the actuating card. The contacts underneath close: three pairs on a
+        3-wire switch, for tip, ring and sleeve, and six on the trunk switches.
       </p>
       <p class="claim">
         Now the select magnet releases, and the connection stays up.
       </p>
       <p>
-        The finger is flexible enough to bend and stay put while the bar springs
-        back to normal. From this moment the path is held by the hold magnet alone,
-        and the select bar — the expensive, shared, mechanically busy part — is
-        free to go and build somebody else's call. A single set of five bars can
-        set up connection after connection while dozens of held paths sit
+        The finger just bends and stays where it is while the bar springs back. From
+        here the hold magnet is doing all the work, which frees the select bars to go
+        and build somebody else's call. That is the useful part. One set of five bars
+        can set up connection after connection while dozens of finished paths sit
         underneath, untouched.
       </p>
       <p>
-        Everything the rest of this page describes is a consequence of that. The
-        marker can be shared across the whole office because it is only needed
-        during setup. The dial tone connection can be torn down mid-call and
-        rebuilt somewhere else. The office can be built from a small number of
-        very busy shared parts and a large number of cheap held ones.
+        Most of what follows comes out of that one idea. The marker can be shared
+        across the whole office, because it is only needed while a call is being set
+        up. A connection can be pulled down halfway through a call and rebuilt
+        somewhere else. And the office can be made of a few expensive parts that are
+        always busy, plus a great many cheap ones that do nothing but hold on.
       </p>
     </div>
 
@@ -127,52 +127,55 @@
       <span class="note mono" id="switch-readout"></span>
     </div>
     <figcaption>
-      <b>Try it:</b> close several crosspoints, then try a vertical that is already
-      held. It will refuse — a vertical has exactly one hold magnet, and once that
-      magnet is committed to a call, that vertical is spoken for until the call
-      ends. This single constraint is what makes a line busy, a junctor busy, and a
-      trunk busy: they are all just verticals whose hold magnets are already down.
+      <b>Try it:</b> close a few crosspoints, then pick a vertical that is already in
+      use. It will refuse. A vertical has one hold magnet, and once that magnet is
+      down for a call, nothing else can have it until the call ends. This is all that
+      "busy" ever means in a crossbar office. A busy line, a busy junctor and a busy
+      trunk are the same thing: a vertical whose hold magnet is already down.
     </figcaption>
   </figure>
 
   <div class="cols cols--split" style="margin-top:2rem">
     <div class="prose">
-      <h3>Which axis is which matters</h3>
+      <h3>Lines one way, trunks the other</h3>
       <p>
-        A <em class="term">line switch</em> is not one of these switches but one and
-        a half of them: thirty verticals on a level, twenty-nine of them subscriber
-        lines and one reserved for no-test access to busy lines. A line's vertical is
-        a wired fact about that line and never changes. The ten
-        <em>horizontals</em> are its <em class="term">line links</em>, and the
-        horizontal is what the marker chooses.
+        A <em class="term">line switch</em> is not one of these switches. It is one
+        and a half of them: thirty verticals on a level. Twenty-nine carry subscriber
+        lines and the thirtieth is kept back for no-test access to busy lines. Which
+        vertical a line sits on is settled when it is installed and never changes
+        after that. The ten <em>horizontals</em> are its
+        <em class="term">line links</em>, and the horizontal is the part the marker
+        gets to choose.
       </p>
       <p>
-        On a <em class="term">trunk switch</em> it is the other way round. Trunks sit
-        on the horizontals — sixteen 3-wire trunks across eight of the ten levels, at
-        appearances A and B — and the verticals are
-        <em class="term">trunk links</em>. Same mechanism, mirrored, because at one
-        end of the office you are concentrating many lines onto few links and at the
-        other you are expanding few links back out to many trunks.
+        On a <em class="term">trunk switch</em> it is the other way round. The trunks
+        sit on the horizontals, sixteen of them across eight levels at appearances A
+        and B, and the verticals are <em class="term">trunk links</em>. Same
+        mechanism, just mirrored. At one end of the office you are squeezing a lot of
+        lines onto a few links, and at the other you are fanning a few links back out
+        to a lot of trunks.
       </p>
       <p class="note">
-        The remaining half switch on each level is the
-        <em class="term">junctor switch</em>, whose ten verticals terminate junctors.
-        Ten levels, ten line switches, ten junctor switches: 290 lines and 100
-        junctors on one frame.
+        The half switch left over on each level is the
+        <em class="term">junctor switch</em>, and its ten verticals are where the
+        junctors land. Ten levels, ten line switches, ten junctor switches, and you
+        get 290 lines and 100 junctors on one frame.
       </p>
     </div>
     <div class="prose">
       <h3>Only one select magnet at a time</h3>
       <p>
-        A switch may have only one select magnet operated at any moment. Operate
-        two and you would tilt two sets of fingers, and a hold magnet coming down
-        would trap both — a double connection, two calls shorted together.
+        Only one select magnet on a switch may be operated at a time. Operate two and
+        you would tilt two rows of fingers at once, and a hold magnet coming down
+        would trap both of them. That is a double connection: two calls shorted
+        together.
       </p>
       <p>
-        So the select bars are a genuinely serial resource, and they are the reason
-        setup has to be fast. Holding is parallel and cheap; selecting is serial and
-        must be got out of the way. A marker that finished its work in under a
-        second was not a performance boast. It was the design constraint.
+        So the select bars can only do one thing at a time, and that is why setup has
+        to be quick. Holding is cheap and happens in parallel. Selecting is the
+        bottleneck and needs getting out of the way. When the practice says a marker
+        finishes its work in under a second, that is not a boast. It is the constraint
+        the rest of the design is built around.
       </p>
     </div>
   </div>
@@ -194,11 +197,10 @@
   <figure class="figure">
     <div class="figure__stage" id="office-schematic"></div>
     <figcaption>
-      The modelled office: four line link frames and two trunk link frames. The
-      arithmetic closes exactly — 4 × 100 junctors leaving the line link frames
-      fills 2 × 200 junctor appearances on the trunk link frames with nothing
-      stranded, which is what makes the group sizes here honest rather than
-      approximate.
+      Four line link frames and two trunk link frames, which is the office the
+      practice happens to draw in its Fig. 6. The numbers come out even: 4 × 100
+      junctors leaving the line link frames exactly fill 2 × 200 terminations on the
+      trunk link frames, with none left over.
     </figcaption>
   </figure>
 
@@ -214,49 +216,53 @@
         trunk
       </p>
       <p>
-        The first two switches live on the <em class="term">line link frame</em>,
-        which concentrates: two bays of ten 200-point switches, 290 lines squeezed
-        onto 100 junctors, because most lines are on hook most of the time. The last
-        two live on the <em class="term">trunk link frame</em>, which expands the
-        other way — 200 junctors in, 160 trunk switch outlets out.
+        The first two switches are on the <em class="term">line link frame</em>,
+        which concentrates. Two bays of ten 200-point switches get 290 lines down
+        onto 100 junctors, on the fair assumption that most lines are on hook most of
+        the time. The last two are on the <em class="term">trunk link frame</em>,
+        which does the opposite: 200 junctors in, 160 outlets out to trunks.
       </p>
       <p>
-        In between sits the <em class="term">junctor grouping frame</em>, and the
-        important thing about it is that it does not switch anything. It is a rack
-        of cable. Each junctor is a fixed wire between one vertical of one line link
-        frame junctor switch and one vertical of one trunk link frame junctor
-        switch, soldered in place when the office was installed.
+        In between is the <em class="term">junctor grouping frame</em>, which despite
+        the name does not switch anything. It is a rack of cable. Every junctor is a
+        fixed wire between one vertical on a line link frame junctor switch and one
+        vertical on a trunk link frame junctor switch, soldered in place when the
+        office was installed and left alone afterwards.
       </p>
     </div>
     <div class="prose">
-      <h3>A channel is a junctor, seen end to end</h3>
+      <h3>What a channel actually is</h3>
       <p>
-        The junctor grouping keeps the junctor switch number the same at both ends: a
-        junctor leaving line link frame junctor switch 6 lands on trunk link frame
-        junctor switch 6. That number is the <em class="term">channel number</em>, and
-        the practice is emphatic about what it means:
+        The grouping keeps the junctor switch number the same at both ends. A junctor
+        leaving junctor switch 6 on a line link frame arrives on junctor switch 6 at
+        the trunk link frame. That number is the
+        <em class="term">channel number</em>, and the practice sets out what it means
+        in capital letters, which it does not do often.
       </p>
       <p class="claim">
-        The channel number is the line link's horizontal, the junctor switch, and the
-        trunk link's vertical — all at once.
-      </p>
-      <p>
-        So the middle link is not really a separate choice. Name a junctor and you
-        have named the line link it reaches on the calling line's line switch, and the
-        trunk link it reaches on the outlet's trunk switch. Even the left-or-right
-        half is already decided, because left only ever connects to left. One
-        junctor is one complete path.
-      </p>
-      <p>
-        Which means the number of channels between a line and an outlet is simply the
-        size of the junctor group. In this office that is <strong>50</strong> — and
-        what the marker does with them is the next sheet.
+        One number names all three links at once.
       </p>
       <p class="note">
-        The real thing scaled the same way: offices ran 10 × 20, then 20 × 40, then
-        30 × 60 trunk link frames to line link frames. In a 20 × 10 office the group
-        is down to ten junctors, which is where the practice's familiar "ten channels"
-        comes from — the minimum the system would tolerate.
+        "THE CHANNEL NUMBER ALWAYS CORRESPONDS TO THE LINE SWITCH HORIZONTAL NUMBER OF
+        THE LINE LINK, THE TRUNK SWITCH VERTICAL NUMBER OF THE TRUNK LINK, AND THE
+        JUNCTOR SWITCH NUMBER." — Fig. 12
+      </p>
+      <p>
+        So picking a junctor is not picking the middle link. It is picking the whole
+        path. Name a junctor and you have named the line link it uses on the calling
+        line's switch and the trunk link it uses at the far end. Even the
+        left-or-right half is settled, because left only ever wires to left.
+      </p>
+      <p>
+        That makes them easy to count. The number of channels between a line and an
+        outlet is just the size of the junctor group, which here is
+        <strong>50</strong>. What the marker does with those fifty is the next sheet.
+      </p>
+      <p class="note">
+        Bigger offices worked the same way, running 10 × 20, then 20 × 40, then 30 × 60
+        trunk link frames to line link frames. In a 20 × 10 office the group is down to
+        ten junctors, which is where the familiar "ten channels" figure comes from. Ten
+        was the floor: the practice says no group could have fewer.
       </p>
     </div>
   </div>
@@ -274,8 +280,8 @@
     </div>
     <h2>Ten at a time, until one of them is free.</h2>
     <p class="lede">
-      This is the thing crossbar has and step-by-step does not, and it is worth
-      being precise about why it matters.
+      This is the part step-by-step could not manage, and it is the reason crossbar
+      replaced it.
     </p>
   </div>
 
@@ -297,66 +303,62 @@
         <span class="note mono" id="hunt-state"></span>
       </div>
       <figcaption id="hunt-caption">
-        Each row is one channel number: the line link it names, then the five
-        channels that share it, each a junctor with the trunk link its wiring
-        implies. A channel is usable only when all three are idle at once.
+        Each row is one channel number. On the left is the line link that number
+        picks out, and beside it the five channels sharing that number, each one a
+        junctor plus the trunk link that comes with it. A channel only works if all
+        three parts are idle at the same moment.
       </figcaption>
     </figure>
 
     <div class="prose">
-      <h3>Why step-by-step could not do this</h3>
+      <h3>What step-by-step did instead</h3>
       <p>
-        A step office lets the dialled digits drive the mechanism directly. Each
-        selector grabs the first idle outlet it finds and steps forward, committing
-        to that link before it knows anything about the next one. Walk into a dead
-        end and the call fails — even when a perfectly good path existed one
+        In a step office the dialled digits drive the mechanism directly. Each
+        selector grabs the first idle outlet it can find and moves on, committing to
+        that link before it knows anything about the next one. If it walks into a dead
+        end the call fails, and it can fail while a perfectly good path sits unused one
         selector over.
       </p>
       <p>
-        The marker inverts it. Testing a channel tests its line link, its junctor and
-        its trunk link <strong>together</strong>, because the channel number names all
-        three; and the marker tests
-        <strong>ten channels at the same instant</strong>, by relay logic. Only when
-        it has a complete end-to-end path in hand does it close any crosspoint.
-      </p>
-      <p class="claim">
-        The marker never takes a first step it might regret.
+        The marker works the other way round. Because the channel number names all
+        three links, testing a channel tests all three of them together, and the relay
+        logic tests <strong>ten channels at once</strong>. Nothing is closed until the
+        marker is holding a complete path from end to end, so it never commits to a
+        link it might have to give back.
       </p>
       <p>
-        Ten is the batch size, not the total. This office has fifty channels to each
-        trunk link frame, so if none of the first ten is idle the marker simply tests
-        the next ten. Watch the readout under the ladder: in a quiet office it finds a
-        path in one test, and under load you will see it go to two, three, four.
+        Ten is the batch size, not the total. There are fifty channels to each trunk
+        link frame here, so if none of the first ten is free the marker tests the next
+        ten. The readout under the ladder tells you how many rounds that took: one in a
+        quiet office, two or three or four once things get busy.
       </p>
       <h3>Working the ladder</h3>
       <p>
-        One subscriber is off hook, named in the caption, and the ladder shows
-        every path the marker could give <em>that</em> line right now. Drawing it
-        seizes nothing — the office only changes when you add calls.
+        One subscriber is off hook, named in the caption below, and the ladder shows
+        every path the marker could give <em>that</em> line right now. Drawing it does
+        not seize anything. The office only changes when you add calls.
       </p>
       <p>
-        <b>Add 25 calls</b> puts twenty-five real calls into the office from other
-        subscribers and runs them until they settle into conversation. They seize
-        real links, which is why cells go red. A few of each batch are placed on
-        the calling line's own line switch and the switch multipled with it,
-        because that is where contention actually bites for one subscriber:
-        thirty-odd lines on those two switches share the same ten line links, so
-        they are the first thing this line runs out of.
+        <b>Add 25 calls</b> drops twenty-five real calls into the office from other
+        subscribers and runs them until they are in conversation. They take real
+        links, which is why cells turn red. A few of each batch are put on the calling
+        line's own line switch, because that is where the squeeze is felt first:
+        twenty-nine lines on a switch have ten line links between them.
       </p>
       <p>
-        Press it a few times. Channels drop out as their line links and junctors are
-        held elsewhere and the marker routes around them, so the idle count slides down
-        from fifty toward none — how fast depends on where the calling line happens to
-        sit. Watch a whole row go red at once: that is the line link going, and when it
-        does, all five channels on that number die together. When the count reaches
-        zero, look at what has <em>not</em> happened: there are still idle registers.
-        The office has not run out of registers. It has run out of ways to reach one.
+        Press it a few times. Channels drop out as their line links and junctors get
+        taken elsewhere and the marker works around what is left, so the idle count
+        slides down from fifty. How fast depends on where the calling line happens to
+        sit. Watch for a whole row going red at once: that is the line link going, and
+        when it goes it takes all five channels on that number with it. When the count
+        reaches zero, notice what has <em>not</em> happened. There are still idle
+        registers. The office has not run out of registers, it has run out of ways to
+        reach one.
       </p>
       <p class="note">
-        Calls added here are held indefinitely so that occupancy accumulates as you
-        press — this sheet is a bench for looking at the fabric at a given load,
-        not a clock. Sheet 7 runs the office in real time with realistic holding
-        times.
+        Calls added here hang around indefinitely so the load builds up as you press.
+        This sheet is a bench for looking at the fabric at a given occupancy rather
+        than a clock. Sheet 7 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -374,9 +376,8 @@
     </div>
     <h2>One call, and the moment it throws its own path away.</h2>
     <p class="lede">
-      A subscriber on this office calling another subscriber on this office — the
-      most common call a community dial office ever handled, and the most expensive
-      one it could carry.
+      One subscriber here calling another subscriber here. It is the commonest call
+      a community dial office handled, and also the dearest one it could carry.
     </p>
   </div>
 
@@ -397,9 +398,9 @@
           <button type="button" id="call-random">Random pair</button>
         </div>
         <figcaption>
-          The ladder shows whichever hunt the marker is performing at that instant —
+          The ladder follows whichever hunt the marker is doing at that moment:
           first to an originating register, then to an intraoffice trunk, then from
-          that trunk to the called line.
+          that trunk out to the called line.
         </figcaption>
       </figure>
 
@@ -419,46 +420,40 @@
     <div class="prose">
       <h3>The call-back principle</h3>
       <p>
-        Watch what happens between the last dialled digit and the first ring. The
-        completing marker does not extend the connection the caller has been sitting
-        on. It <strong>tears that path down</strong> — line link, junctor, trunk
-        link, register and all — and then builds a fresh path to an intraoffice
-        trunk.
+        Watch what happens between the last digit and the first ring. The completing
+        marker does not extend the connection the caller has been sitting on. It
+        <strong>pulls the whole thing down</strong>, line link, junctor, trunk link
+        and register, and then builds a fresh path to an intraoffice trunk.
       </p>
       <p>
-        It looks wasteful and it is the opposite. The concentrating path from a line
-        to a register is held throughout dialling, and dialling is by an enormous
-        margin the slowest part of a call: ten seconds of a human turning a dial
-        against the marker's few hundred milliseconds. Those links are the scarcest
-        thing in the building, and a dial tone connection is not worth holding one
-        second longer than the digits take to arrive.
-      </p>
-      <p>
-        So 5XB gives them back the instant the register is done, and the links go
-        straight back into service while the call itself is still being set up.
+        That sounds wasteful and it is the opposite. The path from a line to a
+        register is held for the whole of dialling, and dialling is far and away the
+        slowest part of a call: ten seconds of somebody turning a dial, against a few
+        hundred milliseconds of marker. Those links are the scarcest thing in the
+        building, so the office takes them back the moment the digits are in and puts
+        them straight back into service, while the call is still being set up.
       </p>
     </div>
     <div class="prose">
       <h3>Why an intraoffice call costs double</h3>
       <p>
-        The fabric cannot fold back on itself. A path runs from a line link frame to
-        a trunk link frame, and that is the only direction it goes — so a call that
-        starts and ends on subscriber lines has to cross the whole fabric twice,
-        turning around at an <em class="term">intraoffice trunk</em> that sits on the
-        trunk link frame with two appearances, A and B.
+        The fabric only runs one way, from a line link frame to a trunk link frame.
+        It cannot double back. So a call that starts and ends on subscriber lines has
+        to cross the whole thing twice, turning around at an
+        <em class="term">intraoffice trunk</em> that sits on the trunk link frame with
+        two appearances, A and B.
       </p>
       <p>
-        One intraoffice call therefore burns two line links, two junctors, two trunk
-        links and two trunk terminals. It is the most expensive call this office can
-        carry, and in a residential exchange it is also the most common — which is
-        exactly why the intraoffice trunk group in this model is the largest group on
-        the frames.
+        That means one intraoffice call uses two line links, two junctors, two trunk
+        links and two outlets on the trunk switches. It is the dearest call the office
+        carries and, in a residential exchange, also the commonest, which is why the
+        intraoffice trunk group here is the biggest one on the frames.
       </p>
       <p class="note">
         Number group translation happens in here too. The marker hands the called
-        number to a number group frame — a field of hand-wired cross-connections,
-        one frame per thousand directory numbers — and gets back a line equipment
-        location. Changing a subscriber's number meant moving a wire.
+        number to a number group frame, which is a field of hand-wired
+        cross-connections, one frame per thousand directory numbers, and gets back an
+        equipment location. Changing somebody's phone number meant moving a wire.
       </p>
     </div>
   </div>
@@ -476,9 +471,9 @@
     </div>
     <h2>Three kinds of call, and what each one costs.</h2>
     <p class="lede">
-      An office carries calls that start here, calls that leave, and calls that
-      arrive. Western Electric drew all three. These are those sequences, with a
-      real call from the engine underneath each one.
+      An office handles calls that start here, calls that leave, and calls that
+      arrive from somewhere else. Western Electric drew all three. These are those
+      drawings, with a real call running underneath each one.
     </p>
   </div>
 
@@ -498,9 +493,9 @@
         <span class="legend__item"><span class="swatch swatch--signal"></span>Talking path</span>
         <span class="legend__item"><span class="swatch swatch--control"></span>Control leads</span>
       </span>
-      Frames not yet involved are left as blank outlines, the way both documents
-      draw them. The equipment named below each step is what the marker actually
-      selected on this call, not an illustration.
+      Frames that are not involved yet are left as empty outlines, the way both
+      documents draw them. The equipment named under each step is what the marker
+      picked on this particular call.
     </figcaption>
   </figure>
 
@@ -530,23 +525,21 @@
         </table>
       </div>
       <p class="note">
-        <b>An intraoffice call is the expensive one.</b> The fabric only runs one
-        way, line link frame to trunk link frame, so a call between two customers
-        here has to cross it twice and turn around at an intra-office trunk — two
-        channels, two outlets on the trunk switches.
+        <b>The intraoffice call is the expensive one.</b> The fabric only runs one
+        way, so a call between two customers here crosses it twice and turns around at
+        an intraoffice trunk. Two channels, two outlets.
       </p>
       <p class="note">
-        <b>An incoming call is the cheapest.</b> Nobody dialled in this building,
-        so it needs no originating register and no dialing connection at all; the
-        digits arrive from the distant office already dialled. One marker seizure,
-        one channel.
+        <b>The incoming call is the cheapest.</b> Nobody dialled in this building, so
+        there is no originating register and no dialing connection at all. The digits
+        turn up from the far end already dialled. One marker seizure, one channel.
       </p>
       <p class="note">
-        <b>But the incoming call is the one the marker cannot help.</b> On the other
-        two it may recycle — drop the trunk it was holding and take another — and
-        reroute to a tone trunk if that fails. On an incoming call the trunk was
-        chosen by the distant office, so there is nothing to swap. If no channel is
-        idle, the marker sets reorder on the ringing selection switch and lets go.
+        <b>And yet it is the one the marker can do least for.</b> On the other two it
+        can recycle: drop the trunk it was holding, take another, and fall back to a
+        tone trunk if that fails too. On an incoming call the far office picked the
+        trunk before this office knew the call existed, so there is nothing to swap.
+        If no channel to it is free, the marker sets reorder and lets go.
       </p>
     </aside>
   </div>
@@ -564,8 +557,8 @@
     </div>
     <h2>Load it until it breaks.</h2>
     <p class="lede">
-      Every link in the building, one cell each, carrying all three kinds of call
-      at once. Run the office and watch which part gives out first.
+      Every link in the building, one cell each, with all three kinds of call
+      running at once. Start it up and see what gives out first.
     </p>
   </div>
 
@@ -581,11 +574,10 @@
       <button type="button" id="traffic-reset">Reset</button>
     </div>
     <figcaption>
-      Calls per line per hour. A quiet evening is around 1; this office is
-      engineered for a busy hour near 2.5, where it blocks well under one percent.
-      Customers originate intraoffice and outgoing calls; incoming calls arrive
-      from the connecting offices on their own, whatever this office's customers
-      happen to be doing.
+      Calls per line per hour. A quiet evening is about 1. This office is engineered
+      for a busy hour near 2.5, where it blocks well under one percent. Customers here
+      make the intraoffice and outgoing calls; the incoming ones turn up from the
+      connecting offices whether this office is ready for them or not.
     </figcaption>
   </figure>
 
@@ -608,59 +600,51 @@
   </div>
 
   <div class="prose" style="margin-top:2.5rem">
-    <h3>The failure moves earlier in the call as the load climbs</h3>
+    <h3>What gives out, and in what order</h3>
     <p>
-      Past the busy hour the first thing to give is the
-      <em class="term">intraoffice trunk</em> group, and it gives while the junctor
-      field is still visibly idle. That is not a modelling artefact, it falls out
-      of the frame dimensions: a trunk link frame terminates 200 junctors but has
-      only 160 outlets on its trunk switches, and an intraoffice call eats two of
-      those outlets against two junctors. For intraoffice traffic the trunk
-      switches are simply the tighter resource.
+      Push past the busy hour and the <em class="term">intraoffice trunks</em> go
+      first, while the junctor field is still visibly half empty. That falls out of
+      the frame dimensions rather than out of anything we did. A trunk link frame
+      terminates 200 junctors but has only 160 outlets on its trunk switches, and an
+      intraoffice call takes two outlets against two junctors. For this kind of
+      traffic the trunk switches are the tighter resource.
     </p>
     <p>
-      Keep pushing and the failure moves <em>backwards through the call</em>. The
-      office stops being able to hear what number you wanted: callers cannot get
-      dial tone, because there are only <strong>twenty originating registers</strong>
-      for 1160 lines. That is not a frugal choice on our part — the practice puts a
-      hard maximum of ten registers on a trunk link frame. Ten a frame is plenty
-      when a register is held for a few seconds, and nowhere near enough when
-      everybody is dialling at once.
-    </p>
-    <p class="claim">
-      Dialling is ten seconds. The marker's whole job is under one.
+      Push harder and the trouble moves backwards through the call, until people
+      cannot get dial tone at all. There are only
+      <strong>twenty originating registers</strong> for 1160 lines. That is not us
+      being stingy: the practice caps them at ten per trunk link frame. Ten a frame is
+      plenty when a register is held for a few seconds, and hopeless when everyone is
+      dialling at once.
     </p>
     <p>
-      Which is the clearest argument for the call-back on Sheet 6. A register and
-      its dialing connection are held for the entire ten seconds a human takes to
-      turn a dial seven times, and the instant the digits are in, the office takes
-      all of it back.
+      Which is the best argument there is for the call-back on Sheet 6. A register and
+      its dialing connection are tied up for the whole ten seconds somebody takes to
+      dial seven digits, against well under a second of marker time, and the office
+      grabs all of it back the moment the digits are in.
     </p>
     <h3 style="margin-top:1.5rem">The three kinds fail differently</h3>
     <p>
-      Watch the failure table and you will see them separate. <b>Outgoing</b> calls
-      are the sturdiest: they need one channel, and if the marker cannot reach the
-      trunk it picked, it recycles — drops that trunk, takes another, usually on
-      another frame — and only then gives up to a tone trunk. They have a second
-      failure mode nothing else has, though: no idle sender of the right type. An
-      office that speaks dial pulse is no use to a call that needs multifrequency,
-      and a sender sitting idle in the wrong group might as well not exist.
+      <b>Outgoing</b> calls are the sturdiest. They need one channel, and if the
+      marker cannot reach the trunk it picked it recycles: drops that trunk, takes
+      another, usually on a different frame, and only then gives up to a tone trunk.
+      They do have one failure nobody else has, which is running out of senders of the
+      right type. Senders come four to a frame and all of one type, so an idle dial
+      pulse sender is no help at all to a call that needs multifrequency.
     </p>
     <p>
-      <b>Incoming</b> calls are the fragile ones, and it is worth seeing why. They
-      cost the least — one channel, one outlet, no originating register, no dialing
-      connection, a single marker seizure — but the marker has no room to
-      manoeuvre. The trunk was chosen by the distant office before this office
-      heard anything about the call, so there is nothing to swap and no recycle to
-      make. If no channel to that one trunk is idle, the marker sets reorder on the
-      ringing selection switch and lets go.
+      <b>Incoming</b> calls are the fragile ones. They cost the least of anything the
+      office carries, but the marker has nowhere to go. The far office chose the trunk
+      before this office knew the call existed, so there is nothing to swap and no
+      recycle to make. If no channel to that one trunk is free, the marker sets reorder
+      on the ringing selection switch and lets go.
     </p>
     <p class="note">
-      So the cheapest call in the building is also the one most likely to be turned
-      away by a congested fabric. At heavy load you will see
-      <i>all incoming trunks busy</i> climb fastest of the trunk failures — the
-      connecting offices keep offering calls regardless of how this office is
-      doing, which is exactly what makes incoming traffic hard to engineer for.
+      So the cheapest call in the building ends up the one most likely to be turned
+      away. Run it hard and <i>all incoming trunks busy</i> climbs faster than the
+      other trunk failures, because the connecting offices keep sending calls no matter
+      how this office is coping. That is what makes incoming traffic awkward to plan
+      for.
     </p>
   </div>
 </section>
@@ -673,19 +657,18 @@
     <div class="prose">
       <h3>What is modelled, and what is not</h3>
       <p class="note">
-        The fabric, the junctor grouping, the path hunt and its recycle, marker
-        seizure and holding times, number group translation, the call-back, and all
-        three call flows — intraoffice, outgoing with its senders, incoming with its
-        registers — are modelled at the link level. Calls really contend for real
-        resources, and the blocking on Sheet 7 emerges from that contention rather
-        than from a script.
+        Modelled at the link level: the fabric, the junctor grouping, the path hunt
+        and its recycle, marker seizure and holding times, number group translation,
+        the call-back, and all three call flows with their senders and registers.
+        Calls compete for real equipment, so the blocking on Sheet 7 comes out of that
+        competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 6 are named and sequenced as the documents
-        give them, but their capacity is not modelled — they are never a source of
-        congestion here, and the sources consulted do not give their quantities.
-        The same goes for the sender links and incoming register links: the
-        circuits at each end contend, the links between them do not.
+        The connector frames on Sheet 6 are named and sequenced as the documents give
+        them, but how many of each there are is not modelled, so they never cause
+        congestion here. The documents do not give the quantities. Same for the sender
+        links and incoming register links: the circuits at either end compete for each
+        other, the links between them do not.
       </p>
       <p class="note">
         Not modelled: relay-by-relay marker internals, the actual MF and dial pulse
@@ -694,45 +677,44 @@
         supervisory circuits, ANI, terminal and PBX line hunting, the timed-release
         feature, reverting calls, foreign area translation, alternate routing,
         intermarker group operation, and the tandem and toll centre switching
-        features. Senders and incoming registers are modelled as typed, countable
-        circuits that are seized and released — not as pulse generators.
+        features. Senders and incoming registers are modelled as circuits of a
+        particular type that get seized and released, not as pulse generators.
       </p>
     </div>
     <div class="prose">
       <h3>What the practice settled</h3>
       <p class="note">
-        This model was first built from secondary descriptions, which left three
-        things genuinely uncertain. Bell System Practices Section 958-110-100 settled
-        all three — and two of them settled against what had been built.
+        The first version of this was built from secondhand descriptions, which left
+        three things up in the air. Bell System Practices Section 958-110-100 settled
+        all three, and two of them went against what had already been built.
       </p>
       <ul>
         <li>
-          <b>290 lines, and why.</b> Secondary accounts gave an itemised breakdown
-          that summed to 280, so the model used 280. The practice is unambiguous:
-          300 verticals, 30 on each level, less ten no-test verticals, one on each
-          level. The ten live in vertical file 0 of vertical group 02.
+          <b>290 lines, and why.</b> Secondhand accounts gave a breakdown that added
+          up to 280, so that is what got built. The practice is plain about it: 300
+          verticals, 30 to a level, less ten no-test verticals, one to a level. The ten
+          live in vertical file 0 of vertical group 02.
         </li>
         <li>
-          <b>No multipling between line switches.</b> The model had invented
-          contention between line switch <i>N</i> and switch <i>N</i>+10, because the
-          sources did not say. There is none: one line link joins each line switch to
-          each junctor switch, 100 to a frame. The real contention is between the
-          twenty-nine lines sharing a line switch's ten line links, which is what the
-          model does now.
+          <b>No multipling between line switches.</b> Nothing said one way or the
+          other, so the model had invented contention between line switch <i>N</i> and
+          switch <i>N</i>+10. There is none. One line link joins each line switch to
+          each junctor switch, 100 to a frame, and the real squeeze is between the
+          twenty-nine lines sharing a switch's ten line links.
         </li>
         <li>
-          <b>A channel is a whole path.</b> The model treated the trunk link as a
-          free choice alongside the junctor, giving a hundred combinations. It is not
-          free: a junctor's half decides it, because left only ever connects to left.
-          Fifty junctors, fifty channels, no multiplication.
+          <b>A channel is a whole path.</b> The model treated the trunk link as a free
+          choice alongside the junctor, which gave a hundred combinations. It is not
+          free. The junctor's half decides it, because left only ever wires to left.
+          Fifty junctors, fifty channels, nothing to multiply.
         </li>
       </ul>
       <p class="note">
-        One judgement call survives. The Ed Bulletin says the dialing channel's line
-        link <i>may</i> be reused for the originating channel; this model treats that
-        as a preference, so the marker takes it when free. Left purely to the
-        rotating preference order the reuse would essentially never occur, and a
-        documented behaviour would be invisible.
+        One judgement call is still ours. The Ed Bulletin says the dialing channel's
+        line link <i>may</i> be reused for the originating channel, so we made the
+        marker prefer it when it is free. Left to the rotating preference order it
+        would almost never happen by chance, and you would never get to see a
+        documented behaviour at all.
       </p>
     </div>
   </div>
@@ -743,9 +725,8 @@
     Description</i>; paragraph numbers are cited throughout the source. The
     fifteen-sketch call sequence on Sheet 6 follows <b>Western Electric Educational
     Bulletin 2.5-B-1</b>, <i>Crossbar No. 5 Dial Telephone System — Completion of a
-    Call</i> (Training Department, Hawthorne Works). The modelled office — four line
-    link frames and two trunk link frames — is the configuration the practice itself
-    draws in Fig. 6.
+    Call</i> (Training Department, Hawthorne Works). The office modelled here, four line link
+    frames and two trunk link frames, is the one the practice draws in its Fig. 6.
   </p>
   <p class="note">
     Engine and diagrams are original work. 27 tests check the arithmetic against the

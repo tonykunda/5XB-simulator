@@ -76,105 +76,107 @@
 
   var INTRA_SKETCHES = [
     { n: 1, title: 'Calling subscriber removes handset',
-      text: 'Lifting the handset completes a path from the subset to the line link ' +
-            'frame the calling line is located on, and operates its line relay.',
+      text: 'Lifting the handset completes a path from the telephone to the line ' +
+            'link frame the line lives on, and operates its line relay.',
       frames: ['phoneA', 'llfA'], links: ['phoneA-llfA'],
       detail: function (t) { return t.callingDn + ' — ' + t.callingLen + ', class ' + t.callingCos; } },
     { n: 2, title: 'Line link frame selects an idle marker',
-      text: 'The line link frame seizes an idle marker through the line link marker ' +
-            'connector frame, and hands over what the marker will need later to find ' +
-            'this line again.',
+      text: 'The frame grabs an idle marker through the line link marker connector ' +
+            'frame, and hands over what the marker will need later to find this line ' +
+            'again.',
       frames: ['llfA', 'llmc', 'marker'], links: ['llfA-llmc', 'llmc-marker'],
       detail: function (t) { return t.dialToneMarker + ' seized'; } },
     { n: 3, title: 'Marker checks all trunk link frames for idle originating registers',
-      text: 'The marker recognises the call as coming from a line link frame, so it ' +
-            'checks every trunk link frame at once and picks one that has idle ' +
-            'originating registers on it.',
+      text: 'The marker can tell the call came from a line link frame, so it looks ' +
+            'at every trunk link frame at once and picks one with idle originating ' +
+            'registers on it.',
       frames: ['marker', 'tlc', 'tlf', 'orf'], links: ['tlc-marker', 'tlf-tlc', 'tlc-orf'],
       detail: function (t) { return t.registersIdle + ' of ' + t.registersTotal + ' originating registers idle'; } },
     { n: 4, title: 'Marker seizes trunk link and calling line link frames',
-      text: 'The marker seizes the chosen trunk link frame through the trunk link ' +
-            'connector frame and, while selecting an idle register, also seizes the ' +
-            'calling line link frame. The calling line’s location and class of service ' +
-            'pass to the marker, and on to the register.',
+      text: 'It takes the chosen trunk link frame through the trunk link connector ' +
+            'frame and, while it is picking an idle register, takes the calling line ' +
+            'link frame as well. The line’s location and class of service go to the ' +
+            'marker, and on to the register.',
       frames: ['marker', 'tlc', 'tlf', 'llcA', 'llfA', 'orf'],
       links: ['tlc-marker', 'tlf-tlc', 'llcA-marker', 'llfA-llcA', 'tlc-orf'],
       detail: function (t) { return 'Register ' + t.registerGroup + ' on TLF ' + t.registerTlf; } },
     { n: 5, title: 'Marker selects a dialing channel to the originating register',
-      text: 'The marker picks the channel to be used and closes it. The register returns ' +
-            'dial tone. The marker then releases, as do all three connector frames, ' +
-            'having stored the line link portion of the dialing channel in the register.',
+      text: 'The marker picks a channel and closes it, and the register sends back ' +
+            'dial tone. Then the marker lets go, and so do all three connector frames. ' +
+            'Before it goes it tells the register which line link the channel used.',
       frames: ['phoneA', 'llfA', 'tlf', 'orf'], links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
       detail: function (t) { return 'Dialing channel ' + t.dialing.channel + ' — junctor ' +
         t.dialing.junctorId + ', ' + (t.dialing.half ? 'right' : 'left') + ' half'; } },
     { n: 6, title: 'Subscriber dials',
-      text: 'The register stores the digits in the order they are dialled. Ten seconds of ' +
-            'it, and the dialing channel is held for every one of them.',
+      text: 'The register stores the digits as they arrive. This takes about ten ' +
+            'seconds, and the dialing channel is held for every one of them.',
       frames: ['phoneA', 'llfA', 'tlf', 'orf'], links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
       detail: function (t) { return 'Dialled ' + t.calledDn; } },
     { n: 7, title: 'Originating register seizes an idle marker',
-      text: 'The register connects to an idle marker through the originating register ' +
-            'marker connector frame and passes over the calling line location and class ' +
-            'of service, the line link portion of the dialing channel, and the called ' +
-            'number. This need not be the same marker as before.',
+      text: 'The register finds an idle marker through its own connector frame and ' +
+            'hands over the calling line’s location and class of service, the line link ' +
+            'the dialing channel is using, and the number that was dialled. It does not ' +
+            'have to be the same marker as before.',
       frames: ['orf', 'ormc', 'marker'], links: ['orf-ormc', 'ormc-marker'],
       detail: function (t) { return t.completingMarker + ' seized' +
         (t.sameMarker ? ' — the same marker as before, as it happens'
                       : ' — a different marker from the one that gave dial tone'); } },
     { n: 8, title: 'Marker checks all trunk link frames for idle intra-office trunks',
-      text: 'The marker recognises the dialled office code as belonging to this office, ' +
-            'so it checks every trunk link frame for idle intra-office trunks.',
+      text: 'The office code belongs to this office, so the call is staying in the ' +
+            'building. The marker checks every trunk link frame for idle intra-office ' +
+            'trunks.',
       frames: ['marker', 'tlc', 'tlf', 'iot'], links: ['tlc-marker', 'tlf-tlc'],
       detail: function (t) { return t.trunksIdle + ' of ' + t.trunksTotal + ' intra-office trunks idle'; } },
     { n: 9, title: 'Marker seizes the trunk link frame and an idle intra-office trunk',
-      text: 'The marker seizes the selected trunk link frame through the trunk link ' +
-            'connector frame, then selects an idle intra-office trunk.',
+      text: 'It takes the trunk link frame it chose, through the trunk link connector ' +
+            'frame, and then picks an idle intra-office trunk.',
       frames: ['marker', 'tlc', 'tlf', 'iot'], links: ['tlc-marker', 'tlf-tlc', 'tlf-iot'],
       detail: function (t) { return t.trunkGroup + ' selected, appearances A and B'; } },
     { n: 10, title: 'Marker seizes the called line number group frame',
-      text: 'While the trunk selection is still proceeding, the marker seizes the number ' +
-            'group frame carrying the called line. It returns the line link frame, the ' +
-            'vertical group, horizontal group and vertical file, and the ringing code. ' +
-            'Both frames then release.',
+      text: 'While that is still going on, the marker reaches the number group frame ' +
+            'holding the called line. Back comes the line link frame, the vertical ' +
+            'group, horizontal group and vertical file, and the ringing code. Both ' +
+            'frames then let go.',
       frames: ['marker', 'ngc', 'ng'], links: ['marker-ngc', 'ngc-ng'],
       detail: function (t) { return 'Number group frame ' + t.numberGroup + ' translates ' +
         t.calledDn + ' to ' + t.calledLen; } },
     { n: 11, title: 'Marker seizes the called line link frame',
-      text: 'The terminating connection is established first, so that if the called line ' +
-            'is busy the marker can go straight to a tone trunk and save holding time on ' +
-            'everything else. Finding it idle, the marker closes the terminating channel ' +
-            'and connects the trunk to the ringing selection switch.',
+      text: 'This end gets built first, so that a busy called line can be sent ' +
+            'straight to a tone trunk without tying anything else up. The line is idle, ' +
+            'so the marker closes the terminating channel and hooks the trunk up to the ' +
+            'ringing selection switch.',
       frames: ['marker', 'llcB', 'llfB', 'iot', 'tlf', 'phoneB'],
       links: ['llcB-marker', 'llfB-llcB', 'tlf-llfB', 'tlf-iot', 'llfB-phoneB'],
       detail: function (t) { return 'Terminating channel ' + t.terminating.channel +
         ' — junctor ' + t.terminating.junctorId + ' to ' + t.trunkGroup; } },
     { n: 12, title: 'Marker seizes the calling line link frame',
-      text: 'With the terminating channel up, the marker selects the originating channel ' +
-            'from the calling line to the trunk. Only then are the dialing channel and the ' +
-            'register released — and its line link may be reused as part of the new channel.',
+      text: 'With the far end up, the marker picks the originating channel from the ' +
+            'calling line to the trunk. Only now does the dialing channel go, along with ' +
+            'the register, and the line link it was using can be reused for the new ' +
+            'channel.',
       frames: ['marker', 'llcA', 'llfA', 'tlf', 'iot', 'phoneA'],
       links: ['llcA-marker', 'llfA-llcA', 'phoneA-llfA', 'llfA-tlf', 'tlf-iot'],
       detail: function (t) { return 'Originating channel ' + t.originating.channel + ' — junctor ' +
         t.originating.junctorId + (t.lineLinkReused ? ', reusing the dialing channel\u2019s line link'
           : ', on a different line link from the dialing channel'); } },
     { n: 13, title: 'Ringing is applied to the called line',
-      text: 'Ringing goes to the called line through the intra-office trunk, over the ' +
-            'terminating channel, from the ringing selection switch. The marker has already ' +
-            'released — nothing common-control is left on this call.',
+      text: 'Ringing goes out to the called line through the intra-office trunk and ' +
+            'over the terminating channel. The marker left a moment ago. There is no ' +
+            'common control on this call any more.',
       frames: ['iot', 'tlf', 'llfB', 'phoneB'], links: ['tlf-iot', 'tlf-llfB', 'llfB-phoneB'],
       detail: function (t) { return 'Ringing ' + t.calledDn; } },
     { n: 14, title: 'Called party answers',
-      text: 'Removing the called handset stops the ringing and breaks the connection to the ' +
-            'ringing selection switch. The intra-office trunk furnishes talking battery and ' +
-            'ground to both parties.',
+      text: 'Picking up stops the ringing and drops the connection to the ringing ' +
+            'selection switch. The intra-office trunk now feeds talking battery and ' +
+            'ground to both ends.',
       frames: ['phoneA', 'llfA', 'tlf', 'iot', 'llfB', 'phoneB'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-iot', 'tlf-llfB', 'llfB-phoneB'],
       detail: function (t) { return 'Connected — ' + t.callingDn + ' to ' + t.calledDn +
         ', held by hold magnets alone'; } },
     { n: 15, title: 'Frames involved in completing a call',
-      text: 'Every frame the call touched. Note how little is still standing by the time ' +
-            'anyone speaks: both markers, the register and all four connector frames were ' +
-            'handed back during setup. Two channels and one trunk remain.',
+      text: 'Every frame the call touched. Very little of it is still standing by the ' +
+            'time anyone says hello: both markers, the register and all four connector ' +
+            'frames went back during setup. What is left is two channels and a trunk.',
       frames: null, links: null,
       detail: function (t) { return 'Two channels and two trunk outlets held for the conversation'; } }
   ];
@@ -224,61 +226,60 @@
 
   var OUT_SKETCHES = [
     { n: 1, title: 'Originating register engages a marker',
-      text: 'The customer has dialled. The register passes over the calling line’s ' +
-            'equipment location and class of service, the line link used in the dialing ' +
-            'connection, and the called number.',
+      text: 'The customer has finished dialling. The register hands the marker the ' +
+            'calling line’s location and class of service, the line link the dialing ' +
+            'connection is using, and the number that was dialled.',
       frames: ['phoneA', 'llfA', 'tlf', 'orf', 'ormc', 'marker'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf', 'orf-ormc', 'ormc-marker'],
       detail: function (t) { return t.callingDn + ' dialled ' + t.calledDn; } },
     { n: 2, title: 'The marker reads the office code',
-      text: 'From the office code the marker determines two things: that the call must be ' +
-            'completed to a connecting office and needs an outgoing trunk job, and what ' +
-            'kind of pulsing that office speaks.',
+      text: 'The office code tells the marker two things: this call is going to ' +
+            'another office, and what kind of pulsing that office understands.',
       frames: ['marker'], links: [],
       detail: function (t) { return 'Office code ' + t.officeCode + ' is ' + t.officeName +
         ' — ' + t.pulsing + ' pulsing'; } },
     { n: 3, title: 'Marker seizes an outgoing sender',
-      text: 'Through the outgoing sender connector the marker reaches an idle sender of ' +
-            'the right type, and gives it the called number. Senders come four to a frame, ' +
-            'all of one type — an office that speaks dial pulse is no use to a call that ' +
-            'needs multifrequency.',
+      text: 'Through the outgoing sender connector it finds an idle sender of the ' +
+            'right kind and gives it the number. Senders come four to a frame and all ' +
+            'of one type, so an idle dial pulse sender is no help to a call that needs ' +
+            'multifrequency.',
       frames: ['marker', 'osc', 'snd'], links: ['marker-osc', 'osc-snd'],
       detail: function (t) { return t.senderLabel + ' seized'; } },
     { n: 4, title: 'Marker seizes an idle outgoing trunk',
-      text: 'On an idle trunk link frame, reached through the trunk link connector. The ' +
-            'marker also joins the sender to that trunk over the outgoing sender link, so ' +
-            'the sender can pulse down it.',
+      text: 'On an idle trunk link frame, reached through the trunk link connector. ' +
+            'The marker also joins the sender to that trunk over the sender link, so ' +
+            'the sender has something to pulse down.',
       frames: ['marker', 'tlc', 'tlf', 'ogt', 'snd', 'osl'],
       links: ['tlc-marker', 'tlf-tlc', 'tlf-ogt', 'snd-osl', 'osl-ogt'],
       detail: function (t) { return t.trunkGroup + ' on TLF ' + t.trunkTlf; } },
     { n: 5, title: 'Marker seizes the calling line link frame',
-      text: 'And establishes a channel from the customer to the outgoing trunk. If no idle ' +
-            'channel can be found the marker recycles — releases that trunk and takes ' +
-            'another — and failing twice, reroutes the call to a tone trunk.',
+      text: 'And builds a channel from the customer out to the trunk. If it cannot ' +
+            'find one, it recycles: drops that trunk, takes another. If that fails too, ' +
+            'the call goes to a tone trunk.',
       frames: ['marker', 'llcA', 'llfA', 'tlf', 'ogt'],
       links: ['llcA-marker', 'llfA-llcA', 'llfA-tlf', 'tlf-ogt'],
       detail: function (t) { return 'Outgoing channel ' + t.originating.channel +
         ' — junctor ' + t.originating.junctorId; } },
     { n: 6, title: 'The dialing connection is released',
-      text: 'Only once the channel is in hand. As on an intraoffice call, the line link it ' +
-            'was using may be reused as part of the outgoing connection — which is why the ' +
-            'register was told to remember it.',
+      text: 'Only once the channel is safely in hand. As on an intraoffice call, the ' +
+            'line link it was using can be reused for the outgoing connection, which is ' +
+            'why the register was told to remember it.',
       frames: ['phoneA', 'llfA', 'tlf', 'ogt'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt'],
       detail: function (t) { return t.lineLinkReused
         ? 'Line link reused from the dialing connection'
         : 'A different line link from the dialing connection'; } },
     { n: 7, title: 'The sender outpulses',
-      text: 'The sender transmits the called number to the connecting office in that ' +
-            'office’s own language, and makes a trunk test. A failed trunk test returns ' +
-            'overflow tone to the customer.',
+      text: 'The sender sends the number on to the other office in whatever language ' +
+            'that office speaks, and tests the trunk. If the test fails, the customer ' +
+            'gets overflow tone.',
       frames: ['phoneA', 'llfA', 'tlf', 'ogt', 'co', 'snd', 'osl'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt', 'ogt-co', 'snd-osl', 'osl-ogt'],
       detail: function (t) { return t.senderLabel + ' pulsing ' + t.calledDn + ' to ' + t.officeName; } },
     { n: 8, title: 'Sender and sender link release',
-      text: 'The sender disconnects itself and the sender link, and the outgoing trunk is ' +
-            'left holding supervision of the call. One channel, one trunk outlet, and ' +
-            'nothing else — an outgoing call is half the cost of an intraoffice one.',
+      text: 'The sender drops itself and the sender link, leaving the outgoing trunk ' +
+            'to look after the call. One channel and one outlet: half what an ' +
+            'intraoffice call costs.',
       frames: ['phoneA', 'llfA', 'tlf', 'ogt', 'co'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt', 'ogt-co'],
       detail: function (t) { return 'One channel and one trunk outlet held for the conversation'; } }
@@ -327,55 +328,56 @@
 
   var IN_SKETCHES = [
     { n: 1, title: 'Seizure from a connecting office',
-      text: 'An incoming call is the continuation, in this office, of an outgoing call from ' +
-            'another one. The trunk from the originating office is an incoming trunk here.',
+      text: 'An incoming call is somebody else’s outgoing call, carrying on at this ' +
+            'end. Their outgoing trunk is our incoming trunk.',
       frames: ['co', 'ict'], links: ['co-ict'],
       detail: function (t) { return 'Seizure on ' + t.trunkGroup + ' calling ' + t.calledDn; } },
     { n: 2, title: 'The trunk seizes an incoming register',
-      text: 'Through an incoming register link. Separate groups of registers are provided ' +
-            'for each kind of pulsing the office can receive, and a link group reaches at ' +
-            'most ten registers.',
+      text: 'Through an incoming register link. There is a separate group of ' +
+            'registers for each kind of pulsing the office can take, and a link group ' +
+            'reaches ten registers at most.',
       frames: ['ict', 'irl', 'irf'], links: ['ict-irl', 'irl-irf'],
       detail: function (t) { return t.incomingRegisterLabel + ' seized over an incoming register link'; } },
     { n: 3, title: 'The register receives the numericals',
-      text: 'And records the number of the trunk link frame the incoming trunk appears on, ' +
-            'so the marker can find that trunk again later.',
+      text: 'It also notes which trunk link frame the incoming trunk sits on, so the ' +
+            'marker can find its way back to it later.',
       frames: ['ict', 'irl', 'irf'], links: ['ict-irl', 'irl-irf'],
       detail: function (t) { return 'Digits ' + t.calledDn + ' received; trunk is on TLF ' + t.trunkTlf; } },
     { n: 4, title: 'The register seizes a marker',
-      text: 'Through the incoming register marker connector frame, passing over the called ' +
+      text: 'Through the incoming register marker connector frame, handing over the ' +
             'digits and the trunk link frame number. No originating register was ever ' +
-            'involved: nobody dialled in this building.',
+            'involved, because nobody dialled in this building.',
       frames: ['irf', 'irmc', 'marker'], links: ['irf-irmc', 'irmc-marker'],
       detail: function (t) { return t.completingMarker + ' seized'; } },
     { n: 5, title: 'Marker seizes the trunk link frame',
-      text: 'The one the register named, reached through the trunk link connector frame.',
+      text: 'The one the register named, reached through the trunk link connector ' +
+            'frame.',
       frames: ['marker', 'tlc', 'tlf', 'ict'], links: ['tlc-marker', 'tlf-tlc'],
       detail: function (t) { return 'TLF ' + t.trunkTlf + ' seized'; } },
     { n: 6, title: 'Number group translation',
-      text: 'The thousands digit picks the number group frame; it translates the hundreds, ' +
-            'tens and units into an equipment location, and supplies the ringing code.',
+      text: 'The thousands digit picks the number group frame, which turns the rest ' +
+            'of the number into an equipment location and supplies the ringing code.',
       frames: ['marker', 'ngc', 'ng'], links: ['marker-ngc', 'ngc-ng'],
       detail: function (t) { return 'Number group frame ' + t.numberGroup + ' translates ' +
         t.calledDn + ' to ' + t.calledLen; } },
     { n: 7, title: 'Marker seizes the line link frame and tests the called line',
-      text: 'If the line is busy the marker sets a busy signal on the ringing selection ' +
-            'switch and lets go. If it is idle, the marker goes looking for a channel.',
+      text: 'A busy line gets a busy signal set on the ringing selection switch, and ' +
+            'the marker lets go. An idle one means it goes looking for a channel.',
       frames: ['marker', 'llcB', 'llfB'], links: ['llcB-marker', 'llfB-llcB'],
       detail: function (t) { return t.calledDn + ' tested idle'; } },
     { n: 8, title: 'The incoming connection is closed',
-      text: 'One channel, from the trunk to the called line, and the ringing selection ' +
-            'switch set from the ringing code. There is no recycle here: the marker cannot ' +
-            'choose a different trunk, because the distant office already chose it. Failing, ' +
-            'it sets reorder and releases.',
+      text: 'One channel, trunk to called line, with the ringing selection switch set ' +
+            'from the ringing code. There is no recycle here. The marker cannot pick a ' +
+            'different trunk because the other office already picked it, so if there is ' +
+            'no channel it sets reorder and gives up.',
       frames: ['ict', 'tlf', 'llfB', 'phoneB', 'marker', 'llcB'],
       links: ['ict-tlf', 'tlf-llfB', 'llfB-phoneB', 'llcB-marker', 'llfB-llcB'],
       detail: function (t) { return 'Incoming channel ' + t.terminating.channel +
         ' — junctor ' + t.terminating.junctorId; } },
     { n: 9, title: 'Marker and register release; the trunk takes over',
-      text: 'The marker disconnects the incoming register, the register link and itself. ' +
-            'The trunk controls ringing and supervision from here. One channel, one trunk ' +
-            'outlet — the cheapest call this office carries.',
+      text: 'The marker drops the incoming register, the register link and itself. ' +
+            'The trunk handles ringing and supervision from here. One channel, one ' +
+            'outlet: the cheapest call the office carries.',
       frames: ['co', 'ict', 'tlf', 'llfB', 'phoneB'],
       links: ['co-ict', 'ict-tlf', 'tlf-llfB', 'llfB-phoneB'],
       detail: function (t) { return 'One channel and one trunk outlet held for the conversation'; } }
