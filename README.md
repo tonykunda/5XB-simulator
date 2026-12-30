@@ -23,6 +23,8 @@ src/engine/fabric.js    frames, junctor grouping, link occupancy
 src/engine/marker.js    the path hunt, number group translation
 src/engine/office.js    call processing, the call-back, traffic
 src/ui/                 diagrams and page wiring
+src/ui/switchview.js    the whole switch, axonometric (BSP Fig. 1)
+src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -32,6 +34,28 @@ tools/build.js          single-file bundler for publishing
 working on it. `tools/build.js` inlines everything into `dist/artifact.html`
 for publishing, taking script load order from `index.html` so the dev page
 stays the single source of truth.
+
+## The switch itself
+
+Sheets 1 and 2 are the mechanism, drawn from BSP Figs. 1 and 2 and the
+description in paragraphs 2.03 to 2.08.
+
+A crossbar switch reaches ten horizontals with five selecting magnets, because
+each selecting bar can rotate two ways. At rest a selecting finger lies
+horizontally **in the gap between two groups of contacts**, touching neither;
+rotating the bar lifts it in front of one group or the other. Then the holding
+magnet drives the holding bar forward and, "using the selecting finger as a
+wedge", closes the group the finger is lying in front of (BSP 2.07, 2.08).
+
+The finger is the only part that chooses, and the holding bar is the only part
+that closes. With the contacts made, the finger is pinched between the two and
+cannot return, so the selecting magnet can release: the bar goes home, every
+other finger on it goes back to its gap, and this one bows and stays. That bow
+is the whole reason one set of five bars can set up call after call while
+dozens of held paths sit underneath it.
+
+The animation interpolates frame by frame rather than cutting between states,
+because the bow is the thing a still drawing cannot show.
 
 ## The model
 

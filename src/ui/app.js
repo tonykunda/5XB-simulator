@@ -28,30 +28,17 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Hero — the crosspoint, cycling
+   * Hero — the mechanism, cycling
    * ------------------------------------------------------------------ */
 
-  function initCrosspoint() {
+  function initHero() {
     var stage = d.$('#hero-xpt');
     var bar = d.$('#hero-xpt-bar');
     var caption = d.$('#hero-xpt-caption');
-    var stepsMount = d.$('#xpt-steps');
     if (!stage) return;
 
-    var view = XB.ui.crosspointDetail(stage);
-    var phase = 0, playing = true, elapsed = 0;
-
-    // The five phases also appear as the sequence panel on Sheet 1.
-    var stepNodes = view.phases.map(function (p, i) {
-      return el('div', { class: 'step', 'data-active': 'false' }, [
-        el('div', { class: 'step__no', text: String(i) }),
-        el('div', { class: 'step__body' }, [
-          el('div', { class: 'step__title', text: p.name }),
-          el('div', { class: 'step__text', text: p.text })
-        ])
-      ]);
-    });
-    if (stepsMount) d.mount(stepsMount, stepNodes);
+    var view = XB.ui.mechanism(stage, { compact: true });
+    var playing = true, dwell = 0;
 
     var phaseLabel = el('span', { class: 'note mono' });
     var playButton = el('button', {
@@ -66,31 +53,141 @@
       onclick: function () {
         playing = false;
         playButton.textContent = 'Play';
-        show((phase + 1) % view.phases.length);
+        show(view.index + 1);
       }
     });
     d.mount(bar, [playButton, stepButton, phaseLabel]);
 
     function show(next) {
-      phase = next;
-      elapsed = 0;
-      view.setPhase(phase);
-      var info = view.phases[phase];
-      phaseLabel.textContent = phase + ' / ' + (view.phases.length - 1) + ' · ' + info.name;
+      view.goTo(next);
+      dwell = 0;
+      var info = view.phases[view.index];
+      phaseLabel.textContent = view.index + ' / ' + (view.phases.length - 1) + ' · ' + info.name;
       caption.innerHTML = '<b>' + info.name + '.</b> ' + info.text;
-      stepNodes.forEach(function (node, i) {
-        node.setAttribute('data-active', i === phase ? 'true' : 'false');
-      });
     }
-
     show(0);
 
     var ticker = d.ticker(stage, function (dt) {
+      if (view.advance(dt)) return;
       if (!playing) return;
-      elapsed += dt;
-      // Linger on phase 3, which is the one that matters.
-      var dwell = phase === 3 ? 3400 : 1900;
-      if (elapsed >= dwell) show((phase + 1) % view.phases.length);
+      dwell += dt;
+      // Linger on the phase where the bar goes home and the finger does not.
+      if (dwell >= (view.index === 3 ? 3600 : 2000)) show(view.index + 1);
+    });
+    ticker.start();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 1 — the switch, with a parts list
+   * ------------------------------------------------------------------ */
+
+  function initSwitchView() {
+    var mount = d.$('#switch-view');
+    if (!mount) return;
+    var barEl = d.$('#switch-parts');
+    var caption = d.$('#switch-caption');
+
+    var view = XB.ui.switchView(mount);
+    var keys = Object.keys(view.parts);
+    var current = null;
+
+    var DEFAULT = 'Drawn after the practice\u2019s own Fig. 1. Pick a part and every one ' +
+      'of them lights up, which is the quickest way to see how little of a crossbar ' +
+      'switch is unique and how much of it is the same thing over and over.';
+
+    function render() {
+      if (!current) {
+        caption.innerHTML = DEFAULT;
+      } else {
+        var part = view.parts[current];
+        caption.innerHTML = '<b>' + part.name + '.</b> ' + part.text +
+          ' <span class="mono" style="color:var(--ink-3)">' + part.ref + '</span>';
+      }
+      buttons.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', keys[i] === current ? 'true' : 'false');
+      });
+      view.highlight(current);
+    }
+
+    var buttons = keys.map(function (key) {
+      return el('button', {
+        type: 'button', text: view.parts[key].name, 'aria-pressed': 'false',
+        onclick: function () { current = (current === key) ? null : key; render(); }
+      });
+    });
+    d.mount(barEl, buttons);
+    render();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 2 — the selection elements, stepped
+   * ------------------------------------------------------------------ */
+
+  function initMechanism() {
+    var stage = d.$('#mech-stage');
+    if (!stage) return;
+    var bar = d.$('#mech-bar');
+    var caption = d.$('#mech-caption');
+    var stepsMount = d.$('#mech-steps');
+
+    var view = XB.ui.mechanism(stage);
+    var playing = false, dwell = 0;
+
+    var stepNodes = view.phases.map(function (phase, i) {
+      var node = el('div', {
+        class: 'step', 'data-active': 'false', role: 'button', tabindex: 0,
+        style: 'cursor:pointer'
+      }, [
+        el('div', { class: 'step__no', text: String(i) }),
+        el('div', { class: 'step__body' }, [
+          el('div', { class: 'step__title', text: phase.name }),
+          el('div', { class: 'step__text', text: phase.text })
+        ])
+      ]);
+      function pick() { playing = false; playButton.textContent = 'Play'; show(i); }
+      node.addEventListener('click', pick);
+      node.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
+      });
+      return node;
+    });
+    d.mount(stepsMount, stepNodes);
+
+    var playButton = el('button', {
+      type: 'button', class: 'primary', text: 'Play',
+      onclick: function () {
+        playing = !playing;
+        playButton.textContent = playing ? 'Pause' : 'Play';
+        dwell = 0;
+      }
+    });
+    var phaseLabel = el('span', { class: 'note mono' });
+    d.mount(bar, [
+      playButton,
+      el('button', { type: 'button', text: 'Back',
+        onclick: function () { playing = false; playButton.textContent = 'Play'; show(view.index - 1); } }),
+      el('button', { type: 'button', text: 'Next',
+        onclick: function () { playing = false; playButton.textContent = 'Play'; show(view.index + 1); } }),
+      phaseLabel
+    ]);
+
+    function show(next) {
+      view.goTo(next);
+      dwell = 0;
+      var phase = view.phases[view.index];
+      phaseLabel.textContent = 'Phase ' + view.index + ' · ' + phase.name;
+      caption.innerHTML = '<b>' + phase.name + '.</b> ' + phase.text;
+      stepNodes.forEach(function (node, i) {
+        node.setAttribute('data-active', i === view.index ? 'true' : 'false');
+      });
+    }
+    show(0);
+
+    var ticker = d.ticker(stage, function (dt) {
+      if (view.advance(dt)) return;
+      if (!playing) return;
+      dwell += dt;
+      if (dwell >= (view.index === 3 ? 3800 : 2200)) show(view.index + 1);
     });
     ticker.start();
   }
@@ -834,7 +931,9 @@
 
   ready(function () {
     initStats();
-    initCrosspoint();
+    initHero();
+    initSwitchView();
+    initMechanism();
     initSwitch();
     initSchematic();
     initHunt();

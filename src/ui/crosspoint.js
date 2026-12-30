@@ -1,10 +1,9 @@
 /*
- * Sheet 1 — one crosspoint, in detail.
- * Sheet 2 — a whole 200-point switch you can operate.
+ * A whole 200-point switch you can operate, crosspoint by crosspoint.
  *
- * Everything else in the office is a consequence of what happens here, so it
- * is worth watching all five phases: the interesting one is phase 3, where
- * the select magnet lets go and the connection stays up anyway.
+ * The mechanism of a single crosspoint is drawn in mechanism.js; this is the
+ * grid it is repeated across, and the point of it is the refusal you get when
+ * you ask a vertical to do two things at once.
  */
 (function (XB) {
   'use strict';
@@ -13,204 +12,7 @@
   var svg = d.svg;
 
   /* ------------------------------------------------------------------ *
-   * Sheet 1 — crosspoint detail
-   * ------------------------------------------------------------------ */
-
-  var PHASES = [
-    {
-      name: 'At rest',
-      text: 'The select bar carries ten flexible fingers. The vertical carries an ' +
-            'actuating card, and a hold magnet at its foot. Nothing is touching ' +
-            'anything yet.'
-    },
-    {
-      name: 'Select magnet operates',
-      text: 'The bar turns a few degrees and every finger on it tilts together. No ' +
-            'contact has closed. All the bar has done is pick a level, and it has ' +
-            'picked it for all twenty verticals at once.'
-    },
-    {
-      name: 'Hold magnet operates',
-      text: 'One vertical clamps down and traps this one finger between the holding ' +
-            'bar and the actuating card. Three pairs of contacts close under it: ' +
-            'tip, ring and sleeve. The crosspoint is made.'
-    },
-    {
-      name: 'Select magnet releases',
-      text: 'The bar springs back, and the connection stays up. The finger is ' +
-            'flexible, so it simply bends and stays put. The hold magnet is doing ' +
-            'all the work now, and the select bar is free to go and build somebody ' +
-            'else\u2019s call.'
-    },
-    {
-      name: 'Hold magnet releases',
-      text: 'At the end of the call the hold magnet drops out, the finger springs ' +
-            'free, the contacts open, and the crosspoint is idle again.'
-    }
-  ];
-
-  function crosspointDetail(mount) {
-    var root = svg('svg', {
-      viewBox: '0 0 560 330',
-      role: 'img',
-      'aria-label': 'Cross-section of a single crossbar crosspoint through its five phases of operation'
-    });
-
-    // --- static structure ------------------------------------------------
-    var frame = svg('g', null, [
-      // select magnet
-      svg('rect', { x: 26, y: 62, width: 52, height: 34, class: 'svg-fill svg-rule' }),
-      svg('path', {
-        d: 'M36 62v34M46 62v34M56 62v34M66 62v34',
-        class: 'svg-soft'
-      }),
-      svg('text', { x: 52, y: 110, 'text-anchor': 'middle', text: 'SELECT MAG' }),
-
-      // hold magnet under our vertical
-      svg('rect', { x: 254, y: 262, width: 52, height: 32, class: 'svg-fill svg-rule' }),
-      svg('path', { d: 'M264 262v32M274 262v32M286 262v32M296 262v32', class: 'svg-soft' }),
-      svg('text', { x: 280, y: 308, 'text-anchor': 'middle', text: 'HOLD MAG' }),
-
-      // the other two verticals, to show the finger is shared
-      vertical(150), vertical(410),
-      svg('text', { x: 150, y: 250, 'text-anchor': 'middle', text: 'VERT 6' }),
-      svg('text', { x: 410, y: 250, 'text-anchor': 'middle', text: 'VERT 8' })
-    ]);
-
-    function vertical(x) {
-      return svg('g', null, [
-        svg('rect', {
-          x: x - 9, y: 118, width: 18, height: 120, rx: 2,
-          class: 'svg-panel svg-rule'
-        })
-      ]);
-    }
-
-    // --- moving parts ----------------------------------------------------
-    var bar = svg('g', { id: 'xpt-bar' }, [
-      svg('rect', { x: 82, y: 68, width: 400, height: 15, rx: 3, class: 'svg-fill svg-rule' }),
-      svg('text', { x: 462, y: 61, 'text-anchor': 'end', class: 'lbl', text: 'SELECT BAR 3' })
-    ]);
-    bar.style.transformBox = 'fill-box';
-    bar.style.transformOrigin = 'left center';
-    bar.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
-
-    function finger(x, id) {
-      var g = svg('g', { id: id }, [
-        svg('path', {
-          d: 'M' + x + ' 83 L' + x + ' 132',
-          stroke: 'var(--rule)', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round'
-        })
-      ]);
-      g.style.transformBox = 'fill-box';
-      g.style.transformOrigin = 'top center';
-      g.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
-      return g;
-    }
-
-    var fingerA = finger(150, 'f-a');
-    var fingerB = finger(280, 'f-b');
-    var fingerC = finger(410, 'f-c');
-
-    // the vertical that will hold: drawn separately so it can clamp
-    var holdVertical = svg('rect', {
-      x: 271, y: 118, width: 18, height: 120, rx: 2, class: 'svg-panel svg-rule'
-    });
-    holdVertical.style.transformBox = 'fill-box';
-    holdVertical.style.transformOrigin = 'center bottom';
-    holdVertical.style.transition = 'transform 260ms ease, fill 260ms ease';
-
-    var card = svg('rect', {
-      x: 289, y: 126, width: 8, height: 22, rx: 1,
-      fill: 'var(--paper-sunk)', stroke: 'var(--rule)', 'stroke-width': 0.8
-    });
-    card.style.transformBox = 'fill-box';
-    card.style.transformOrigin = 'center';
-    card.style.transition = 'transform 260ms ease';
-
-    // contact springs — tip, ring, sleeve
-    var contacts = svg('g', null, [0, 1, 2].map(function (i) {
-      var y = 160 + i * 20;
-      return svg('g', { id: 'c-' + i }, [
-        svg('path', {
-          d: 'M300 ' + y + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
-        }),
-        svg('path', {
-          id: 'cm-' + i,
-          d: 'M300 ' + (y + 7) + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
-        }),
-        svg('text', {
-          x: 360, y: y + 7, class: 'lbl', text: ['TIP', 'RING', 'SLEEVE'][i]
-        })
-      ]);
-    }));
-
-    var contactMoving = [0, 1, 2].map(function (i) {
-      var node = contacts.querySelector('#cm-' + i);
-      node.style.transformBox = 'fill-box';
-      node.style.transformOrigin = 'center';
-      node.style.transition = 'transform 220ms ease, stroke 220ms ease';
-      return node;
-    });
-
-    // the talking path, lit only while the contacts are closed
-    var talkPath = svg('path', {
-      d: 'M300 160 H352 M300 180 H352 M300 200 H352',
-      class: 'wire--live', opacity: 0
-    });
-    talkPath.style.transition = 'opacity 220ms ease';
-
-    var trapGlow = svg('circle', {
-      cx: 283, cy: 137, r: 9, fill: 'none',
-      stroke: 'var(--signal)', 'stroke-width': 2, opacity: 0
-    });
-    trapGlow.style.transition = 'opacity 260ms ease';
-
-    root.appendChild(frame);
-    root.appendChild(contacts);
-    root.appendChild(talkPath);
-    root.appendChild(holdVertical);
-    root.appendChild(card);
-    root.appendChild(bar);
-    root.appendChild(fingerA);
-    root.appendChild(fingerB);
-    root.appendChild(fingerC);
-    root.appendChild(trapGlow);
-    root.appendChild(svg('text', { x: 280, y: 250, 'text-anchor': 'middle', class: 'lbl', text: 'VERT 7' }));
-
-    // --- phase machine ---------------------------------------------------
-    function setPhase(phase) {
-      var selectOperated = phase === 1 || phase === 2;
-      var trapped = phase === 2 || phase === 3;
-      var holdOperated = phase === 2 || phase === 3;
-
-      // Fingers tilt together — the bar cannot tilt one without the others.
-      var tilt = selectOperated ? 'rotate(13deg)' : 'rotate(0deg)';
-      fingerA.style.transform = tilt;
-      fingerC.style.transform = tilt;
-      // Ours stays tilted while trapped, even after the bar returns.
-      fingerB.style.transform = (selectOperated || trapped) ? 'rotate(13deg)' : 'rotate(0deg)';
-
-      bar.style.transform = selectOperated ? 'rotate(-1.1deg)' : 'rotate(0deg)';
-
-      holdVertical.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
-      holdVertical.style.fill = holdOperated ? 'var(--signal-wash)' : 'var(--paper-2)';
-      card.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
-
-      contactMoving.forEach(function (node) {
-        node.style.transform = holdOperated ? 'translateY(-7px)' : 'translateY(0)';
-        node.style.stroke = holdOperated ? 'var(--signal)' : 'var(--rule)';
-      });
-      talkPath.style.opacity = holdOperated ? 1 : 0;
-      trapGlow.style.opacity = (phase === 3) ? 1 : 0;
-    }
-
-    d.mount(mount, root);
-    return { setPhase: setPhase, phases: PHASES };
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Sheet 2 — a 200-point switch
+   * The grid
    * ------------------------------------------------------------------ */
 
   function switchBoard(mount, opts) {
@@ -421,6 +223,5 @@
   }
 
   XB.ui = XB.ui || {};
-  XB.ui.crosspointDetail = crosspointDetail;
   XB.ui.switchBoard = switchBoard;
 })(window.XB = window.XB || {});

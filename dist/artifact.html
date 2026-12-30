@@ -684,70 +684,175 @@ text.hot   { fill: var(--signal); }
 </header>
 
 <!-- ================================================================= -->
-<!-- SHEET 1 — THE CROSSPOINT                                          -->
+<!-- SHEET 1 — THE SWITCH ITSELF                                       -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 1</span>
-      <span>The crosspoint</span>
-      <span>Select and hold</span>
+      <span>The crossbar switch</span>
+      <span>BSP Fig. 1</span>
     </div>
-    <h2>Two magnets, and only one of them stays.</h2>
+    <h2>Twenty-five magnets, two hundred crosspoints.</h2>
+    <p class="lede">
+      Before anything else, the object. A 200-point switch is about the size of a
+      shoebox stood on end, and nearly all of it is the same few pieces repeated.
+    </p>
   </div>
 
-  <div class="cols cols--aside">
+  <figure class="figure">
+    <div class="figure__stage" id="switch-view"></div>
+    <div class="figure__bar" id="switch-parts"></div>
+    <figcaption id="switch-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
     <div class="prose">
+      <h3>Ten horizontals from five magnets</h3>
       <p>
-        Closing a contact takes two steps, and you need both of them. Five
-        <em class="term">select bars</em> run across the switch, and each one can
-        rotate a few degrees up or down. Five bars with two positions each gives you
-        ten levels to aim at. Every bar carries a row of flexible
-        <em class="term">select fingers</em>, so when a bar turns, all of its fingers
-        tilt together. At this point the switch has chosen a level and closed nothing
-        at all.
+        The obvious way to build a ten-by-twenty switch would be thirty magnets, one
+        for each path. A crossbar switch uses twenty-five. The twenty holding
+        magnets are unavoidable, one to a vertical unit, but the horizontals are got
+        with five.
       </p>
       <p>
-        Now a <em class="term">hold magnet</em> pulls in at the foot of one vertical.
-        That vertical clamps down and traps a single finger between the holding bar
-        and the actuating card. The contacts underneath close: three pairs on a
-        3-wire switch, for tip, ring and sleeve, and six on the trunk switches.
-      </p>
-      <p class="claim">
-        Now the select magnet releases, and the connection stays up.
-      </p>
-      <p>
-        The finger just bends and stays where it is while the bar springs back. From
-        here the hold magnet is doing all the work, which frees the select bars to go
-        and build somebody else's call. That is the useful part. One set of five bars
-        can set up connection after connection while dozens of finished paths sit
-        underneath, untouched.
-      </p>
-      <p>
-        Most of what follows comes out of that one idea. The marker can be shared
-        across the whole office, because it is only needed while a call is being set
-        up. A connection can be pulled down halfway through a call and rebuilt
-        somewhere else. And the office can be made of a few expensive parts that are
-        always busy, plus a great many cheap ones that do nothing but hold on.
+        The trick is that a selecting bar can turn two ways. At rest each of its
+        fingers sits in the gap between two groups of contacts; turn the bar one way
+        and the fingers rise in front of the upper group, turn it the other and they
+        drop in front of the lower one. One bar, one magnet, two horizontals. Five
+        bars gets you ten.
       </p>
     </div>
-
-    <aside class="panel">
-      <div class="panel__head">Operating sequence</div>
-      <div class="steps" id="xpt-steps"></div>
-    </aside>
+    <div class="prose">
+      <h3>What is doing the work</h3>
+      <p>
+        Count what moves on a call. One selecting magnet turns one bar; one holding
+        magnet pulls in one armature. Two magnets out of twenty-five, and one of
+        them lets go again a moment later.
+      </p>
+      <p>
+        Everything else on the switch is at rest, and anything already connected
+        through it stays connected, because each held path is being held by its own
+        vertical unit and nothing else. That is the property the whole office is
+        built on, and the next sheet is about how it is contrived.
+      </p>
+    </div>
   </div>
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 2 — THE SWITCH                                              -->
+<!-- SHEET 2 — THE SELECTION ELEMENTS                                  -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 2</span>
-      <span>The 200-point switch</span>
-      <span>10 levels × 20 verticals</span>
+      <span>The selection elements</span>
+      <span>BSP Fig. 2</span>
+    </div>
+    <h2>Two magnets, and only one of them stays.</h2>
+    <p class="lede">
+      One crosspoint, close up, through the five things that happen to it. The
+      interesting one is the fourth.
+    </p>
+  </div>
+
+  <div class="cols cols--aside">
+    <figure class="figure" style="margin:0">
+      <div class="figure__stage" id="mech-stage"></div>
+      <div class="figure__bar" id="mech-bar"></div>
+      <figcaption id="mech-caption"></figcaption>
+    </figure>
+
+    <aside class="panel">
+      <div class="panel__head">Sequence</div>
+      <div class="steps" id="mech-steps"></div>
+    </aside>
+  </div>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The finger is the part that chooses</h3>
+      <p>
+        A selecting finger is a flexible blade, one for every vertical path on every
+        bar, so a hundred of them on this switch. At rest it lies in the gap between
+        two groups of contacts and touches nothing at all. Turning the bar lifts it
+        out of that gap and puts it in front of one group or the other.
+      </p>
+      <p>
+        That is the whole of the selecting magnet's contribution. It does not close
+        anything. It puts a finger somewhere and gets out of the way.
+      </p>
+      <h3>The holding bar is the part that closes</h3>
+      <p>
+        When the holding magnet pulls in, the holding bar comes forward across the
+        whole vertical unit, past all ten groups of contacts. Wherever it finds a
+        finger in the way, it drives that finger into the operating card behind it,
+        and the card pushes the contact springs together. Where there is no finger,
+        it passes the gap and nothing happens.
+      </p>
+      <p>
+        The practice calls the finger a wedge, which is exactly right. It is the thin
+        thing between the moving part and the part that needs to move, and it decides
+        which of ten groups gets the push.
+      </p>
+      <h3>And then the clever bit</h3>
+      <p>
+        With the contacts closed, the finger is trapped: the holding bar is pressing
+        it against the card and it cannot go back. So the selecting magnet can
+        release. The bar turns home, every other finger on it goes back to its gap,
+        and this one simply bows and stays where it is.
+      </p>
+      <p>
+        Watch the strip under the drawing as you step into phase 3. Three fingers on
+         one bar go up together; one of them has had its holding bar come forward,
+         and that is the one left behind when the others drop back.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Three pairs of contacts, or six</h3>
+      <p>
+        Each crosspoint carries three to six pairs of contact springs. Three pairs
+        make a 3-wire switch: tip and ring for the two sides of the talking pair, and
+        sleeve, which is the lead that marks the path busy to everything else in the
+        office. The trunk switches use 6-wire crosspoints.
+      </p>
+      <p class="note">
+        Six hundred pairs of contact springs on a 200-point 3-wire switch, and a line
+        link frame carries twenty of these switches.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>What the drawing simplifies</h3>
+      <p class="note">
+        This is a schematic of the action rather than a section through the real
+        casting. The practice's Fig. 2 shows the true geometry, where the finger
+        meets the operating card from the side and the holding armature pivots rather
+        than sliding. Two of the ten contact groups are drawn here, which are the two
+        this one bar can reach; the other eight belong to the other four bars.
+      </p>
+      <p class="note">
+        The damping spring and the stops are drawn as the practice names them. The
+        stops limit how far a finger can travel; the damper keeps it from ringing
+        when the bar snaps home.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 3 — THE 200-POINT GRID                                      -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 3</span>
+      <span>Operating the switch</span>
+      <span>10 horizontals × 20 verticals</span>
     </div>
     <h2>Two hundred crosspoints, ten magnets to reach them.</h2>
     <p class="lede">
@@ -818,12 +923,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 3 — THE OFFICE                                              -->
+<!-- SHEET 4 — THE OFFICE                                              -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 3</span>
+      <span class="sheetno">Sheet 4</span>
       <span>The office</span>
       <span>Junctor grouping</span>
     </div>
@@ -905,12 +1010,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 4 — THE PATH HUNT                                           -->
+<!-- SHEET 5 — THE PATH HUNT                                           -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 4</span>
+      <span class="sheetno">Sheet 5</span>
       <span>The path hunt</span>
       <span>Conditional selection</span>
     </div>
@@ -994,19 +1099,19 @@ text.hot   { fill: var(--signal); }
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 7 runs the office in real time with sensible holding times.
+        than a clock. Sheet 8 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 5 — THE CALL                                                -->
+<!-- SHEET 6 — THE CALL                                                -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 5</span>
+      <span class="sheetno">Sheet 6</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -1096,12 +1201,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 6 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 7 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 6</span>
+      <span class="sheetno">Sheet 7</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -1182,12 +1287,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 7 — TRAFFIC                                                 -->
+<!-- SHEET 8 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 7</span>
+      <span class="sheetno">Sheet 8</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -1254,7 +1359,7 @@ text.hot   { fill: var(--signal); }
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 6. A register and
+      Which is the best argument there is for the call-back on Sheet 7. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -1296,11 +1401,11 @@ text.hot   { fill: var(--signal); }
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 7 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 8 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 6 are named and sequenced as the documents give
+        The connector frames on Sheet 7 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -3488,12 +3593,11 @@ text.hot   { fill: var(--signal); }
 
 /* ===== src/ui/crosspoint.js ===== */
 /*
- * Sheet 1 — one crosspoint, in detail.
- * Sheet 2 — a whole 200-point switch you can operate.
+ * A whole 200-point switch you can operate, crosspoint by crosspoint.
  *
- * Everything else in the office is a consequence of what happens here, so it
- * is worth watching all five phases: the interesting one is phase 3, where
- * the select magnet lets go and the connection stays up anyway.
+ * The mechanism of a single crosspoint is drawn in mechanism.js; this is the
+ * grid it is repeated across, and the point of it is the refusal you get when
+ * you ask a vertical to do two things at once.
  */
 (function (XB) {
   'use strict';
@@ -3502,204 +3606,7 @@ text.hot   { fill: var(--signal); }
   var svg = d.svg;
 
   /* ------------------------------------------------------------------ *
-   * Sheet 1 — crosspoint detail
-   * ------------------------------------------------------------------ */
-
-  var PHASES = [
-    {
-      name: 'At rest',
-      text: 'The select bar carries ten flexible fingers. The vertical carries an ' +
-            'actuating card, and a hold magnet at its foot. Nothing is touching ' +
-            'anything yet.'
-    },
-    {
-      name: 'Select magnet operates',
-      text: 'The bar turns a few degrees and every finger on it tilts together. No ' +
-            'contact has closed. All the bar has done is pick a level, and it has ' +
-            'picked it for all twenty verticals at once.'
-    },
-    {
-      name: 'Hold magnet operates',
-      text: 'One vertical clamps down and traps this one finger between the holding ' +
-            'bar and the actuating card. Three pairs of contacts close under it: ' +
-            'tip, ring and sleeve. The crosspoint is made.'
-    },
-    {
-      name: 'Select magnet releases',
-      text: 'The bar springs back, and the connection stays up. The finger is ' +
-            'flexible, so it simply bends and stays put. The hold magnet is doing ' +
-            'all the work now, and the select bar is free to go and build somebody ' +
-            'else\u2019s call.'
-    },
-    {
-      name: 'Hold magnet releases',
-      text: 'At the end of the call the hold magnet drops out, the finger springs ' +
-            'free, the contacts open, and the crosspoint is idle again.'
-    }
-  ];
-
-  function crosspointDetail(mount) {
-    var root = svg('svg', {
-      viewBox: '0 0 560 330',
-      role: 'img',
-      'aria-label': 'Cross-section of a single crossbar crosspoint through its five phases of operation'
-    });
-
-    // --- static structure ------------------------------------------------
-    var frame = svg('g', null, [
-      // select magnet
-      svg('rect', { x: 26, y: 62, width: 52, height: 34, class: 'svg-fill svg-rule' }),
-      svg('path', {
-        d: 'M36 62v34M46 62v34M56 62v34M66 62v34',
-        class: 'svg-soft'
-      }),
-      svg('text', { x: 52, y: 110, 'text-anchor': 'middle', text: 'SELECT MAG' }),
-
-      // hold magnet under our vertical
-      svg('rect', { x: 254, y: 262, width: 52, height: 32, class: 'svg-fill svg-rule' }),
-      svg('path', { d: 'M264 262v32M274 262v32M286 262v32M296 262v32', class: 'svg-soft' }),
-      svg('text', { x: 280, y: 308, 'text-anchor': 'middle', text: 'HOLD MAG' }),
-
-      // the other two verticals, to show the finger is shared
-      vertical(150), vertical(410),
-      svg('text', { x: 150, y: 250, 'text-anchor': 'middle', text: 'VERT 6' }),
-      svg('text', { x: 410, y: 250, 'text-anchor': 'middle', text: 'VERT 8' })
-    ]);
-
-    function vertical(x) {
-      return svg('g', null, [
-        svg('rect', {
-          x: x - 9, y: 118, width: 18, height: 120, rx: 2,
-          class: 'svg-panel svg-rule'
-        })
-      ]);
-    }
-
-    // --- moving parts ----------------------------------------------------
-    var bar = svg('g', { id: 'xpt-bar' }, [
-      svg('rect', { x: 82, y: 68, width: 400, height: 15, rx: 3, class: 'svg-fill svg-rule' }),
-      svg('text', { x: 462, y: 61, 'text-anchor': 'end', class: 'lbl', text: 'SELECT BAR 3' })
-    ]);
-    bar.style.transformBox = 'fill-box';
-    bar.style.transformOrigin = 'left center';
-    bar.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
-
-    function finger(x, id) {
-      var g = svg('g', { id: id }, [
-        svg('path', {
-          d: 'M' + x + ' 83 L' + x + ' 132',
-          stroke: 'var(--rule)', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round'
-        })
-      ]);
-      g.style.transformBox = 'fill-box';
-      g.style.transformOrigin = 'top center';
-      g.style.transition = 'transform 420ms cubic-bezier(.4,0,.2,1)';
-      return g;
-    }
-
-    var fingerA = finger(150, 'f-a');
-    var fingerB = finger(280, 'f-b');
-    var fingerC = finger(410, 'f-c');
-
-    // the vertical that will hold: drawn separately so it can clamp
-    var holdVertical = svg('rect', {
-      x: 271, y: 118, width: 18, height: 120, rx: 2, class: 'svg-panel svg-rule'
-    });
-    holdVertical.style.transformBox = 'fill-box';
-    holdVertical.style.transformOrigin = 'center bottom';
-    holdVertical.style.transition = 'transform 260ms ease, fill 260ms ease';
-
-    var card = svg('rect', {
-      x: 289, y: 126, width: 8, height: 22, rx: 1,
-      fill: 'var(--paper-sunk)', stroke: 'var(--rule)', 'stroke-width': 0.8
-    });
-    card.style.transformBox = 'fill-box';
-    card.style.transformOrigin = 'center';
-    card.style.transition = 'transform 260ms ease';
-
-    // contact springs — tip, ring, sleeve
-    var contacts = svg('g', null, [0, 1, 2].map(function (i) {
-      var y = 160 + i * 20;
-      return svg('g', { id: 'c-' + i }, [
-        svg('path', {
-          d: 'M300 ' + y + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
-        }),
-        svg('path', {
-          id: 'cm-' + i,
-          d: 'M300 ' + (y + 7) + ' H352', stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
-        }),
-        svg('text', {
-          x: 360, y: y + 7, class: 'lbl', text: ['TIP', 'RING', 'SLEEVE'][i]
-        })
-      ]);
-    }));
-
-    var contactMoving = [0, 1, 2].map(function (i) {
-      var node = contacts.querySelector('#cm-' + i);
-      node.style.transformBox = 'fill-box';
-      node.style.transformOrigin = 'center';
-      node.style.transition = 'transform 220ms ease, stroke 220ms ease';
-      return node;
-    });
-
-    // the talking path, lit only while the contacts are closed
-    var talkPath = svg('path', {
-      d: 'M300 160 H352 M300 180 H352 M300 200 H352',
-      class: 'wire--live', opacity: 0
-    });
-    talkPath.style.transition = 'opacity 220ms ease';
-
-    var trapGlow = svg('circle', {
-      cx: 283, cy: 137, r: 9, fill: 'none',
-      stroke: 'var(--signal)', 'stroke-width': 2, opacity: 0
-    });
-    trapGlow.style.transition = 'opacity 260ms ease';
-
-    root.appendChild(frame);
-    root.appendChild(contacts);
-    root.appendChild(talkPath);
-    root.appendChild(holdVertical);
-    root.appendChild(card);
-    root.appendChild(bar);
-    root.appendChild(fingerA);
-    root.appendChild(fingerB);
-    root.appendChild(fingerC);
-    root.appendChild(trapGlow);
-    root.appendChild(svg('text', { x: 280, y: 250, 'text-anchor': 'middle', class: 'lbl', text: 'VERT 7' }));
-
-    // --- phase machine ---------------------------------------------------
-    function setPhase(phase) {
-      var selectOperated = phase === 1 || phase === 2;
-      var trapped = phase === 2 || phase === 3;
-      var holdOperated = phase === 2 || phase === 3;
-
-      // Fingers tilt together — the bar cannot tilt one without the others.
-      var tilt = selectOperated ? 'rotate(13deg)' : 'rotate(0deg)';
-      fingerA.style.transform = tilt;
-      fingerC.style.transform = tilt;
-      // Ours stays tilted while trapped, even after the bar returns.
-      fingerB.style.transform = (selectOperated || trapped) ? 'rotate(13deg)' : 'rotate(0deg)';
-
-      bar.style.transform = selectOperated ? 'rotate(-1.1deg)' : 'rotate(0deg)';
-
-      holdVertical.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
-      holdVertical.style.fill = holdOperated ? 'var(--signal-wash)' : 'var(--paper-2)';
-      card.style.transform = holdOperated ? 'translateX(-5px)' : 'translateX(0)';
-
-      contactMoving.forEach(function (node) {
-        node.style.transform = holdOperated ? 'translateY(-7px)' : 'translateY(0)';
-        node.style.stroke = holdOperated ? 'var(--signal)' : 'var(--rule)';
-      });
-      talkPath.style.opacity = holdOperated ? 1 : 0;
-      trapGlow.style.opacity = (phase === 3) ? 1 : 0;
-    }
-
-    d.mount(mount, root);
-    return { setPhase: setPhase, phases: PHASES };
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Sheet 2 — a 200-point switch
+   * The grid
    * ------------------------------------------------------------------ */
 
   function switchBoard(mount, opts) {
@@ -3910,8 +3817,688 @@ text.hot   { fill: var(--signal); }
   }
 
   XB.ui = XB.ui || {};
-  XB.ui.crosspointDetail = crosspointDetail;
   XB.ui.switchBoard = switchBoard;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/switchview.js ===== */
+/*
+ * The 200-point crossbar switch, drawn whole.
+ *
+ * An axonometric view of the switch described in BSP 958-110-100 Fig. 1,
+ * with the parts it names. Click a part in the list and every instance of it
+ * lights up, which is the only honest way to show that a switch is mostly the
+ * same few pieces repeated a hundred times.
+ *
+ *   "There are five horizontal selecting bars mounted across the face of each
+ *    switch. Each selecting bar has flexible selecting fingers attached to it,
+ *    one finger for each vertical path."                           (BSP 2.04)
+ *   "Ten or 20 vertical units are mounted on the switch and each unit forms
+ *    one vertical path. Each unit operates under control of a holding magnet
+ *    and has ten groups of contacts."                              (BSP 2.05)
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  // Cabinet projection: depth runs up and to the right at half scale.
+  var DX = 0.44, DY = -0.30;
+  function px(x, z) { return x + z * DX; }
+  function py(y, z) { return y + z * DY; }
+
+  /* A box in axonometric: returns a <g> of its three visible faces. */
+  function box(x, y, z, w, h, dpt, opts) {
+    opts = opts || {};
+    var g = svg('g', null);
+    function p(ax, ay, az) { return px(x + ax, z + az) + ',' + py(y + ay, z + az); }
+
+    // top face
+    g.appendChild(svg('polygon', {
+      points: [p(0, 0, 0), p(w, 0, 0), p(w, 0, dpt), p(0, 0, dpt)].join(' '),
+      fill: opts.top || 'var(--paper-3)', stroke: 'var(--rule)', 'stroke-width': opts.sw || 0.7
+    }));
+    // right face
+    g.appendChild(svg('polygon', {
+      points: [p(w, 0, 0), p(w, h, 0), p(w, h, dpt), p(w, 0, dpt)].join(' '),
+      fill: opts.side || 'var(--paper-sunk)', stroke: 'var(--rule)', 'stroke-width': opts.sw || 0.7
+    }));
+    // front face
+    g.appendChild(svg('polygon', {
+      points: [p(0, 0, 0), p(w, 0, 0), p(w, h, 0), p(0, h, 0)].join(' '),
+      fill: opts.front || 'var(--paper-2)', stroke: 'var(--rule)', 'stroke-width': opts.sw || 0.7
+    }));
+    return g;
+  }
+
+  var PARTS = {
+    'selecting-bar': {
+      name: 'Selecting bar',
+      ref: 'BSP 2.04',
+      text: 'Five, running across the face of the switch. Rotating one tilts every ' +
+            'finger on it at the same moment.'
+    },
+    'selecting-magnet': {
+      name: 'Selecting magnet',
+      ref: 'BSP 2.04',
+      text: 'One to a bar. Only ever energised while a connection is being set up, ' +
+            'never during the call.'
+    },
+    'selecting-finger': {
+      name: 'Selecting finger',
+      ref: 'BSP 2.04',
+      text: 'One for every vertical path on every bar, so a hundred of them. At rest ' +
+            'each lies in the gap between two groups of contacts, touching neither.'
+    },
+    'vertical-unit': {
+      name: 'Vertical unit',
+      ref: 'BSP 2.05',
+      text: 'Twenty here, one per vertical path, each carrying ten groups of ' +
+            'contacts. Ten of them would make this a 100-point switch.'
+    },
+    'holding-magnet': {
+      name: 'Holding magnet',
+      ref: 'BSP 2.05, 2.08',
+      text: 'One to a vertical unit. It drives the holding bar, which does the actual ' +
+            'closing, and it stays energised for the whole call. Nothing else does.'
+    },
+    'contact-multiple': {
+      name: 'Contact multiple',
+      ref: 'BSP 2.06',
+      text: 'Three to six pairs of springs at every crosspoint. Three carry tip, ring ' +
+            'and sleeve; the trunk switches use six.'
+    },
+    'terminals': {
+      name: 'Soldering terminals',
+      ref: 'BSP Fig. 1',
+      text: 'Horizontal multiple along one edge, vertical multiple along the other. ' +
+            'Every wire into and out of the switch was soldered by hand.'
+    }
+  };
+
+  function switchView(mount, opts) {
+    opts = opts || {};
+    var VERTICALS = 20, BARS = 5;
+    var VX = 24, BY = 36;            // spacing of verticals and bars
+    var UNIT_D = 66;                 // depth of a vertical unit
+    var X0 = 120, Y0 = 72;
+
+    var W = X0 + VERTICALS * VX + UNIT_D * DX + 70;
+    var H = Y0 + BARS * BY + 110;
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + Math.round(W) + ' ' + Math.round(H),
+      role: 'img',
+      'aria-label': '200-point crossbar switch with five selecting bars and twenty vertical units'
+    });
+
+    var groups = {};
+    function tag(part, node) {
+      (groups[part] || (groups[part] = [])).push(node);
+      node.setAttribute('data-part', part);
+      return node;
+    }
+
+    var faceH = BARS * BY;
+
+    // ---- vertical units, drawn back to front ----------------------------
+    for (var v = VERTICALS - 1; v >= 0; v--) {
+      var x = X0 + v * VX;
+      var unit = tag('vertical-unit',
+        box(x, Y0, 10, 12, faceH, UNIT_D - 10, {
+          front: v % 2 ? 'var(--paper-2)' : 'var(--paper-3)',
+          top: 'var(--paper-3)', side: 'var(--paper-sunk)', sw: 0.8
+        }));
+      root.appendChild(unit);
+
+      // contact multiple: ten groups per unit, two either side of each bar
+      var stacks = svg('g', null);
+      for (var b = 0; b < BARS; b++) {
+        for (var side = 0; side < 2; side++) {
+          var cy = Y0 + b * BY + (side ? BY * 0.66 : BY * 0.2);
+          stacks.appendChild(svg('path', {
+            d: 'M' + px(x + 1, 28) + ' ' + py(cy, 28) +
+               ' L' + px(x + 11, 28) + ' ' + py(cy, 28),
+            stroke: 'var(--rule-soft)', 'stroke-width': 1.6, fill: 'none'
+          }));
+        }
+      }
+      root.appendChild(tag('contact-multiple', stacks));
+
+      // holding magnet at the foot of each vertical unit
+      root.appendChild(tag('holding-magnet',
+        box(x, Y0 + faceH + 6, 16, 12, 22, 26, {
+          front: 'var(--paper-3)', top: 'var(--paper-sunk)', side: 'var(--paper-sunk)', sw: 0.9
+        })));
+    }
+
+    // ---- selecting bars and their fingers -------------------------------
+    for (var bar = 0; bar < BARS; bar++) {
+      var by = Y0 + bar * BY + BY * 0.42;
+
+      // fingers: one per vertical path, reaching back into the contact stacks
+      var fingers = svg('g', null);
+      for (var fv = 0; fv < VERTICALS; fv++) {
+        var fx = X0 + fv * VX + 6;
+        fingers.appendChild(svg('path', {
+          d: 'M' + px(fx, 2) + ' ' + py(by + 4, 2) +
+             ' L' + px(fx, 50) + ' ' + py(by + 4, 50),
+          stroke: 'var(--rule)', 'stroke-width': 1.2, fill: 'none', 'stroke-linecap': 'round'
+        }));
+      }
+      root.appendChild(tag('selecting-finger', fingers));
+
+      // the bar itself, in front of everything
+      root.appendChild(tag('selecting-bar',
+        box(X0 - 16, by, 0, VERTICALS * VX + 22, 9, 10, {
+          front: 'var(--paper-sunk)', top: 'var(--paper-3)', side: 'var(--paper-2)', sw: 1.1
+        })));
+
+      // selecting magnet at the near end
+      root.appendChild(tag('selecting-magnet',
+        box(X0 - 80, by - 5, 0, 58, 19, 16, {
+          front: 'var(--paper-3)', top: 'var(--paper-2)', side: 'var(--paper-sunk)', sw: 1
+        })));
+      // winding hatch
+      var coil = svg('g', null);
+      for (var c = 1; c < 6; c++) {
+        var cx = X0 - 80 + c * 10;
+        coil.appendChild(svg('path', {
+          d: 'M' + px(cx, 0) + ' ' + py(by - 5, 0) + ' L' + px(cx, 0) + ' ' + py(by + 14, 0),
+          stroke: 'var(--rule-soft)', 'stroke-width': 0.7, fill: 'none'
+        }));
+      }
+      root.appendChild(tag('selecting-magnet', coil));
+    }
+
+    // ---- soldering terminals along the back edge ------------------------
+    var terms = svg('g', null);
+    for (var t = 0; t < VERTICALS; t++) {
+      var tx = X0 + t * VX + 5;
+      terms.appendChild(svg('path', {
+        d: 'M' + px(tx, UNIT_D) + ' ' + py(Y0 - 4, UNIT_D) +
+           ' L' + px(tx, UNIT_D + 12) + ' ' + py(Y0 - 9, UNIT_D + 12),
+        stroke: 'var(--rule)', 'stroke-width': 1.1, fill: 'none'
+      }));
+    }
+    root.appendChild(tag('terminals', terms));
+
+    // ---- callouts -------------------------------------------------------
+    root.appendChild(svg('text', {
+      x: 10, y: Y0 - 26, class: 'lbl', text: 'FIVE SELECTING BARS'
+    }));
+    root.appendChild(svg('text', {
+      x: X0 + VERTICALS * VX * 0.5, y: Y0 + faceH + 78, 'text-anchor': 'middle',
+      class: 'lbl', text: 'TWENTY VERTICAL UNITS, EACH WITH ITS OWN HOLDING MAGNET'
+    }));
+
+    d.mount(mount, root);
+
+    /* Highlighting. Everything not in the chosen part fades back. */
+    function highlight(part) {
+      Object.keys(groups).forEach(function (key) {
+        var on = (part === null) || key === part;
+        groups[key].forEach(function (node) {
+          node.style.opacity = on ? 1 : 0.3;
+          node.style.transition = 'opacity 200ms ease';
+          if (key === part) {
+            node.querySelectorAll('polygon').forEach(function (poly) {
+              poly.style.stroke = 'var(--signal)';
+              poly.style.strokeWidth = 1.3;
+            });
+            node.querySelectorAll('path').forEach(function (p2) {
+              p2.style.stroke = 'var(--signal)';
+            });
+          } else {
+            node.querySelectorAll('polygon').forEach(function (poly) {
+              poly.style.stroke = '';
+              poly.style.strokeWidth = '';
+            });
+            node.querySelectorAll('path').forEach(function (p2) { p2.style.stroke = ''; });
+          }
+        });
+      });
+    }
+
+    return { highlight: highlight, parts: PARTS };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.switchView = switchView;
+  XB.ui.SWITCH_PARTS = PARTS;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/mechanism.js ===== */
+/*
+ * The selection elements of a crossbar switch.
+ *
+ * Redrawn from BSP 958-110-100 Fig. 2, "Selection Elements of a Crossbar
+ * Switch", with the parts it names: the selecting bar and its finger, the
+ * damping spring, the stops, the operating card, the holding bar and the
+ * contact multiple.
+ *
+ * The practice describes the action in two sentences, and they are worth
+ * having in front of you while reading the code:
+ *
+ *   "The selecting fingers, in the released position, lie horizontally
+ *    between two groups of contacts. When a selecting magnet operates, the
+ *    associated selecting bar is rotated and the selecting fingers lie in
+ *    front of a group of contacts of each vertical unit."          (BSP 2.07)
+ *
+ *   "The holding magnet of the vertical path to be connected to this
+ *    horizontal path then operates its holding bar. Using the selecting
+ *    finger as a wedge, the holding bar causes the group of contacts in front
+ *    of the selecting finger to operate."                          (BSP 2.08)
+ *
+ * Everything is interpolated frame by frame rather than cut between states,
+ * because the one thing a still drawing cannot show is the moment in phase 3
+ * where the bar goes home and the finger does not: it bows, because it is
+ * pinched between the holding bar and the card, and that bow is the whole
+ * reason a crossbar office works the way it does.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  /* ------------------------------------------------------------------ *
+   * Geometry
+   * ------------------------------------------------------------------ */
+
+  /*
+   * Laid out so the parts are genuinely in contact: the finger tip sits in the
+   * 8px of air between the holding bar's face and the operating card, which is
+   * the gap the whole mechanism works in.
+   */
+  var BAR = { x: 168, y: 180, r: 17 };
+  var FINGER = { rootX: 185, tipX: 456, restY: 180, upY: 132 };
+  var HOLD = { x: 432, y: 92, w: 16, h: 176, throw: 14 };
+  var CARD = { x: 464, w: 30, upY: 108, loY: 216, h: 44 };
+  var SPRING = { x0: 498, x1: 672, up: [118, 128, 138], lo: [226, 236, 246], gap: 7 };
+
+  var PHASES = [
+    {
+      name: 'Normal',
+      text: 'The finger lies horizontally in the gap between two groups of ' +
+            'contacts, touching neither of them. The holding bar is back. Nothing ' +
+            'on this crosspoint is carrying anything.',
+      bar: 0, tip: 0, bow: 0, hold: 0
+    },
+    {
+      name: 'Selecting magnet operates',
+      text: 'The bar turns a few degrees and the finger comes up out of the gap, ' +
+            'so that it now lies in front of the upper group of contacts. Every ' +
+            'other finger on this bar has moved with it. Still nothing has closed.',
+      bar: 1, tip: 1, bow: 0, hold: 0
+    },
+    {
+      name: 'Holding magnet operates',
+      text: 'The holding bar comes forward and finds the finger in its way. ' +
+            'Using the finger as a wedge, it drives the operating card into the ' +
+            'contact group behind it, and three pairs of contacts close: tip, ' +
+            'ring and sleeve.',
+      bar: 1, tip: 1, bow: 0, hold: 1
+    },
+    {
+      name: 'Selecting magnet releases',
+      text: 'The bar goes back to normal and the finger does not. It is pinched ' +
+            'between the holding bar and the card, so it simply bows, and the ' +
+            'contacts stay closed. The bar and all its other fingers are free to ' +
+            'go and set up somebody else’s call.',
+      bar: 0, tip: 1, bow: 1, hold: 1
+    },
+    {
+      name: 'Holding magnet releases',
+      text: 'At the end of the call the holding bar goes back. The finger springs ' +
+            'out of the gap it was wedged in, the contact springs open, and the ' +
+            'crosspoint is idle again.',
+      bar: 0, tip: 0, bow: 0, hold: 0
+    }
+  ];
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function mechanism(mount, opts) {
+    opts = opts || {};
+    var compact = !!opts.compact;
+    var root = svg('svg', {
+      viewBox: compact ? '158 84 566 204' : '0 0 800 470',
+      role: 'img',
+      'aria-label': 'Selection elements of a crossbar switch, animated through five phases'
+    });
+
+    function line(d2, cls, w) {
+      return svg('path', { d: d2, class: cls || 'svg-rule', 'stroke-width': w || 1, fill: 'none' });
+    }
+    function label(x, y, text, anchor) {
+      return svg('text', { x: x, y: y, 'text-anchor': anchor || 'start', text: text });
+    }
+    function leader(x1, y1, x2, y2) {
+      return svg('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, class: 'svg-soft' });
+    }
+
+    /* ---- static structure ---- */
+
+    // selecting magnet
+    var selMag = svg('g', null, [
+      svg('rect', { x: 28, y: 220, width: 96, height: 44, class: 'svg-fill svg-rule' }),
+      line('M44 220v44M60 220v44M76 220v44M92 220v44M108 220v44', 'svg-soft', 0.8),
+      line('M124 242 H152 L168 ' + (BAR.y + 14), 'svg-rule', 1.2)
+    ]);
+    var chrome = [];
+    root.appendChild(selMag); chrome.push(selMag);
+    var selMagLabel = label(76, 280, 'SELECTING MAGNET', 'middle');
+    root.appendChild(selMagLabel); chrome.push(selMagLabel);
+
+    // holding magnet
+    var holdMag = svg('g', null, [
+      svg('rect', { x: 382, y: 302, width: 116, height: 42, class: 'svg-fill svg-rule' }),
+      line('M398 302v42M414 302v42M430 302v42M446 302v42M462 302v42M478 302v42', 'svg-soft', 0.8),
+      line('M440 302 V268', 'svg-rule', 1.2)
+    ]);
+    root.appendChild(holdMag); chrome.push(holdMag);
+    var holdMagLabel = label(440, 360, 'HOLDING MAGNET', 'middle');
+    root.appendChild(holdMagLabel); chrome.push(holdMagLabel);
+
+    // the two contact groups: fixed springs and their terminals
+    function group(ys) {
+      var g = svg('g', null);
+      ys.forEach(function (y) {
+        g.appendChild(line('M' + (SPRING.x0 + 8) + ' ' + y + ' H' + SPRING.x1, 'svg-rule', 1.6));
+        g.appendChild(line('M' + SPRING.x1 + ' ' + y + ' h18', 'svg-soft', 1));
+      });
+      return g;
+    }
+    root.appendChild(group(SPRING.up));
+    root.appendChild(group(SPRING.lo));
+
+    // moving springs, one per pair, carried by the operating card
+    function movers(ys) {
+      return ys.map(function (y) {
+        var p = line('M' + SPRING.x0 + ' ' + (y + SPRING.gap) + ' H' + SPRING.x1, 'svg-rule', 1.6);
+        return { node: p, y: y };
+      });
+    }
+    var upMovers = movers(SPRING.up), loMovers = movers(SPRING.lo);
+    upMovers.concat(loMovers).forEach(function (m) { root.appendChild(m.node); });
+
+    // contact dots, lit when a pair is closed
+    function dots(ys) {
+      return ys.map(function (y) {
+        var c = svg('circle', { cx: 584, cy: y + 3, r: 3.4, fill: 'var(--rule-soft)' });
+        root.appendChild(c);
+        return c;
+      });
+    }
+    var upDots = dots(SPRING.up), loDots = dots(SPRING.lo);
+
+    // the talking path, lit only while the upper group is closed
+    var talk = line('M' + (SPRING.x0 + 8) + ' 118 H690 M' + (SPRING.x0 + 8) +
+                    ' 128 H690 M' + (SPRING.x0 + 8) + ' 138 H690', 'wire--live', 2.4);
+    talk.setAttribute('opacity', 0);
+    talk.style.transition = 'opacity 200ms ease';
+    root.appendChild(talk);
+
+    // stops for the selecting finger
+    root.appendChild(svg('rect', { x: 220, y: 165, width: 12, height: 5, class: 'svg-fill svg-rule' }));
+    root.appendChild(svg('rect', { x: 220, y: 191, width: 12, height: 5, class: 'svg-fill svg-rule' }));
+
+    /* ---- moving parts ---- */
+
+    // operating cards
+    var upCard = svg('rect', {
+      x: CARD.x, y: CARD.upY, width: CARD.w, height: CARD.h, rx: 2,
+      class: 'svg-fill svg-rule'
+    });
+    var loCard = svg('rect', {
+      x: CARD.x, y: CARD.loY, width: CARD.w, height: CARD.h, rx: 2,
+      class: 'svg-fill svg-rule'
+    });
+    root.appendChild(upCard);
+    root.appendChild(loCard);
+
+    // holding bar
+    var holdBar = svg('rect', {
+      x: HOLD.x, y: HOLD.y, width: HOLD.w, height: HOLD.h, rx: 2,
+      class: 'svg-panel svg-rule'
+    });
+    root.appendChild(holdBar);
+
+    // selecting bar, seen end on, with a keyway so its rotation is visible
+    var barGroup = svg('g', null, [
+      svg('circle', { cx: BAR.x, cy: BAR.y, r: BAR.r, class: 'svg-fill svg-rule' }),
+      svg('rect', { x: BAR.x - 3, y: BAR.y - BAR.r, width: 6, height: 9, class: 'svg-panel svg-rule' }),
+      line('M' + (BAR.x - 11) + ' ' + BAR.y + ' H' + (BAR.x + 11), 'svg-soft', 0.8)
+    ]);
+    root.appendChild(barGroup);
+
+    // rotation indicator
+    var arc = svg('path', {
+      d: 'M' + (BAR.x - 26) + ' ' + (BAR.y - 14) + ' A 30 30 0 0 1 ' + (BAR.x - 14) + ' ' + (BAR.y - 26),
+      class: 'svg-soft', 'stroke-width': 1.2, fill: 'none'
+    });
+    root.appendChild(arc);
+
+    // damping spring at the root of the finger
+    var damper = svg('path', { d: '', class: 'svg-rule', 'stroke-width': 1, fill: 'none' });
+    root.appendChild(damper);
+
+    // The other horizontal this same bar can reach, dashed, as the practice
+    // draws it. Turning the bar the other way puts the finger here instead.
+    var ghost = svg('path', {
+      d: 'M' + FINGER.rootX + ' ' + FINGER.restY + ' Q' +
+         (FINGER.rootX + (FINGER.tipX - FINGER.rootX) * 0.52) + ' ' + (FINGER.restY + 25) +
+         ' ' + FINGER.tipX + ' ' + (FINGER.restY + 48),
+      stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none',
+      'stroke-dasharray': '5 4', opacity: 0.75
+    });
+    root.appendChild(ghost); chrome.push(ghost);
+    [leader(424, 222, 392, 278),
+     label(388, 290, 'THE OTHER HORIZONTAL', 'end'),
+     label(388, 301, 'THIS BAR CAN REACH', 'end')].forEach(function (n) {
+      root.appendChild(n); chrome.push(n);
+    });
+
+    // the finger itself
+    var finger = svg('path', {
+      d: '', stroke: 'var(--ink-2)', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round'
+    });
+    root.appendChild(finger);
+    var hook = svg('path', {
+      d: '', stroke: 'var(--ink-2)', 'stroke-width': 3.4, fill: 'none', 'stroke-linecap': 'round'
+    });
+    root.appendChild(hook);
+
+    // ring marking the wedge point
+    var wedge = svg('circle', {
+      cx: 0, cy: 0, r: 15, fill: 'none', stroke: 'var(--signal)', 'stroke-width': 1.8, opacity: 0
+    });
+    wedge.style.transition = 'opacity 240ms ease';
+    root.appendChild(wedge);
+
+    /* ---- labels ---- */
+    var labels = svg('g', null, [
+      leader(176, 164, 150, 120), label(146, 116, 'SELECTING BAR', 'end'),
+      leader(206, 186, 176, 248), label(172, 260, 'DAMPING SPRING', 'end'),
+      leader(232, 194, 274, 250), label(278, 262, 'STOPS'),
+      leader(300, 180, 300, 152), label(300, 144, 'SELECTING FINGER', 'middle'),
+      leader(438, 96, 400, 68), label(396, 64, 'HOLDING BAR', 'end'),
+      leader(478, 106, 520, 74), label(524, 70, 'OPERATING CARD'),
+      leader(620, 118, 648, 82), label(652, 78, 'CONTACT MULTIPLE'),
+      leader(520, 150, 556, 188), label(560, 200, 'OPERATING SPRING'),
+      label(696, 122, 'TIP'), label(696, 132, 'RING'), label(696, 142, 'SLEEVE')
+    ]);
+    root.appendChild(labels); chrome.push(labels);
+
+    // The close-up in the hero drops the callouts and the apparatus either
+    // side, so that the action itself is big enough to read.
+    if (compact) chrome.forEach(function (n) { n.style.display = 'none'; });
+
+    /* ------------------------------------------------------------------ *
+     * One bar, three of its twenty fingers
+     * ------------------------------------------------------------------ */
+
+    var strip = svg('g', null);
+    if (!compact) root.appendChild(strip);
+    strip.appendChild(line('M40 372 H760', 'svg-soft', 1));
+    strip.appendChild(label(40, 390, 'ONE SELECTING BAR · THREE OF ITS TWENTY FINGERS'));
+
+    var stripFingers = [];
+    for (var i = 0; i < 3; i++) {
+      var sy = 410 + i * 18;
+      var sx = 150;
+      strip.appendChild(svg('circle', { cx: sx, cy: sy, r: 6, class: 'svg-fill svg-rule' }));
+      // each finger's own holding bar and card
+      var hb = svg('rect', { x: 400, y: sy - 13, width: 7, height: 26, class: 'svg-panel svg-rule' });
+      var cd = svg('rect', { x: 412, y: sy - 15, width: 12, height: 11, class: 'svg-fill svg-rule' });
+      strip.appendChild(hb);
+      strip.appendChild(cd);
+      var f = svg('path', {
+        d: '', stroke: 'var(--ink-3)', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round'
+      });
+      strip.appendChild(f);
+      strip.appendChild(label(438, sy + 3, i === 1 ? 'HOLD MAGNET OPERATED' : 'hold magnet not operated'));
+      stripFingers.push({ y: sy, x: sx, path: f, bar: hb, card: cd, ours: i === 1 });
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Drawing one frame
+     * ------------------------------------------------------------------ */
+
+    function draw(s) {
+      // s: { bar, tip, bow, hold } each 0..1
+      var angle = lerp(0, -10.2, s.bar) * Math.PI / 180;
+      var tipY = lerp(FINGER.restY, FINGER.upY, s.tip);
+      var holdX = s.hold * HOLD.throw;
+
+      // The finger leaves the bar at the bar's angle and arrives at the tip.
+      // When the bar has gone home but the tip is still held, the two
+      // disagree, and the finger bows to make up the difference.
+      var span = FINGER.tipX - FINGER.rootX;
+      var ctrlX = FINGER.rootX + span * (0.52 + 0.14 * s.bow);
+      var ctrlY = FINGER.restY + Math.tan(angle) * (ctrlX - FINGER.rootX) + 20 * s.bow;
+      var tipX = FINGER.tipX + holdX;
+
+      finger.setAttribute('d',
+        'M' + FINGER.rootX + ' ' + FINGER.restY +
+        ' Q' + ctrlX + ' ' + ctrlY + ' ' + tipX + ' ' + tipY);
+      hook.setAttribute('d',
+        'M' + tipX + ' ' + tipY + ' l10 ' + (s.tip > 0.5 ? 6 : 0));
+
+      // bar rotation, shown by the keyway
+      barGroup.setAttribute('transform',
+        'rotate(' + (lerp(0, -16, s.bar)) + ' ' + BAR.x + ' ' + BAR.y + ')');
+
+      // damping spring: a short coil between bar and finger
+      var coil = '';
+      for (var c = 0; c <= 8; c++) {
+        var cx3 = FINGER.rootX + 8 + c * 4.5;
+        var cy3 = FINGER.restY + Math.tan(angle) * (cx3 - FINGER.rootX) + (c % 2 ? -5 : 5);
+        coil += (c === 0 ? 'M' : ' L') + cx3 + ' ' + cy3;
+      }
+      damper.setAttribute('d', coil);
+
+      // holding bar and whichever card it is driving
+      holdBar.setAttribute('x', HOLD.x + holdX);
+      var drive = s.hold * s.tip;      // the card only moves if the finger is there
+      upCard.setAttribute('x', CARD.x + drive * HOLD.throw);
+      loCard.setAttribute('x', CARD.x);
+
+      // contact springs close as the card advances
+      function closeGroup(ms, dots2, amount) {
+        ms.forEach(function (m, idx) {
+          var y = lerp(m.y + SPRING.gap, m.y + 1.5, amount);
+          m.node.setAttribute('d',
+            'M' + (SPRING.x0 + drive * HOLD.throw) + ' ' + y + ' H' + SPRING.x1);
+          dots2[idx].setAttribute('fill', amount > 0.8 ? 'var(--signal)' : 'var(--rule-soft)');
+        });
+      }
+      closeGroup(upMovers, upDots, drive);
+      closeGroup(loMovers, loDots, 0);
+      talk.setAttribute('opacity', drive > 0.8 ? 1 : 0);
+
+      // the wedge ring, shown while the finger is doing its job
+      wedge.setAttribute('cx', tipX + 4);
+      wedge.setAttribute('cy', tipY + 2);
+      wedge.setAttribute('opacity', (s.hold > 0.6 && s.tip > 0.6) ? 1 : 0);
+
+      // the strip: every finger on the bar tilts together, and only the one
+      // whose holding bar came forward stays behind.
+      /*
+       * Every finger on the bar tilts together. The one whose holding bar came
+       * forward is pinned there; when the bar goes home in phase 3, the other
+       * two drop back into their gaps and that one does not.
+       */
+      stripFingers.forEach(function (sf) {
+        var pinned = sf.ours && s.hold > 0.5;
+        var tilt = pinned ? s.tip : s.bar;
+        var bow = pinned ? Math.max(0, s.tip - s.bar) : 0;
+        var ty = sf.y - 13 * tilt;
+        var ang = lerp(0, -10.2, s.bar) * Math.PI / 180;
+        var cx2 = sf.x + (396 - sf.x) * (0.52 + 0.14 * bow);
+        var cy2 = sf.y + Math.tan(ang) * (cx2 - sf.x) + 6 * bow;
+        var hx = pinned ? 5 : 0;
+        sf.path.setAttribute('d',
+          'M' + sf.x + ' ' + sf.y + ' Q' + cx2 + ' ' + cy2 + ' ' + (394 + hx) + ' ' + ty);
+        sf.bar.setAttribute('x', 400 + (sf.ours ? s.hold * 5 : 0));
+        sf.card.setAttribute('x', 412 + (sf.ours ? s.hold * s.tip * 5 : 0));
+        sf.card.style.fill = pinned && s.tip > 0.6 ? 'var(--signal-wash)' : '';
+        sf.path.style.stroke = pinned && s.tip > 0.6 ? 'var(--signal)' : 'var(--ink-3)';
+        sf.path.setAttribute('stroke-width', pinned && s.tip > 0.6 ? 2.8 : 2.2);
+      });
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Phase machine with interpolation
+     * ------------------------------------------------------------------ */
+
+    var from = PHASES[0], to = PHASES[0], t = 1, index = 0;
+
+    function state() {
+      var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;  // ease in out
+      return {
+        bar: lerp(from.bar, to.bar, e),
+        tip: lerp(from.tip, to.tip, e),
+        bow: lerp(from.bow, to.bow, e),
+        hold: lerp(from.hold, to.hold, e)
+      };
+    }
+
+    function goTo(next, instant) {
+      index = (next + PHASES.length) % PHASES.length;
+      from = instant ? PHASES[index] : state0();
+      to = PHASES[index];
+      t = instant ? 1 : 0;
+      draw(state());
+    }
+
+    function state0() {
+      var s = state();
+      return { bar: s.bar, tip: s.tip, bow: s.bow, hold: s.hold };
+    }
+
+    function advance(dt) {
+      if (t >= 1) return false;
+      t = Math.min(1, t + dt / 620);
+      draw(state());
+      return true;
+    }
+
+    goTo(0, true);
+    d.mount(mount, root);
+
+    return {
+      phases: PHASES,
+      goTo: goTo,
+      advance: advance,
+      get index() { return index; },
+      get settled() { return t >= 1; }
+    };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.mechanism = mechanism;
 })(window.XB = window.XB || {});
 
 /* ===== src/ui/hunt.js ===== */
@@ -5042,30 +5629,17 @@ text.hot   { fill: var(--signal); }
   }
 
   /* ------------------------------------------------------------------ *
-   * Hero — the crosspoint, cycling
+   * Hero — the mechanism, cycling
    * ------------------------------------------------------------------ */
 
-  function initCrosspoint() {
+  function initHero() {
     var stage = d.$('#hero-xpt');
     var bar = d.$('#hero-xpt-bar');
     var caption = d.$('#hero-xpt-caption');
-    var stepsMount = d.$('#xpt-steps');
     if (!stage) return;
 
-    var view = XB.ui.crosspointDetail(stage);
-    var phase = 0, playing = true, elapsed = 0;
-
-    // The five phases also appear as the sequence panel on Sheet 1.
-    var stepNodes = view.phases.map(function (p, i) {
-      return el('div', { class: 'step', 'data-active': 'false' }, [
-        el('div', { class: 'step__no', text: String(i) }),
-        el('div', { class: 'step__body' }, [
-          el('div', { class: 'step__title', text: p.name }),
-          el('div', { class: 'step__text', text: p.text })
-        ])
-      ]);
-    });
-    if (stepsMount) d.mount(stepsMount, stepNodes);
+    var view = XB.ui.mechanism(stage, { compact: true });
+    var playing = true, dwell = 0;
 
     var phaseLabel = el('span', { class: 'note mono' });
     var playButton = el('button', {
@@ -5080,31 +5654,141 @@ text.hot   { fill: var(--signal); }
       onclick: function () {
         playing = false;
         playButton.textContent = 'Play';
-        show((phase + 1) % view.phases.length);
+        show(view.index + 1);
       }
     });
     d.mount(bar, [playButton, stepButton, phaseLabel]);
 
     function show(next) {
-      phase = next;
-      elapsed = 0;
-      view.setPhase(phase);
-      var info = view.phases[phase];
-      phaseLabel.textContent = phase + ' / ' + (view.phases.length - 1) + ' · ' + info.name;
+      view.goTo(next);
+      dwell = 0;
+      var info = view.phases[view.index];
+      phaseLabel.textContent = view.index + ' / ' + (view.phases.length - 1) + ' · ' + info.name;
       caption.innerHTML = '<b>' + info.name + '.</b> ' + info.text;
-      stepNodes.forEach(function (node, i) {
-        node.setAttribute('data-active', i === phase ? 'true' : 'false');
-      });
     }
-
     show(0);
 
     var ticker = d.ticker(stage, function (dt) {
+      if (view.advance(dt)) return;
       if (!playing) return;
-      elapsed += dt;
-      // Linger on phase 3, which is the one that matters.
-      var dwell = phase === 3 ? 3400 : 1900;
-      if (elapsed >= dwell) show((phase + 1) % view.phases.length);
+      dwell += dt;
+      // Linger on the phase where the bar goes home and the finger does not.
+      if (dwell >= (view.index === 3 ? 3600 : 2000)) show(view.index + 1);
+    });
+    ticker.start();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 1 — the switch, with a parts list
+   * ------------------------------------------------------------------ */
+
+  function initSwitchView() {
+    var mount = d.$('#switch-view');
+    if (!mount) return;
+    var barEl = d.$('#switch-parts');
+    var caption = d.$('#switch-caption');
+
+    var view = XB.ui.switchView(mount);
+    var keys = Object.keys(view.parts);
+    var current = null;
+
+    var DEFAULT = 'Drawn after the practice\u2019s own Fig. 1. Pick a part and every one ' +
+      'of them lights up, which is the quickest way to see how little of a crossbar ' +
+      'switch is unique and how much of it is the same thing over and over.';
+
+    function render() {
+      if (!current) {
+        caption.innerHTML = DEFAULT;
+      } else {
+        var part = view.parts[current];
+        caption.innerHTML = '<b>' + part.name + '.</b> ' + part.text +
+          ' <span class="mono" style="color:var(--ink-3)">' + part.ref + '</span>';
+      }
+      buttons.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', keys[i] === current ? 'true' : 'false');
+      });
+      view.highlight(current);
+    }
+
+    var buttons = keys.map(function (key) {
+      return el('button', {
+        type: 'button', text: view.parts[key].name, 'aria-pressed': 'false',
+        onclick: function () { current = (current === key) ? null : key; render(); }
+      });
+    });
+    d.mount(barEl, buttons);
+    render();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 2 — the selection elements, stepped
+   * ------------------------------------------------------------------ */
+
+  function initMechanism() {
+    var stage = d.$('#mech-stage');
+    if (!stage) return;
+    var bar = d.$('#mech-bar');
+    var caption = d.$('#mech-caption');
+    var stepsMount = d.$('#mech-steps');
+
+    var view = XB.ui.mechanism(stage);
+    var playing = false, dwell = 0;
+
+    var stepNodes = view.phases.map(function (phase, i) {
+      var node = el('div', {
+        class: 'step', 'data-active': 'false', role: 'button', tabindex: 0,
+        style: 'cursor:pointer'
+      }, [
+        el('div', { class: 'step__no', text: String(i) }),
+        el('div', { class: 'step__body' }, [
+          el('div', { class: 'step__title', text: phase.name }),
+          el('div', { class: 'step__text', text: phase.text })
+        ])
+      ]);
+      function pick() { playing = false; playButton.textContent = 'Play'; show(i); }
+      node.addEventListener('click', pick);
+      node.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
+      });
+      return node;
+    });
+    d.mount(stepsMount, stepNodes);
+
+    var playButton = el('button', {
+      type: 'button', class: 'primary', text: 'Play',
+      onclick: function () {
+        playing = !playing;
+        playButton.textContent = playing ? 'Pause' : 'Play';
+        dwell = 0;
+      }
+    });
+    var phaseLabel = el('span', { class: 'note mono' });
+    d.mount(bar, [
+      playButton,
+      el('button', { type: 'button', text: 'Back',
+        onclick: function () { playing = false; playButton.textContent = 'Play'; show(view.index - 1); } }),
+      el('button', { type: 'button', text: 'Next',
+        onclick: function () { playing = false; playButton.textContent = 'Play'; show(view.index + 1); } }),
+      phaseLabel
+    ]);
+
+    function show(next) {
+      view.goTo(next);
+      dwell = 0;
+      var phase = view.phases[view.index];
+      phaseLabel.textContent = 'Phase ' + view.index + ' · ' + phase.name;
+      caption.innerHTML = '<b>' + phase.name + '.</b> ' + phase.text;
+      stepNodes.forEach(function (node, i) {
+        node.setAttribute('data-active', i === view.index ? 'true' : 'false');
+      });
+    }
+    show(0);
+
+    var ticker = d.ticker(stage, function (dt) {
+      if (view.advance(dt)) return;
+      if (!playing) return;
+      dwell += dt;
+      if (dwell >= (view.index === 3 ? 3800 : 2200)) show(view.index + 1);
     });
     ticker.start();
   }
@@ -5848,7 +6532,9 @@ text.hot   { fill: var(--signal); }
 
   ready(function () {
     initStats();
-    initCrosspoint();
+    initHero();
+    initSwitchView();
+    initMechanism();
     initSwitch();
     initSchematic();
     initHunt();
