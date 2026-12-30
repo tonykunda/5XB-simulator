@@ -775,18 +775,26 @@ text.hot   { fill: var(--signal); }
     <div class="prose">
       <h3>Which axis is which matters</h3>
       <p>
-        On a <em class="term">line switch</em>, the twenty verticals are subscriber
-        lines. A line's vertical is a wired fact about that line and never changes.
-        The ten levels are <em class="term">line links</em>, and the level is what
-        the marker gets to choose. Choosing a level is choosing a channel.
+        A <em class="term">line switch</em> is not one of these switches but one and
+        a half of them: thirty verticals on a level, twenty-nine of them subscriber
+        lines and one reserved for no-test access to busy lines. A line's vertical is
+        a wired fact about that line and never changes. The ten
+        <em>horizontals</em> are its <em class="term">line links</em>, and the
+        horizontal is what the marker chooses.
       </p>
       <p>
-        On a <em class="term">trunk switch</em> it is the other way round. Trunks
-        sit on the levels — sixteen 3-wire trunks across eight of the ten levels,
-        at appearances A and B — and the verticals are
+        On a <em class="term">trunk switch</em> it is the other way round. Trunks sit
+        on the horizontals — sixteen 3-wire trunks across eight of the ten levels, at
+        appearances A and B — and the verticals are
         <em class="term">trunk links</em>. Same mechanism, mirrored, because at one
-        end of the office you are concentrating many lines onto few links and at
-        the other you are expanding few links back out to many trunks.
+        end of the office you are concentrating many lines onto few links and at the
+        other you are expanding few links back out to many trunks.
+      </p>
+      <p class="note">
+        The remaining half switch on each level is the
+        <em class="term">junctor switch</em>, whose ten verticals terminate junctors.
+        Ten levels, ten line switches, ten junctor switches: 290 lines and 100
+        junctors on one frame.
       </p>
     </div>
     <div class="prose">
@@ -843,10 +851,10 @@ text.hot   { fill: var(--signal); }
       </p>
       <p>
         The first two switches live on the <em class="term">line link frame</em>,
-        which concentrates: two bays of ten 200-point switches, up to 590 lines
-        squeezed onto 100 junctors, because most lines are on hook most of the time.
-        The last two live on the <em class="term">trunk link frame</em>, which
-        expands the other way — 200 junctors in, 160 trunk terminals out.
+        which concentrates: two bays of ten 200-point switches, 290 lines squeezed
+        onto 100 junctors, because most lines are on hook most of the time. The last
+        two live on the <em class="term">trunk link frame</em>, which expands the
+        other way — 200 junctors in, 160 trunk switch outlets out.
       </p>
       <p>
         In between sits the <em class="term">junctor grouping frame</em>, and the
@@ -857,24 +865,34 @@ text.hot   { fill: var(--signal); }
       </p>
     </div>
     <div class="prose">
-      <h3>Ten channels, numbered 0 to 9</h3>
+      <h3>A channel is a junctor, seen end to end</h3>
       <p>
-        The junctor grouping keeps the junctor switch index the same at both ends: a
+        The junctor grouping keeps the junctor switch number the same at both ends: a
         junctor leaving line link frame junctor switch 6 lands on trunk link frame
-        junctor switch 6. That is what makes a channel a channel. Channel 6 is
-        channel 6 the whole way across the building.
+        junctor switch 6. That number is the <em class="term">channel number</em>, and
+        the practice is emphatic about what it means:
+      </p>
+      <p class="claim">
+        The channel number is the line link's horizontal, the junctor switch, and the
+        trunk link's vertical — all at once.
       </p>
       <p>
-        So from any line to any trunk there are ten numbered channels, and on each
-        channel the marker has a handful of pre-wired junctors and two trunk link
-        appearances to choose between. Which gives it exactly one hundred candidate
-        paths — and that number is the subject of the next sheet.
+        So the middle link is not really a separate choice. Name a junctor and you
+        have named the line link it reaches on the calling line's line switch, and the
+        trunk link it reaches on the outlet's trunk switch. Even the left-or-right
+        half is already decided, because left only ever connects to left. One
+        junctor is one complete path.
+      </p>
+      <p>
+        Which means the number of channels between a line and an outlet is simply the
+        size of the junctor group. In this office that is <strong>50</strong> — and
+        what the marker does with them is the next sheet.
       </p>
       <p class="note">
         The real thing scaled the same way: offices ran 10 × 20, then 20 × 40, then
-        30 × 60 trunk link frames to line link frames. Late in the system's life the
-        largest offices added auxiliary line link frames so a marker that failed to
-        find a path on the first try could borrow its mate's junctors.
+        30 × 60 trunk link frames to line link frames. In a 20 × 10 office the group
+        is down to ten junctors, which is where the practice's familiar "ten channels"
+        comes from — the minimum the system would tolerate.
       </p>
     </div>
   </div>
@@ -890,7 +908,7 @@ text.hot   { fill: var(--signal); }
       <span>The path hunt</span>
       <span>Conditional selection</span>
     </div>
-    <h2>A hundred paths, considered at the same instant.</h2>
+    <h2>Ten at a time, until one of them is free.</h2>
     <p class="lede">
       This is the thing crossbar has and step-by-step does not, and it is worth
       being precise about why it matters.
@@ -915,10 +933,9 @@ text.hot   { fill: var(--signal); }
         <span class="note mono" id="hunt-state"></span>
       </div>
       <figcaption id="hunt-caption">
-        Each row is one channel; each cell is one real link. The marker does not
-        read this list from the top. Every cell is tested at the same moment by
-        relay logic, and only a path whose three links are <em>all</em> idle is
-        eligible.
+        Each row is one channel number: the line link it names, then the five
+        channels that share it, each a junctor with the trunk link its wiring
+        implies. A channel is usable only when all three are idle at once.
       </figcaption>
     </figure>
 
@@ -932,13 +949,20 @@ text.hot   { fill: var(--signal); }
         selector over.
       </p>
       <p>
-        The marker inverts it. It tests the line link, the junctor and the trunk
-        link <strong>together</strong>, across every channel simultaneously, and
-        only closes crosspoints once it has a complete end-to-end path in hand. It
-        never commits to a link it might have to abandon.
+        The marker inverts it. Testing a channel tests its line link, its junctor and
+        its trunk link <strong>together</strong>, because the channel number names all
+        three; and the marker tests
+        <strong>ten channels at the same instant</strong>, by relay logic. Only when
+        it has a complete end-to-end path in hand does it close any crosspoint.
       </p>
       <p class="claim">
         The marker never takes a first step it might regret.
+      </p>
+      <p>
+        Ten is the batch size, not the total. This office has fifty channels to each
+        trunk link frame, so if none of the first ten is idle the marker simply tests
+        the next ten. Watch the readout under the ladder: in a quiet office it finds a
+        path in one test, and under load you will see it go to two, three, four.
       </p>
       <h3>Working the ladder</h3>
       <p>
@@ -956,12 +980,13 @@ text.hot   { fill: var(--signal); }
         they are the first thing this line runs out of.
       </p>
       <p>
-        Press it a few times. Channels drop out as their line links and junctors
-        are held elsewhere and the marker routes around them, so the count in the
-        right-hand column slides down from a hundred toward none — how fast depends
-        on where the calling line happens to sit. When it reaches zero, look at what has
-        <em>not</em> happened: most of the office's registers are still idle. The
-        office has not run out of registers. It has run out of ways to reach one.
+        Press it a few times. Channels drop out as their line links and junctors are
+        held elsewhere and the marker routes around them, so the idle count slides down
+        from fifty toward none — how fast depends on where the calling line happens to
+        sit. Watch a whole row go red at once: that is the line link going, and when it
+        does, all five channels on that number die together. When the count reaches
+        zero, look at what has <em>not</em> happened: there are still idle registers.
+        The office has not run out of registers. It has run out of ways to reach one.
       </p>
       <p class="note">
         Calls added here are held indefinitely so that occupancy accumulates as you
@@ -1201,24 +1226,35 @@ text.hot   { fill: var(--signal); }
   </div>
 
   <div class="prose" style="margin-top:2.5rem">
-    <h3>The failure you will see first is not the one you expect</h3>
+    <h3>The failure moves earlier in the call as the load climbs</h3>
     <p>
-      Push the load up and the office does not run out of junctors. It runs out of
-      <em class="term">intraoffice trunks</em>, and it does so while the junctor
-      field is still visibly half idle. That is not a modelling artefact — it falls
-      straight out of the frame dimensions. A trunk link frame terminates 200
-      junctors but only 160 trunks, and an intraoffice call eats two of those
-      terminals against two junctors. The trunk switches are simply the tighter
-      resource for intraoffice traffic.
+      Past the busy hour, the first thing to give is the
+      <em class="term">intraoffice trunk</em> group, and it gives while the junctor
+      field is still visibly idle — around 230 of 400 junctors held. That is not a
+      modelling artefact, it falls out of the frame dimensions. A trunk link frame
+      terminates 200 junctors but has only 160 outlets on its trunk switches, and an
+      intraoffice call eats two of those outlets against two junctors. For
+      intraoffice traffic the trunk switches are simply the tighter resource.
     </p>
     <p>
-      Keep pushing and the character of the failure changes. Registers start running
-      short, so callers stop getting dial tone at all — the office fails before it
-      has even heard what number you wanted. Then genuine path blocking appears:
-      idle trunks the marker cannot reach, which is the failure the whole
-      conditional-selection scheme exists to postpone. Watching those three
-      failure modes arrive in that order is a fair picture of what a saturated
-      crossbar office actually felt like from the subscriber's end.
+      Keep pushing and the failure moves <em>backwards through the call</em>. The
+      office stops being able to hear what number you wanted: callers cannot get
+      dial tone, because there are only <strong>twenty originating registers</strong>
+      for 1160 lines. That is not a frugal choice on our part — the practice puts a
+      hard maximum of ten registers on a trunk link frame. Ten registers a frame is
+      plenty when a register is held for a few seconds, and nowhere near enough when
+      everyone is dialling at once.
+    </p>
+    <p class="claim">
+      Dialling is ten seconds. The marker's whole job is under one.
+    </p>
+    <p>
+      Which is the clearest possible argument for the call-back principle on Sheet 5.
+      A register and its dialing channel are held for the entire ten seconds a human
+      takes to turn a dial seven times — an eternity next to the marker — and the
+      instant the digits are in, the office takes all of it back. Watch the register
+      meter while you run the office hot: that scarce little group of twenty is doing
+      the most thankless work in the building.
     </p>
   </div>
 </section>
@@ -1251,43 +1287,60 @@ text.hot   { fill: var(--signal); }
       </p>
     </div>
     <div class="prose">
-      <h3>Where the sources disagree</h3>
+      <h3>What the practice settled</h3>
+      <p class="note">
+        This model was first built from secondary descriptions, which left three
+        things genuinely uncertain. Bell System Practices Section 958-110-100 settled
+        all three — and two of them settled against what had been built.
+      </p>
       <ul>
         <li>
-          Line link frame capacity is quoted as 290 lines, but the itemised
-          breakdown given alongside it — 90 lines from the mixed bay, 190 from the
-          plain line switch bay, ten no-test verticals — sums to 280. This model
-          follows the itemised figure.
+          <b>290 lines, and why.</b> Secondary accounts gave an itemised breakdown
+          that summed to 280, so the model used 280. The practice is unambiguous:
+          300 verticals, 30 on each level, less ten no-test verticals, one on each
+          level. The ten live in vertical file 0 of vertical group 02.
         </li>
         <li>
-          With twenty line switches and ten junctor switches per frame, the exact
-          multipling of line link appearances is not spelled out in the sources
-          consulted. This model has line switch <i>N</i> and switch <i>N</i>+10
-          share each junctor switch appearance, so they contend for it.
+          <b>No multipling between line switches.</b> The model had invented
+          contention between line switch <i>N</i> and switch <i>N</i>+10, because the
+          sources did not say. There is none: one line link joins each line switch to
+          each junctor switch, 100 to a frame. The real contention is between the
+          twenty-nine lines sharing a line switch's ten line links, which is what the
+          model does now.
         </li>
         <li>
-          Junctor grouping is described as "approximately equal groups". The
-          modelled office divides evenly because its dimensions happen to allow it.
-        </li>
-        <li>
-          The Ed Bulletin says the line link portion of the dialing channel
-          <i>may</i> be reused as part of the originating channel. This model treats
-          that as a preference, so the marker takes it when it is free. Left purely
-          to the rotating preference order the reuse would essentially never
-          happen, and a documented behaviour would be invisible.
+          <b>A channel is a whole path.</b> The model treated the trunk link as a
+          free choice alongside the junctor, giving a hundred combinations. It is not
+          free: a junctor's half decides it, because left only ever connects to left.
+          Fifty junctors, fifty channels, no multiplication.
         </li>
       </ul>
+      <p class="note">
+        One judgement call survives. The Ed Bulletin says the dialing channel's line
+        link <i>may</i> be reused for the originating channel; this model treats that
+        as a preference, so the marker takes it when free. Left purely to the
+        rotating preference order the reuse would essentially never occur, and a
+        documented behaviour would be invisible.
+      </p>
     </div>
   </div>
 
   <p class="note" style="margin-top:2rem">
-    Built from the published Bell System descriptions of the No. 5 Crossbar
-    switching system, and from Western Electric Educational Bulletin 2.5-B-1,
-    <i>Crossbar No. 5 Dial Telephone System — Completion of a Call</i> (Training
-    Department, Hawthorne Works), which supplies the call sequence and frame
-    terminology on Sheet 6. Engine and diagrams are original work; the arithmetic
-    is checked by a test suite that verifies path exhaustion, link recovery, the
-    order of the completing sequence, and that blocking emerges from load.
+    Dimensions, terminology and the selection rules follow <b>Bell System Practices
+    Section 958-110-100, Issue 3</b> (March 1968), <i>No. 5 Crossbar System — General
+    Description</i>; paragraph numbers are cited throughout the source. The
+    fifteen-sketch call sequence on Sheet 6 follows <b>Western Electric Educational
+    Bulletin 2.5-B-1</b>, <i>Crossbar No. 5 Dial Telephone System — Completion of a
+    Call</i> (Training Department, Hawthorne Works). The modelled office — four line
+    link frames and two trunk link frames — is the configuration the practice itself
+    draws in Fig. 6.
+  </p>
+  <p class="note">
+    Engine and diagrams are original work. 27 tests check the arithmetic against the
+    practice: the 290-line frame, the junctor group of fifty, the channel number
+    naming all three links, the trunk link half following the junctor, channels
+    tested ten at a time, frame selection in ascending order, link recovery, and that
+    blocking emerges from load rather than from a script.
   </p>
 </footer>
 
@@ -1296,18 +1349,13 @@ text.hot   { fill: var(--signal); }
 /*
  * No. 5 Crossbar — office configuration.
  *
- * Dimensions here follow the published Bell System descriptions of the 5XB
- * line link and trunk link frames. See README.md for sourcing and for the two
- * places where sources disagree and we had to pick.
+ * Dimensions and terminology follow Bell System Practices Section
+ * 958-110-100, Issue 3 (March 1968), "No. 5 Crossbar System — General
+ * Description". Paragraph numbers in the comments below are that document's.
  *
- * The default office is 4 line link frames x 2 trunk link frames. That is a
- * small office, but the arithmetic closes exactly:
- *
- *     4 LLF x 100 junctors each  = 400 junctors
- *     2 TLF x 200 junctors each  = 400 junctor appearances
- *
- * so every junctor has a home on both ends with nothing stranded, which keeps
- * the junctor grouping honest instead of hand-waved.
+ * The default office is 4 line link frames x 2 trunk link frames, which is
+ * the exact configuration the BSP draws in Fig. 6, "Junctor Distribution —
+ * Four Line Link and Two Trunk Link Frames".
  */
 (function (XB) {
   'use strict';
@@ -1317,54 +1365,66 @@ text.hot   { fill: var(--signal); }
     officeCode: '634',
 
     // --- Frame counts -----------------------------------------------------
-    // Real offices ran 10x20, then 20x40, then 30x60 (TLF x LLF).
+    // "the ratio of line link frames to trunk link frames in an office is
+    // generally 2:1. There are no half frames." (BSP 2.19)
     lineLinkFrames: 4,
     trunkLinkFrames: 2,
 
     // --- Crossbar switch geometry ----------------------------------------
-    // The 200-point switch: 10 horizontal levels x 20 verticals.
-    // Five select bars, each rotating up or down, reach the 10 levels.
-    // One hold magnet per vertical.
-    levelsPerSwitch: 10,
+    // The 200-point switch: 10 horizontals x 20 verticals, five select bars
+    // each rotating up or down to reach the ten horizontals, one hold magnet
+    // per vertical.
+    horizontalsPerSwitch: 10,
     verticalsPerSwitch: 20,
     selectBarsPerSwitch: 5,
 
     // --- Line Link Frame --------------------------------------------------
-    // Two bays of ten 200-point 3-wire switches.
+    // "The 290-line frame most commonly used is a 2-bay frame with each bay
+    // mounting ten 200-point crossbar switches. One and one-half switches on
+    // each level are used as line switches... The half switches not used as
+    // line switches are used as junctor switches, thus providing ten verticals
+    // for terminating the junctors on each level." (BSP 2.13)
     //
-    // Bay 0 switches have their horizontals cut in half, which splits each
-    // switch into a line switch and a junctor switch:
-    //   verticals  0-9   junctor switch half -> 10 junctors  (100 per frame)
-    //   verticals 10-18  line switch half    ->  9 lines     ( 90 per frame)
-    //   vertical  19     "no test" vertical
-    //
-    // Bay 1 switches are plain line switches:
-    //   verticals  0-18  lines                                (190 per frame)
-    //   vertical  19     "no test" vertical
-    lineSwitchesPerLLF: 20,          // ten per bay, two bays
-    junctorSwitchesPerLLF: 10,       // the split halves of the bay 0 switches
-    junctorsPerJunctorSwitch: 10,    // ten junctors on ten verticals
-    // -> 100 junctors per line link frame
+    // So the frame is ten LEVELS, each carrying two physical switches' worth
+    // of apparatus: 30 line-switch verticals and 10 junctor-switch verticals.
+    // Line switch i and junctor switch i are the two halves of level i.
+    lineSwitchesPerLLF: 10,
+    verticalsPerLineSwitch: 30,      // "300 line switch verticals (30 on each level)" (2.16)
+    junctorSwitchesPerLLF: 10,
+    junctorsPerJunctorSwitch: 10,    // ten verticals terminating junctors per level
+    // -> 100 junctors and 100 line links per line link frame
+
+    // Line equipment location. A line is addressed by vertical group,
+    // vertical file and horizontal group; 6 vertical groups of 5 vertical
+    // files gives the 30 verticals on each level.
+    verticalGroupsPerLLF: 6,         // vertical groups 00-05
+    verticalFilesPerGroup: 5,        // files 0-4
+    // "Vertical file 0 in vertical group 02 of each line link frame contains
+    // ten no-test verticals." (BSP glossary) — one on each level, which is the
+    // ten verticals paragraph 2.16 deducts to get 290 lines from 300.
+    noTestVerticalGroup: 2,
+    noTestVerticalFile: 0,
+    // "vertical group 02... is always served first. Coin, police, fire, and
+    // emergency lines appear on this vertical group." (BSP 4.188)
+    priorityVerticalGroup: 2,
 
     // --- Trunk Link Frame -------------------------------------------------
-    // Ten junctor switches with horizontals split in half: 200 junctors and
-    // 200 trunk links. Ten 6-wire trunk switches: sixteen trunks on eight of
-    // the ten levels, two 3-wire trunks per level at appearances A and B.
-    //
-    // Note the mirror: on a line switch, lines sit on verticals and the free
-    // choice is the level. On a trunk switch it is the other way round --
-    // trunks sit on levels, and the verticals are the trunk links.
-    trunkSwitchesPerTLF: 10,
+    // "The junctors are connected to the horizontals of the junctor switches
+    // and the trunks to the horizontals of the trunk switches. In order to
+    // terminate 20 junctors on the horizontals of one 200-point switch, it is
+    // necessary to split the horizontal multiple into left and right half
+    // switches." (BSP 2.26)
     junctorSwitchesPerTLF: 10,
-    trunkLevelsPerTrunkSwitch: 8,    // levels 8 and 9 reserved
+    junctorsPerTLFJunctorSwitch: 20, // ten left, ten right
+    trunkSwitchesPerTLF: 10,
+    // "The ten trunk switches on the trunk link frame are 6-wire switches.
+    // They furnish locations for 160 trunks. Each switch has appearances for
+    // 16 trunks on 8 levels on horizontals." (BSP 2.30)
+    trunkLevelsPerTrunkSwitch: 8,
     appearancesPerTrunkLevel: 2,     // A and B
-    // -> 160 trunk terminals per trunk link frame
+    // -> 200 junctors, 200 trunk links and 160 outlets per trunk link frame
 
     // --- Common control ---------------------------------------------------
-    // A marker group served up to 20,000 numbers. Markers came as combined,
-    // dial tone, or completing; larger 1960s offices split them so a cheap
-    // dial tone marker handled the (very common) job of getting a line to a
-    // register, leaving the expensive completing markers free.
     markers: [
       { id: 'DTM 0', kind: 'dialTone' },
       { id: 'DTM 1', kind: 'dialTone' },
@@ -1372,13 +1432,14 @@ text.hot   { fill: var(--signal); }
       { id: 'CM 1', kind: 'completing' }
     ],
 
-    // "The marker normally completes each of its various functions in less
-    // than one second." These are the modelled holding times, in ms.
     timing: {
       markerDialToneJob: 400,
       markerCompletingJob: 700,
       numberGroupLookup: 120,
-      interdigit: 700,
+      // Dialling seven digits on a rotary dial really does take this long,
+      // and the dialing channel is held for every bit of it. This number is
+      // the entire reason the call-back principle exists.
+      dialingPeriod: 10000,
       ringingCycle: 6000,
       answerDelayMin: 2000,
       answerDelayMax: 12000,
@@ -1386,66 +1447,78 @@ text.hot   { fill: var(--signal); }
       conversationMax: 180000
     },
 
-    // --- Terminal mix on the trunk link frames ----------------------------
-    // Originating registers came in groups of ten, one assigned to each level.
-    // Intraoffice trunks need two trunk terminals apiece -- the call crosses
-    // the fabric twice, out to the trunk and back in to the called line.
-    // These are engineered against the office's traffic, the way a real trunk
-    // group was. The two trunk link frames offer 320 terminals and this mix
-    // spends all 320 exactly:
-    //     40 registers + 100 intraoffice (200 terminals) + 50 out + 30 in
+    // --- Outlets on the trunk link frames ---------------------------------
+    // Trunks and originating registers share the 160 trunk switch locations
+    // on each frame. "The maximum number of originating registers per trunk
+    // link frame is ten" (BSP 4.191), so a two-frame office has twenty — far
+    // fewer than the trunk groups, because a register is held only while the
+    // customer dials.
     //
-    // The intraoffice group is the big one on purpose. An intraoffice call is
-    // the most expensive kind of call this office can carry -- two terminals,
-    // two junctors, two trunk links, two line links -- and a residential
-    // office is mostly intraoffice calls.
+    // 2 frames x 160 outlets = 320, spent exactly:
+    //     20 registers + 110 intraoffice (220) + 50 outgoing + 30 incoming
     terminals: {
-      originatingRegisters: 40,
-      intraofficeTrunks: 100,       // consumes 200 terminals (two appearances)
+      originatingRegistersPerFrame: 10,
+      intraofficeTrunks: 110,        // consumes 220 outlets (A and B appearances)
       outgoingTrunks: 50,
       incomingTrunks: 30
     },
 
     // --- Numbering --------------------------------------------------------
-    // A number group frame serves 1000 consecutive directory numbers.
     firstStationNumber: 1000,
     numberGroupSize: 1000,
 
-    // Class of service. A frame could serve at most thirty classes.
+    // "One hundred classes of service are provided; these include coin and
+    // noncoin, flat rate and message rate, and individual and party lines."
+    // (BSP 1.xx(d)) A representative handful:
     classesOfService: [
-      { code: 'FR', name: 'Flat rate individual', weight: 62 },
+      { code: 'FR', name: 'Flat rate individual', weight: 60 },
       { code: 'MR', name: 'Message rate individual', weight: 18 },
       { code: '2P', name: 'Two-party', weight: 10 },
       { code: 'PBX', name: 'PBX trunk, hunting', weight: 6 },
-      { code: 'COIN', name: 'Coin, dial tone first', weight: 4 }
+      { code: 'COIN', name: 'Coin, dial tone first', weight: 6 }
     ]
   };
 
-  // Derived counts, computed once so the UI and the engine never disagree.
   config.derived = (function (c) {
-    var linesPerBay0Switch = 9;
-    var linesPerBay1Switch = 19;
-    var linesPerLLF =
-      linesPerBay0Switch * (c.lineSwitchesPerLLF / 2) +
-      linesPerBay1Switch * (c.lineSwitchesPerLLF / 2);
+    // 30 verticals per level, less the one no-test vertical per level.
+    var linesPerLineSwitch = c.verticalsPerLineSwitch - 1;      // 29
+    var linesPerLLF = linesPerLineSwitch * c.lineSwitchesPerLLF; // 290
 
-    var junctorsPerLLF = c.junctorSwitchesPerLLF * c.junctorsPerJunctorSwitch;
-    var trunksPerTLF =
-      c.trunkSwitchesPerTLF * c.trunkLevelsPerTrunkSwitch * c.appearancesPerTrunkLevel;
+    var junctorsPerLLF = c.junctorSwitchesPerLLF * c.junctorsPerJunctorSwitch; // 100
+    var totalJunctors = junctorsPerLLF * c.lineLinkFrames;
+    var junctorsPerGroup = junctorsPerLLF / c.trunkLinkFrames;   // 50
+
+    var outletsPerTLF =
+      c.trunkSwitchesPerTLF * c.trunkLevelsPerTrunkSwitch * c.appearancesPerTrunkLevel; // 160
 
     return {
-      linesPerBay0Switch: linesPerBay0Switch,
-      linesPerBay1Switch: linesPerBay1Switch,
-      linesPerLLF: linesPerLLF,                                  // 280
-      totalLines: linesPerLLF * c.lineLinkFrames,                // 1120
-      junctorsPerLLF: junctorsPerLLF,                            // 100
-      totalJunctors: junctorsPerLLF * c.lineLinkFrames,          // 400
-      junctorsPerGroup: junctorsPerLLF / c.trunkLinkFrames,      // 50
-      trunksPerTLF: trunksPerTLF,                                // 160
-      totalTrunkTerminals: trunksPerTLF * c.trunkLinkFrames,     // 320
-      trunkLinksPerTLF: c.trunkSwitchesPerTLF * c.verticalsPerSwitch, // 200
-      // Ten channels, numbered 0-9, from any line to any trunk.
-      channels: c.junctorSwitchesPerLLF
+      linesPerLineSwitch: linesPerLineSwitch,
+      linesPerLLF: linesPerLLF,
+      totalLines: linesPerLLF * c.lineLinkFrames,                // 1160
+      lineLinksPerLLF: c.lineSwitchesPerLLF * c.junctorSwitchesPerLLF, // 100
+      junctorsPerLLF: junctorsPerLLF,
+      totalJunctors: totalJunctors,
+      junctorsPerGroup: junctorsPerGroup,                        // 50
+      // Junctors from one line link frame to one trunk link frame, spread over
+      // the ten junctor switches.
+      junctorsPerGroupPerSwitch: junctorsPerGroup / c.junctorSwitchesPerLLF, // 5
+      outletsPerTLF: outletsPerTLF,
+      totalOutlets: outletsPerTLF * c.trunkLinkFrames,           // 320
+      trunkLinksPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch, // 200
+      junctorsPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch,   // 200
+      registersTotal: c.terminals.originatingRegistersPerFrame * c.trunkLinkFrames,
+
+      // A channel is one complete path: one junctor, with the line link and
+      // trunk link its wiring implies. The number of channels available
+      // between a line and a trunk is therefore the size of the junctor group.
+      // "in a 10-line link and 5-trunk frame office, 20 channels are
+      // provided" (BSP 2.34) — 100/5 = 20, which is the group size.
+      channelsPerConnection: junctorsPerGroup,                   // 50
+      // "An idle channel is selected by testing the 10 channels at the same
+      // time... Additional tests are required if an idle channel is not found
+      // when the first 10 channels are tested." (BSP 2.34)
+      channelsPerTest: 10,
+      channelNumbers: c.junctorSwitchesPerLLF                    // numbered 0-9
     };
   })(config);
 
@@ -1456,17 +1529,21 @@ text.hot   { fill: var(--signal); }
 /*
  * No. 5 Crossbar — the switching fabric.
  *
- * Builds the frames, wires the junctor grouping, and tracks what is held.
+ * Built to BSP 958-110-100 Issue 3. The thing worth understanding before
+ * reading any of this is what the BSP calls a CHANNEL:
  *
- * A talking path from a line to a trunk crosses four switches and occupies
- * three links:
+ *   "THE CHANNEL NUMBER ALWAYS CORRESPONDS TO THE LINE SWITCH HORIZONTAL
+ *    NUMBER OF THE LINE LINK, THE TRUNK SWITCH VERTICAL NUMBER OF THE TRUNK
+ *    LINK, AND THE JUNCTOR SWITCH NUMBER."                        (Fig. 12)
+ *
+ * One number names all three links at once. Pick a junctor and you have not
+ * merely chosen the middle link — you have chosen the whole path, because the
+ * line link and the trunk link that go with it are already wired. A channel is
+ * a junctor, seen end to end.
  *
  *   line -[line switch]- LINE LINK -[junctor switch]- JUNCTOR
  *        -[junctor switch]- TRUNK LINK -[trunk switch]- trunk
  *        \______ line link frame ______/ \______ trunk link frame ______/
- *
- * The three links are the scarce things. Everything the marker does when it
- * hunts a path is about finding three of them that are idle at the same time.
  */
 (function (XB) {
   'use strict';
@@ -1492,44 +1569,52 @@ text.hot   { fill: var(--signal); }
   }
 
   /*
-   * Line equipment locations. A line lives on a vertical of a line switch:
-   * the frame, the switch, and the vertical are wired facts about that line
-   * and never change. What the marker gets to choose is the LEVEL, and the
-   * level is the line link -- which junctor switch this call will use.
+   * A line's equipment location is its vertical group, vertical file and
+   * horizontal group (BSP 4.188). The horizontal group is the level, which is
+   * also the line switch; vertical group and file together pick one of the
+   * thirty verticals on that line switch.
+   *
+   * Vertical file 0 of vertical group 02 is reserved on every level for
+   * no-test access to busy lines, which is why a 300-vertical frame serves
+   * 290 customers.
    */
   function buildLines(office, cfg, rnd) {
-    var d = cfg.derived;
     var lines = [];
     var station = cfg.firstStationNumber;
 
     for (var f = 0; f < cfg.lineLinkFrames; f++) {
-      for (var sw = 0; sw < cfg.lineSwitchesPerLLF; sw++) {
-        var bay = sw < cfg.lineSwitchesPerLLF / 2 ? 0 : 1;
-        // Bay 0 switches give their low ten verticals to the junctor switch
-        // half, so lines start at vertical 10 there.
-        var firstVertical = bay === 0 ? 10 : 0;
-        var count = bay === 0 ? d.linesPerBay0Switch : d.linesPerBay1Switch;
-
-        for (var n = 0; n < count; n++) {
-          var vertical = firstVertical + n;
-          var line = {
-            id: lines.length,
-            llf: f,
-            lineSwitch: sw,
-            bay: bay,
-            vertical: vertical,
-            dn: cfg.officeCode + '-' + station,
-            station: station,
-            cos: pickClassOfService(cfg, rnd),
-            state: 'idle',       // idle | originating | dialing | ringing | talking
-            call: null
-          };
-          lines.push(line);
-          station++;
+      for (var vg = 0; vg < cfg.verticalGroupsPerLLF; vg++) {
+        for (var vf = 0; vf < cfg.verticalFilesPerGroup; vf++) {
+          if (vg === cfg.noTestVerticalGroup && vf === cfg.noTestVerticalFile) {
+            continue;   // the ten no-test verticals, one on each level
+          }
+          for (var hg = 0; hg < cfg.lineSwitchesPerLLF; hg++) {
+            lines.push({
+              id: lines.length,
+              llf: f,
+              lineSwitch: hg,                       // horizontal group = level
+              verticalGroup: vg,
+              verticalFile: vf,
+              vertical: vg * cfg.verticalFilesPerGroup + vf,
+              dn: cfg.officeCode + '-' + station,
+              station: station,
+              cos: pickClassOfService(cfg, rnd),
+              state: 'idle',
+              call: null
+            });
+            station++;
+          }
         }
       }
     }
     return lines;
+  }
+
+  function len(line) {
+    return 'LLF ' + line.llf +
+      ' VG' + String(line.verticalGroup).padStart(2, '0') +
+      ' VF' + line.verticalFile +
+      ' HG' + line.lineSwitch;
   }
 
   /* ------------------------------------------------------------------ *
@@ -1539,40 +1624,41 @@ text.hot   { fill: var(--signal); }
   /*
    * "The 100 junctors from each line link frame are divided into approximately
    * equal groups, with one group from each line link frame going to each trunk
-   * link frame."
+   * link frame." (BSP 2.20) With two trunk link frames that is fifty each,
+   * which is Fig. 6 exactly.
    *
-   * Nothing chooses a junctor's endpoints at call time. The cable does. A
-   * junctor is a fixed wire between one vertical of one LLF junctor switch and
-   * one vertical of one TLF junctor switch, and the marker's only freedom is
-   * which of the pre-wired junctors it lights up.
+   * "The ten or more junctors in a group ... are distributed over the ten
+   * junctor switches of both frames, THE JUNCTOR SWITCH NUMBER BEING THE SAME
+   * ON BOTH ENDS for each junctor." (BSP 2.33) That is what makes the channel
+   * number mean anything: it survives the trip across the office.
    *
-   * We keep the junctor switch INDEX the same on both ends: a junctor leaving
-   * LLF junctor switch 6 lands on TLF junctor switch 6. That is what makes a
-   * channel a channel -- channel 6 is channel 6 the whole way across the
-   * office, which is why any line can reach any trunk over ten numbered
-   * channels.
+   * At the trunk link frame end a junctor lands on a horizontal of a junctor
+   * switch, in the left or the right half of the split multiple — and that
+   * half decides which trunk link it can use, because left only ever connects
+   * to left (BSP 2.27).
    */
   function buildJunctors(office, cfg) {
     var d = cfg.derived;
     var junctors = [];
-    var tlfVerticalCursor = [];
+    var tlfHorizontal = [];
     for (var t = 0; t < cfg.trunkLinkFrames; t++) {
-      tlfVerticalCursor.push(new Array(cfg.junctorSwitchesPerTLF).fill(0));
+      tlfHorizontal.push(new Array(cfg.junctorSwitchesPerTLF).fill(0));
     }
 
-    var perFrameGroup = d.junctorsPerGroup;                 // 50
-    var perSwitchGroup = perFrameGroup / cfg.junctorSwitchesPerLLF; // 5
+    var perSwitchPerGroup = d.junctorsPerGroupPerSwitch;   // 5
 
     for (var f = 0; f < cfg.lineLinkFrames; f++) {
       for (var js = 0; js < cfg.junctorSwitchesPerLLF; js++) {
         for (var v = 0; v < cfg.junctorsPerJunctorSwitch; v++) {
-          // Verticals of this junctor switch are dealt out to trunk link
-          // frames in equal blocks: with two TLFs, verticals 0-4 go to TLF 0
-          // and verticals 5-9 go to TLF 1.
-          var tlf = Math.floor(v / perSwitchGroup);
+          // The ten verticals of this junctor switch are dealt out to the
+          // trunk link frames in equal blocks.
+          var tlf = Math.floor(v / perSwitchPerGroup);
           if (tlf >= cfg.trunkLinkFrames) tlf = cfg.trunkLinkFrames - 1;
 
-          var tlfVertical = tlfVerticalCursor[tlf][js]++;
+          // Fill the trunk link frame junctor switch's horizontals in order:
+          // the first ten are the left half, the next ten the right half.
+          var h = tlfHorizontal[tlf][js]++;
+          var half = h < cfg.junctorsPerTLFJunctorSwitch / 2 ? 0 : 1;  // 0 left, 1 right
 
           junctors.push({
             id: junctors.length,
@@ -1580,9 +1666,10 @@ text.hot   { fill: var(--signal); }
             llfJunctorSwitch: js,
             llfVertical: v,
             tlf: tlf,
-            tlfJunctorSwitch: js,      // channel identity preserved end to end
-            tlfVertical: tlfVertical,
-            channel: js,
+            tlfJunctorSwitch: js,     // same number at both ends (BSP 2.33)
+            tlfHorizontal: h,
+            half: half,
+            channel: js,              // the channel number
             state: IDLE,
             call: null
           });
@@ -1593,18 +1680,17 @@ text.hot   { fill: var(--signal); }
   }
 
   /* ------------------------------------------------------------------ *
-   * Trunk link frame terminals
+   * Trunk link frame outlets
    * ------------------------------------------------------------------ */
 
   /*
-   * Trunks, originating registers, and intraoffice trunks all terminate the
-   * same way: on a level of a trunk switch, at appearance A or B. To the
-   * fabric they are indistinguishable. Only the marker cares what is on the
-   * other end.
+   * "Trunks and originating registers are connected to the trunk switches"
+   * (BSP 2.25), sixteen to a switch across eight horizontals, two 3-wire
+   * circuits per 6-wire level at appearances A and B (BSP 2.30).
    *
-   * An intraoffice trunk takes TWO terminals, because an intraoffice call goes
-   * out across the fabric to the trunk and then back in across the fabric to
-   * the called line. It is the one call type that pays the fabric twice.
+   * Registers sit on trunk block 0 and there are at most ten to a frame
+   * (BSP 4.191) — a register is held only while someone dials, so a handful
+   * serves a whole frame.
    */
   function buildTerminals(office, cfg) {
     var terminals = [];
@@ -1621,18 +1707,24 @@ text.hot   { fill: var(--signal); }
       }
     }
 
-    var cursor = 0;
-    function take(kind, group) {
-      if (cursor >= slots.length) return null;
-      var s = slots[cursor++];
+    // Registers first, so they land on the low trunk switches of each frame.
+    var byFrame = [];
+    for (t = 0; t < cfg.trunkLinkFrames; t++) {
+      byFrame.push(slots.filter(function (s) { return s.tlf === t; }));
+    }
+    var cursor = byFrame.map(function () { return 0; });
+
+    function take(frame, kind, group) {
+      if (cursor[frame] >= byFrame[frame].length) return null;
+      var s = byFrame[frame][cursor[frame]++];
       var term = {
         id: terminals.length,
-        kind: kind,               // register | intraoffice | outgoing | incoming | spare
+        kind: kind,
         group: group || null,
         tlf: s.tlf,
         trunkSwitch: s.trunkSwitch,
         level: s.level,
-        appearance: s.appearance,
+        appearance: s.appearance === 0 ? 'A' : 'B',
         mate: null,
         state: IDLE,
         call: null
@@ -1641,20 +1733,32 @@ text.hot   { fill: var(--signal); }
       return term;
     }
 
-    var i;
-    // Originating registers came in groups of ten, one to each level.
-    for (i = 0; i < cfg.terminals.originatingRegisters; i++) {
-      take('register', 'OR ' + Math.floor(i / 10));
+    var i, frame;
+    for (frame = 0; frame < cfg.trunkLinkFrames; frame++) {
+      for (i = 0; i < cfg.terminals.originatingRegistersPerFrame; i++) {
+        take(frame, 'register', 'OR ' + frame + '-' + i);
+      }
     }
-    // Intraoffice trunks: two terminals, cross-linked as mates.
+
+    // Intraoffice trunks take two outlets apiece, deliberately on DIFFERENT
+    // trunk link frames where possible: the call has to cross the fabric
+    // twice and splitting the appearances spreads that load.
     for (i = 0; i < cfg.terminals.intraofficeTrunks; i++) {
-      var a = take('intraoffice', 'IT ' + i);
-      var b = take('intraoffice', 'IT ' + i);
+      var fa = i % cfg.trunkLinkFrames;
+      var fb = cfg.trunkLinkFrames > 1 ? (fa + 1) % cfg.trunkLinkFrames : fa;
+      var a = take(fa, 'intraoffice', 'IT ' + i);
+      var b = take(fb, 'intraoffice', 'IT ' + i);
       if (a && b) { a.mate = b.id; b.mate = a.id; a.side = 'A'; b.side = 'B'; }
     }
-    for (i = 0; i < cfg.terminals.outgoingTrunks; i++) take('outgoing', 'OG');
-    for (i = 0; i < cfg.terminals.incomingTrunks; i++) take('incoming', 'IC');
-    while (cursor < slots.length) take('spare', null);
+    for (i = 0; i < cfg.terminals.outgoingTrunks; i++) {
+      take(i % cfg.trunkLinkFrames, 'outgoing', 'OG');
+    }
+    for (i = 0; i < cfg.terminals.incomingTrunks; i++) {
+      take(i % cfg.trunkLinkFrames, 'incoming', 'IC');
+    }
+    for (frame = 0; frame < cfg.trunkLinkFrames; frame++) {
+      while (cursor[frame] < byFrame[frame].length) take(frame, 'spare', null);
+    }
 
     return terminals;
   }
@@ -1664,36 +1768,59 @@ text.hot   { fill: var(--signal); }
    * ------------------------------------------------------------------ */
 
   /*
-   * Line links: one per (line switch, level). A level is a single conductor
-   * running the width of the switch, so all twenty verticals on a line switch
-   * contend for the same ten line links.
+   * Line links. "There are ten line links serving each customer line on the
+   * line link frame distributed over the ten junctor switches." (BSP 2.33)
+   * One line link joins each (line switch, junctor switch) pair, so the frame
+   * has exactly 100 of them, and the line link's number on the line switch IS
+   * the channel number (BSP 2.35).
    *
-   * With twenty line switches but only ten junctor switches, two line switches
-   * share each junctor switch appearance -- switch N and switch N+10 both
-   * reach junctor switch J over the same appearance and cannot both use it.
-   * (Sources describe the split but not the exact multipling; this is our
-   * reading. See README.)
+   * The contention this creates is between the twenty-nine lines sharing a
+   * line switch: they have ten line links between them.
    */
-  function lineLinkIndex(cfg, lineSwitch, level) {
-    return lineSwitch * cfg.levelsPerSwitch + level;
+  function lineLinkIndex(cfg, lineSwitch, channel) {
+    return lineSwitch * cfg.junctorSwitchesPerLLF + channel;
   }
 
-  function trunkLinkIndex(cfg, trunkSwitch, vertical) {
-    return trunkSwitch * cfg.verticalsPerSwitch + vertical;
+  function isLineLinkIdle(office, llf, lineSwitch, channel, exempt) {
+    if (exempt && exempt.llf === llf &&
+        exempt.lineSwitch === lineSwitch && exempt.channel === channel) {
+      return true;
+    }
+    return !office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, channel)];
+  }
+
+  function holdLineLink(office, llf, lineSwitch, channel) {
+    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, channel)] = BUSY;
+  }
+
+  function releaseLineLink(office, llf, lineSwitch, channel) {
+    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, channel)] = IDLE;
   }
 
   /*
-   * A trunk switch vertical is a trunk link, and which junctor switch it
-   * reaches is wired: vertical v serves junctor switch (v mod 10). The two
-   * verticals v and v+10 are the A and B trunk links for that junctor switch,
-   * which is exactly why the marker has two trunk link choices per channel.
+   * Trunk links. "There are 20 trunk links serving each trunk on the trunk
+   * link frame distributed over the 10 junctor switches." (BSP 2.34) — two per
+   * junctor switch, one in the left half and one in the right.
+   *
+   * A trunk link is therefore named by the trunk switch it serves, the channel
+   * number (which is the trunk switch vertical number), and the half. Which
+   * half is not a free choice: it is fixed by the half the junctor landed on,
+   * because left only ever connects to left (BSP 2.27).
    */
-  function trunkLinksForChannel(cfg, channel) {
-    var out = [];
-    for (var half = 0; half < cfg.verticalsPerSwitch / cfg.junctorSwitchesPerTLF; half++) {
-      out.push(channel + half * cfg.junctorSwitchesPerTLF);
-    }
-    return out;
+  function trunkLinkIndex(cfg, trunkSwitch, channel, half) {
+    return (trunkSwitch * cfg.junctorSwitchesPerTLF + channel) * 2 + half;
+  }
+
+  function isTrunkLinkIdle(office, tlf, trunkSwitch, channel, half) {
+    return !office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, channel, half)];
+  }
+
+  function holdTrunkLink(office, tlf, trunkSwitch, channel, half) {
+    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, channel, half)] = BUSY;
+  }
+
+  function releaseTrunkLink(office, tlf, trunkSwitch, channel, half) {
+    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, channel, half)] = IDLE;
   }
 
   /* ------------------------------------------------------------------ *
@@ -1706,28 +1833,25 @@ text.hot   { fill: var(--signal); }
 
     var office = {
       cfg: cfg,
-      lines: null,
-      junctors: null,
-      terminals: null,
       lineLinkBusy: [],
       trunkLinkBusy: [],
       markers: [],
       calls: [],
       nextCallId: 1,
       clock: 0,
-      stats: { attempts: 0, completed: 0, blocked: 0, markerQueued: 0, reasons: {} }
+      // "A frame memory circuit records the number of the frame used on the
+      // last marker usage. On the next marker use, the marker will select a
+      // higher numbered frame." (BSP 4.192)
+      frameMemory: 0,
+      stats: { attempts: 0, completed: 0, blocked: 0, busy: 0, markerQueued: 0, reasons: {} }
     };
 
     var f, t;
     for (f = 0; f < cfg.lineLinkFrames; f++) {
-      office.lineLinkBusy.push(
-        new Uint8Array(cfg.lineSwitchesPerLLF * cfg.levelsPerSwitch)
-      );
+      office.lineLinkBusy.push(new Uint8Array(cfg.derived.lineLinksPerLLF));
     }
     for (t = 0; t < cfg.trunkLinkFrames; t++) {
-      office.trunkLinkBusy.push(
-        new Uint8Array(cfg.trunkSwitchesPerTLF * cfg.verticalsPerSwitch)
-      );
+      office.trunkLinkBusy.push(new Uint8Array(cfg.derived.trunkLinksPerTLF));
     }
 
     office.lines = buildLines(office, cfg, rnd);
@@ -1742,9 +1866,11 @@ text.hot   { fill: var(--signal); }
       };
     });
 
-    // Directory number -> line. This is the number group frame: in the real
-    // office it is a field of cross-connections, a translation table you could
-    // walk up to and rewire with a soldering iron.
+    /*
+     * The number group frame: a directory number in, a line equipment
+     * location out. In the real office this is a field of cross-connections,
+     * one frame per thousand numbers, wired by hand.
+     */
     office.numberGroups = {};
     office.lines.forEach(function (line) {
       var group = Math.floor(line.station / cfg.numberGroupSize);
@@ -1752,73 +1878,22 @@ text.hot   { fill: var(--signal); }
       office.numberGroups[group][line.station] = line.id;
     });
 
-    // Index for fast lookup by physical position.
-    office.lineAt = {};
-    office.lines.forEach(function (line) {
-      office.lineAt[line.llf + ':' + line.lineSwitch + ':' + line.vertical] = line.id;
+    // Junctors indexed by the group they belong to, which is the candidate
+    // list for every path hunt between that pair of frames.
+    office.junctorGroups = {};
+    office.junctors.forEach(function (j) {
+      var key = j.llf + ':' + j.tlf;
+      (office.junctorGroups[key] || (office.junctorGroups[key] = [])).push(j);
     });
 
     return office;
   }
 
   /* ------------------------------------------------------------------ *
-   * Occupancy helpers
-   * ------------------------------------------------------------------ */
-
-  /*
-   * `exempt` names one held line link that should be treated as idle.
-   *
-   * This exists for one specific moment in a call, and the Ed Bulletin spells
-   * it out: "the line link portion of the dialing channel may be reused as
-   * part of the originating channel". When the completing marker selects the
-   * originating channel, the dialing channel is still up -- but the marker is
-   * about to release it, and it knows that, so its own line link must not be
-   * allowed to block it. That is why the originating register stores the line
-   * link portion of the dialing channel and hands it back to the marker.
-   */
-  function isLineLinkIdle(office, llf, lineSwitch, level, exempt) {
-    var cfg = office.cfg;
-    var half = cfg.lineSwitchesPerLLF / 2;
-
-    function held(sw) {
-      if (exempt && exempt.llf === llf && exempt.lineSwitch === sw && exempt.level === level) {
-        return false;
-      }
-      return !!office.lineLinkBusy[llf][lineLinkIndex(cfg, sw, level)];
-    }
-
-    if (held(lineSwitch)) return false;
-    // The shared junctor switch appearance: switch N and N+10 collide.
-    var partner = lineSwitch < half ? lineSwitch + half : lineSwitch - half;
-    return !held(partner);
-  }
-
-  function holdLineLink(office, llf, lineSwitch, level) {
-    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, level)] = BUSY;
-  }
-
-  function releaseLineLink(office, llf, lineSwitch, level) {
-    office.lineLinkBusy[llf][lineLinkIndex(office.cfg, lineSwitch, level)] = IDLE;
-  }
-
-  function isTrunkLinkIdle(office, tlf, trunkSwitch, vertical) {
-    return !office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)];
-  }
-
-  function holdTrunkLink(office, tlf, trunkSwitch, vertical) {
-    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)] = BUSY;
-  }
-
-  function releaseTrunkLink(office, tlf, trunkSwitch, vertical) {
-    office.trunkLinkBusy[tlf][trunkLinkIndex(office.cfg, trunkSwitch, vertical)] = IDLE;
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Counters for the status rail
+   * Counters
    * ------------------------------------------------------------------ */
 
   function census(office) {
-    var cfg = office.cfg;
     var out = {
       junctorsBusy: 0, junctorsTotal: office.junctors.length,
       lineLinksBusy: 0, lineLinksTotal: 0,
@@ -1868,9 +1943,9 @@ text.hot   { fill: var(--signal); }
     IDLE: IDLE,
     BUSY: BUSY,
     build: build,
+    len: len,
     lineLinkIndex: lineLinkIndex,
     trunkLinkIndex: trunkLinkIndex,
-    trunkLinksForChannel: trunkLinksForChannel,
     isLineLinkIdle: isLineLinkIdle,
     holdLineLink: holdLineLink,
     releaseLineLink: releaseLineLink,
@@ -1885,20 +1960,20 @@ text.hot   { fill: var(--signal); }
 /*
  * No. 5 Crossbar — the marker.
  *
- * The marker is the reason crossbar beat step-by-step. A step office walks the
- * dialled digits straight into the mechanism, committing to each link before it
- * knows whether the next one is free; if it walks into a dead end, the call
- * fails even though a perfectly good path existed one selector over.
+ * A step-by-step office walks the dialled digits straight into the mechanism,
+ * committing to each link before it knows whether the next one is free. Walk
+ * into a dead end and the call fails, even though a perfectly good path
+ * existed one selector over.
  *
- * The marker does the opposite. It looks at EVERY candidate path at once --
- * line link, junctor, and trunk link tested together, in parallel, by relay
- * logic -- and only then closes one. This is conditional selection, and this
- * file is where it lives.
+ * The marker does the opposite, and the BSP says exactly how:
  *
- * The marker is also the most expensive thing in the office, so it is shared:
- * a handful of them serve twenty thousand numbers. A marker is seized, works
- * for well under a second, and drops out. Nothing about a marker stays with a
- * call once the path is closed. The crosspoints hold themselves.
+ *   "An idle channel is selected by testing the 10 channels at the same
+ *    time... Additional tests are required if an idle channel is not found
+ *    when the first 10 channels are tested."                      (BSP 2.34)
+ *
+ * Ten at a time, in parallel, by relay logic — and because a channel is a
+ * whole path, testing a channel tests its line link, its junctor and its
+ * trunk link together. That is conditional selection.
  */
 (function (XB) {
   'use strict';
@@ -1910,203 +1985,180 @@ text.hot   { fill: var(--signal); }
    * ------------------------------------------------------------------ */
 
   /*
-   * Enumerate every path from a line to one terminal, marking each link idle
-   * or busy. The UI draws this whole set -- that picture, all candidates lit
-   * at once with the busy ones dropping out, IS conditional selection, and it
-   * is the thing worth showing.
+   * Every channel between a line and one outlet, each marked idle or busy.
    *
-   * Candidate count per terminal:
-   *   10 channels x 5 junctors in the group x 2 trunk link appearances = 100
+   * A channel IS a junctor: its junctor switch number is the channel number,
+   * which names the line link on the calling line's line switch and the trunk
+   * link on the outlet's trunk switch. Nothing else is left to choose — which
+   * is why this returns one entry per junctor in the group, not a product of
+   * independent choices.
    */
-  function enumeratePaths(office, line, terminal, exemptLineLink) {
-    var cfg = office.cfg;
-    var candidates = [];
+  function enumerateChannels(office, line, terminal, exemptLineLink) {
+    var group = office.junctorGroups[line.llf + ':' + terminal.tlf] || [];
+    var channels = [];
 
-    for (var channel = 0; channel < cfg.derived.channels; channel++) {
-      // Link 1 -- the line link. The line's switch is fixed; the level is the
-      // marker's choice, and the level IS the channel.
+    for (var i = 0; i < group.length; i++) {
+      var junctor = group[i];
+      var c = junctor.channel;
+
+      // Link 1 — the line link: horizontal c of this line's line switch.
       var lineLinkIdle = Fabric.isLineLinkIdle(
-        office, line.llf, line.lineSwitch, channel, exemptLineLink
+        office, line.llf, line.lineSwitch, c, exemptLineLink
+      );
+      // Link 2 — the junctor itself.
+      var junctorIdle = !junctor.state;
+      // Link 3 — the trunk link: vertical c of the outlet's trunk switch, in
+      // the same half the junctor landed on. Left connects only to left.
+      var trunkLinkIdle = Fabric.isTrunkLinkIdle(
+        office, terminal.tlf, terminal.trunkSwitch, c, junctor.half
       );
 
-      // Link 2 -- the junctor. Pre-wired: only junctors that leave this line
-      // link frame on this channel and land on the right trunk link frame are
-      // even in the running.
-      var junctorChoices = [];
-      for (var j = 0; j < office.junctors.length; j++) {
-        var junctor = office.junctors[j];
-        if (junctor.llf !== line.llf) continue;
-        if (junctor.channel !== channel) continue;
-        if (junctor.tlf !== terminal.tlf) continue;
-        junctorChoices.push(junctor);
-      }
+      channels.push({
+        channel: c,
+        junctorId: junctor.id,
+        half: junctor.half,
+        lineLink: {
+          llf: line.llf, lineSwitch: line.lineSwitch, channel: c,
+          idle: lineLinkIdle
+        },
+        junctor: { id: junctor.id, idle: junctorIdle },
+        trunkLink: {
+          tlf: terminal.tlf, trunkSwitch: terminal.trunkSwitch,
+          channel: c, half: junctor.half,
+          idle: trunkLinkIdle
+        },
+        terminalId: terminal.id,
+        idle: lineLinkIdle && junctorIdle && trunkLinkIdle
+      });
+    }
+    return channels;
+  }
 
-      // Link 3 -- the trunk link. Two verticals on the terminal's trunk
-      // switch reach this channel's junctor switch: appearances A and B.
-      var trunkLinkChoices = Fabric.trunkLinksForChannel(cfg, channel);
+  /*
+   * Choose a channel, ten at a time.
+   *
+   * The marker tests a batch of ten simultaneously; if none of those ten is
+   * idle it tests the next ten. We report how many rounds it took, because
+   * that is the difference between a quiet office and a loaded one and it is
+   * visible nowhere else.
+   */
+  function selectChannel(office, channels, rotation) {
+    var perTest = office.cfg.derived.channelsPerTest;
+    var order = channels.slice();
 
-      for (var a = 0; a < junctorChoices.length; a++) {
-        for (var b = 0; b < trunkLinkChoices.length; b++) {
-          var jn = junctorChoices[a];
-          var tlVertical = trunkLinkChoices[b];
-          var trunkLinkIdle = Fabric.isTrunkLinkIdle(
-            office, terminal.tlf, terminal.trunkSwitch, tlVertical
-          );
-          var junctorIdle = !jn.state;
+    // The preference chain is fixed but the point of entry rotates, so load
+    // spreads instead of piling onto channel 0 (BSP 4.187).
+    var start = rotation % (order.length || 1);
+    order = order.slice(start).concat(order.slice(0, start));
 
-          candidates.push({
-            channel: channel,
-            lineLink: {
-              llf: line.llf, lineSwitch: line.lineSwitch, level: channel,
-              idle: lineLinkIdle
-            },
-            junctor: { id: jn.id, idle: junctorIdle },
-            trunkLink: {
-              tlf: terminal.tlf, trunkSwitch: terminal.trunkSwitch,
-              vertical: tlVertical, appearance: b === 0 ? 'A' : 'B',
-              idle: trunkLinkIdle
-            },
-            terminalId: terminal.id,
-            usable: lineLinkIdle && junctorIdle && trunkLinkIdle
-          });
+    for (var round = 0; round * perTest < order.length; round++) {
+      var batch = order.slice(round * perTest, (round + 1) * perTest);
+      for (var i = 0; i < batch.length; i++) {
+        if (batch[i].idle) {
+          return { chosen: batch[i], rounds: round + 1, tested: round * perTest + batch.length };
         }
       }
     }
-    return candidates;
+    return { chosen: null, rounds: Math.ceil(order.length / perTest), tested: order.length };
   }
 
   /*
-   * Choose among the usable candidates.
+   * Hunt from a line to a group of outlets — any idle originating register,
+   * any idle intraoffice trunk.
    *
-   * Real markers hunted in a fixed preference order but staggered where they
-   * started, so load spread across the channels instead of piling onto
-   * channel 0 and wearing out one set of crosspoints. We rotate the start the
-   * same way.
-   */
-  function selectPath(candidates, rotation, preferLineLink) {
-    var usable = candidates.filter(function (c) { return c.usable; });
-    if (!usable.length) return null;
-
-    var channels = XB.config.derived.channels;
-    var start = rotation % channels;
-
-    /*
-     * `preferLineLink` puts the line link the call is already holding at the
-     * front of the preference order. This is the reuse the Ed Bulletin
-     * describes -- "the line link portion of the dialing channel may be reused
-     * as part of the originating channel" -- and it is the reason the
-     * originating register stores that line link and hands it back.
-     *
-     * The bulletin says "may", not "will", so treating it as a preference is
-     * our reading; see README. Without it the behaviour is unreachable, since
-     * the rotating preference order would only land on the same line link by
-     * coincidence.
-     */
-    function reuses(c) {
-      return preferLineLink &&
-        c.lineLink.lineSwitch === preferLineLink.lineSwitch &&
-        c.lineLink.level === preferLineLink.level ? 0 : 1;
-    }
-
-    usable.sort(function (x, y) {
-      var xr = reuses(x), yr = reuses(y);
-      if (xr !== yr) return xr - yr;
-      var xc = (x.channel - start + channels) % channels;
-      var yc = (y.channel - start + channels) % channels;
-      if (xc !== yc) return xc - yc;
-      if (x.junctor.id !== y.junctor.id) return x.junctor.id - y.junctor.id;
-      return x.trunkLink.vertical - y.trunkLink.vertical;
-    });
-    return usable[0];
-  }
-
-  /*
-   * Hunt from a line to a whole group of terminals -- "any idle originating
-   * register", "any idle intraoffice trunk", "any trunk in the Philadelphia
-   * group".
-   *
-   * The trunk and the path are chosen together, not one then the other. A
-   * terminal that is idle but unreachable is no good to anybody, and the
-   * marker knows that before it commits to either.
+   * "the marker seizes a trunk link frame on which there is at least one idle
+   * circuit" (BSP 4.191), and it takes the frames in numerical order from a
+   * frame memory circuit rather than rotating them (BSP 4.192). So the frame
+   * is chosen first, and the channel hunt happens within it.
    */
   function huntToGroup(office, line, filter, rotation, exemptLineLink) {
-    var pool = office.terminals.filter(function (t) {
-      return !t.state && filter(t);
-    });
-
+    var cfg = office.cfg;
     var result = {
-      found: null,
-      terminalsTried: 0,
-      terminalsIdle: pool.length,
-      candidates: [],
-      failure: null
+      found: null, channels: [], rounds: 0, tested: 0,
+      framesTried: 0, terminalsIdle: 0, failure: null
     };
 
-    if (!pool.length) {
-      result.failure = 'no-idle-terminal';
-      return result;
+    var pool = office.terminals.filter(function (t) { return !t.state && filter(t); });
+    result.terminalsIdle = pool.length;
+    if (!pool.length) { result.failure = 'no-idle-terminal'; return result; }
+
+    // Frames in ascending order, starting above the last frame used.
+    var frames = [];
+    for (var n = 0; n < cfg.trunkLinkFrames; n++) {
+      frames.push((office.frameMemory + 1 + n) % cfg.trunkLinkFrames);
     }
 
-    // Stagger which terminal we look at first, same reasoning as the channels.
-    var offset = rotation % pool.length;
-    for (var i = 0; i < pool.length; i++) {
-      var terminal = pool[(i + offset) % pool.length];
-      var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
-      result.terminalsTried++;
+    for (var fi = 0; fi < frames.length; fi++) {
+      var frame = frames[fi];
+      var onFrame = pool.filter(function (t) { return t.tlf === frame; });
+      if (!onFrame.length) continue;
+      result.framesTried++;
 
-      var chosen = selectPath(candidates, rotation);
-      if (chosen) {
-        result.found = { terminal: terminal, path: chosen };
-        result.candidates = candidates;
-        return result;
+      // Rotating preference picks which idle circuit on the frame (BSP 4.191).
+      var offset = rotation % onFrame.length;
+      for (var i = 0; i < onFrame.length; i++) {
+        var terminal = onFrame[(i + offset) % onFrame.length];
+        var channels = enumerateChannels(office, line, terminal, exemptLineLink);
+        var pick = selectChannel(office, channels, rotation);
+
+        if (pick.chosen) {
+          office.frameMemory = frame;
+          result.found = { terminal: terminal, path: pick.chosen };
+          result.channels = channels;
+          result.rounds = pick.rounds;
+          result.tested = pick.tested;
+          return result;
+        }
+        if (!result.channels.length) {
+          result.channels = channels;
+          result.rounds = pick.rounds;
+          result.tested = pick.tested;
+        }
       }
-      // Keep the first terminal's candidate set for display, so a blocked
-      // call can still show what the marker was looking at.
-      if (!result.candidates.length) result.candidates = candidates;
     }
 
     result.failure = 'no-idle-path';
     return result;
   }
 
-  /* Hunt from a line to one specific terminal -- a called line's own path. */
+  /* Hunt from a line to one named outlet — a called line's own path. */
   function huntToTerminal(office, line, terminal, rotation, exemptLineLink) {
-    var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
-    var chosen = selectPath(candidates, rotation, exemptLineLink);
+    var channels = enumerateChannels(office, line, terminal, exemptLineLink);
+    var pick = selectChannel(office, channels, rotation);
     return {
-      found: chosen ? { terminal: terminal, path: chosen } : null,
-      candidates: candidates,
-      terminalsTried: 1,
+      found: pick.chosen ? { terminal: terminal, path: pick.chosen } : null,
+      channels: channels,
+      rounds: pick.rounds,
+      tested: pick.tested,
+      framesTried: 1,
       terminalsIdle: terminal.state ? 0 : 1,
-      failure: chosen ? null : (terminal.state ? 'terminal-busy' : 'no-idle-path')
+      failure: pick.chosen ? null : (terminal.state ? 'terminal-busy' : 'no-idle-path')
     };
   }
 
   /* ------------------------------------------------------------------ *
-   * Closing and releasing a path
+   * Closing and releasing a channel
    * ------------------------------------------------------------------ */
 
   /*
-   * Close the crosspoints. Each of the four switches gets a select magnet
-   * operated, then the hold magnet on the chosen vertical, then the select
-   * magnet releases and the bar springs back -- free for the next call while
-   * this one stays held.
-   *
-   * The returned record is what the call carries around: it is exactly what
-   * has to be handed back when the call ends.
+   * Close the crosspoints. On each switch a select magnet operates, then the
+   * hold magnet on the chosen vertical, then the select magnet releases and
+   * the bar springs back — free for the next call while this one stays held.
    */
   function closePath(office, line, path, terminal) {
-    Fabric.holdLineLink(office, path.lineLink.llf, path.lineLink.lineSwitch, path.lineLink.level);
-    Fabric.holdTrunkLink(office, path.trunkLink.tlf, path.trunkLink.trunkSwitch, path.trunkLink.vertical);
-    office.junctors[path.junctor.id].state = Fabric.BUSY;
+    Fabric.holdLineLink(office, path.lineLink.llf, path.lineLink.lineSwitch, path.channel);
+    Fabric.holdTrunkLink(office, path.trunkLink.tlf, path.trunkLink.trunkSwitch,
+                         path.channel, path.half);
+    office.junctors[path.junctorId].state = Fabric.BUSY;
     terminal.state = Fabric.BUSY;
 
     return {
       lineId: line.id,
       terminalId: terminal.id,
       channel: path.channel,
+      half: path.half,
       lineLink: path.lineLink,
-      junctorId: path.junctor.id,
+      junctorId: path.junctorId,
       trunkLink: path.trunkLink,
       crosspoints: crosspointsFor(office, line, path, terminal)
     };
@@ -2114,8 +2166,9 @@ text.hot   { fill: var(--signal); }
 
   function releasePath(office, held) {
     if (!held) return;
-    Fabric.releaseLineLink(office, held.lineLink.llf, held.lineLink.lineSwitch, held.lineLink.level);
-    Fabric.releaseTrunkLink(office, held.trunkLink.tlf, held.trunkLink.trunkSwitch, held.trunkLink.vertical);
+    Fabric.releaseLineLink(office, held.lineLink.llf, held.lineLink.lineSwitch, held.channel);
+    Fabric.releaseTrunkLink(office, held.trunkLink.tlf, held.trunkLink.trunkSwitch,
+                            held.channel, held.half);
     var junctor = office.junctors[held.junctorId];
     if (junctor) { junctor.state = Fabric.IDLE; junctor.call = null; }
     var terminal = office.terminals[held.terminalId];
@@ -2123,49 +2176,32 @@ text.hot   { fill: var(--signal); }
   }
 
   /*
-   * The four crosspoints a path actually closes, in the order the marker
-   * operates them. Each one names the select bar that tilts the finger and the
-   * vertical whose hold magnet traps it.
+   * The four crosspoints a channel closes, in the order the marker operates
+   * them, each naming the select bar that tilts the finger and the vertical
+   * whose hold magnet traps it.
    */
   function crosspointsFor(office, line, path, terminal) {
-    var junctor = office.junctors[path.junctor.id];
+    var junctor = office.junctors[path.junctorId];
+    function bar(h) { return { selectBar: Math.floor(h / 2), selectDirection: h % 2 ? 'down' : 'up' }; }
+
     return [
-      {
-        stage: 'line switch',
-        frame: 'LLF ' + line.llf,
-        sw: line.lineSwitch,
-        level: path.lineLink.level,
-        vertical: line.vertical,
-        selectBar: Math.floor(path.lineLink.level / 2),
-        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'junctor switch',
-        frame: 'LLF ' + line.llf,
-        sw: junctor.llfJunctorSwitch,
-        level: path.lineLink.level,
-        vertical: junctor.llfVertical,
-        selectBar: Math.floor(path.lineLink.level / 2),
-        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'junctor switch',
-        frame: 'TLF ' + terminal.tlf,
-        sw: junctor.tlfJunctorSwitch,
-        level: terminal.trunkSwitch,
-        vertical: junctor.tlfVertical,
-        selectBar: Math.floor(terminal.trunkSwitch / 2),
-        selectDirection: terminal.trunkSwitch % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'trunk switch',
-        frame: 'TLF ' + terminal.tlf,
-        sw: terminal.trunkSwitch,
-        level: terminal.level,
-        vertical: path.trunkLink.vertical,
-        selectBar: Math.floor(terminal.level / 2),
-        selectDirection: terminal.level % 2 ? 'down' : 'up'
-      }
+      Object.assign({
+        stage: 'line switch', frame: 'LLF ' + line.llf,
+        sw: line.lineSwitch, horizontal: path.channel, vertical: line.vertical
+      }, bar(path.channel)),
+      Object.assign({
+        stage: 'junctor switch', frame: 'LLF ' + line.llf,
+        sw: junctor.llfJunctorSwitch, horizontal: line.lineSwitch, vertical: junctor.llfVertical
+      }, bar(line.lineSwitch)),
+      Object.assign({
+        stage: 'junctor switch', frame: 'TLF ' + terminal.tlf,
+        sw: junctor.tlfJunctorSwitch, horizontal: junctor.tlfHorizontal,
+        vertical: terminal.trunkSwitch
+      }, bar(junctor.tlfHorizontal)),
+      Object.assign({
+        stage: 'trunk switch', frame: 'TLF ' + terminal.tlf,
+        sw: terminal.trunkSwitch, horizontal: terminal.level, vertical: path.channel
+      }, bar(terminal.level))
     ];
   }
 
@@ -2173,13 +2209,6 @@ text.hot   { fill: var(--signal); }
    * Number group translation
    * ------------------------------------------------------------------ */
 
-  /*
-   * The number group frame. A directory number goes in, a line equipment
-   * location comes out. In the real office this is not software and not even
-   * logic -- it is a field of cross-connections, one per thousand numbers,
-   * that an installer wired by hand. Moving a subscriber's number to a
-   * different pair of terminals meant physically moving a wire.
-   */
   function translate(office, station) {
     var group = Math.floor(station / office.cfg.numberGroupSize);
     var table = office.numberGroups[group];
@@ -2195,8 +2224,8 @@ text.hot   { fill: var(--signal); }
       len: {
         llf: line.llf,
         lineSwitch: line.lineSwitch,
-        vertical: line.vertical,
-        bay: line.bay
+        verticalGroup: line.verticalGroup,
+        verticalFile: line.verticalFile
       },
       cos: line.cos
     };
@@ -2208,12 +2237,10 @@ text.hot   { fill: var(--signal); }
 
   function seizeMarker(office, kind) {
     var i, m;
-    // A marker of the right specialty first.
     for (i = 0; i < office.markers.length; i++) {
       m = office.markers[i];
       if (!m.state && m.kind === kind) return m;
     }
-    // Combined markers will take any job.
     for (i = 0; i < office.markers.length; i++) {
       m = office.markers[i];
       if (!m.state && m.kind === 'combined') return m;
@@ -2236,8 +2263,8 @@ text.hot   { fill: var(--signal); }
   }
 
   XB.Marker = {
-    enumeratePaths: enumeratePaths,
-    selectPath: selectPath,
+    enumerateChannels: enumerateChannels,
+    selectChannel: selectChannel,
     huntToGroup: huntToGroup,
     huntToTerminal: huntToTerminal,
     closePath: closePath,
@@ -2351,8 +2378,7 @@ text.hot   { fill: var(--signal); }
         call.markerId = dtm.index;
         setState(office, call, 'dtm-working', T.markerDialToneJob);
         log(office, call,
-          dtm.id + ' seized — identifies calling line at LLF ' + callingLine.llf +
-          ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical +
+          dtm.id + ' seized — identifies calling line at ' + Fabric.len(callingLine) +
           ', class ' + callingLine.cos, 'marker');
         break;
       }
@@ -2378,14 +2404,13 @@ text.hot   { fill: var(--signal); }
           office, callingLine, hunt.found.path, hunt.found.terminal
         );
         office.terminals[hunt.found.terminal.id].call = call.id;
-        office.junctors[hunt.found.path.junctor.id].call = call.id;
+        office.junctors[hunt.found.path.junctorId].call = call.id;
 
         log(office, call,
-          'Sketch 5 — dialing channel closed on channel ' + hunt.found.path.channel +
-          ': line link L' + hunt.found.path.lineLink.level +
-          ', junctor ' + hunt.found.path.junctor.id +
-          ', trunk link ' + hunt.found.path.trunkLink.appearance +
-          ' to ' + hunt.found.terminal.group, 'path');
+          'Sketch 5 — dialing channel ' + hunt.found.path.channel + ' closed to ' +
+          hunt.found.terminal.group + ' (junctor ' + hunt.found.path.junctorId +
+          ', ' + (hunt.found.path.half ? 'right' : 'left') + ' half) — found in ' +
+          hunt.rounds + (hunt.rounds === 1 ? ' test of ten' : ' tests of ten'), 'path');
 
         releaseMarkerFor(office, call);
         log(office, call, 'Marker releases. Dial tone.', 'marker');
@@ -2400,7 +2425,7 @@ text.hot   { fill: var(--signal); }
         if (!call.calledStation) {
           call.calledStation = pickCalledStation(office, call, rnd);
         }
-        setState(office, call, 'dialing', T.interdigit);
+        setState(office, call, 'dialing', T.dialingPeriod);
         log(office, call, 'Subscriber dials ' + call.calledStation +
           ' — originating register stores the digits', 'dial');
         break;
@@ -2439,9 +2464,8 @@ text.hot   { fill: var(--signal); }
         }
 
         log(office, call, 'Number group frame ' + translation.group +
-          ' translates ' + call.calledStation + ' to LLF ' + translation.len.llf +
-          ', line switch ' + translation.len.lineSwitch +
-          ', vertical ' + translation.len.vertical, 'translate');
+          ' translates ' + call.calledStation + ' to ' +
+          Fabric.len(office.lines[translation.lineId]), 'translate');
 
         call.calledLineId = translation.lineId;
         var calledLine = office.lines[call.calledLineId];
@@ -2480,7 +2504,11 @@ text.hot   { fill: var(--signal); }
         // release it, so it must not block the originating channel -- the
         // bulletin notes it may be reused as part of that channel, which is
         // exactly why the register stored it and handed it back.
-        var reusable = dialing ? dialing.lineLink : null;
+        var reusable = dialing ? {
+          llf: dialing.lineLink.llf,
+          lineSwitch: dialing.lineLink.lineSwitch,
+          channel: dialing.channel
+        } : null;
 
         /*
          * Sketch 8 and 9: check all trunk link frames for idle intraoffice
@@ -2540,7 +2568,7 @@ text.hot   { fill: var(--signal); }
           office, called, choice.terminating.found.path, trunkB
         );
         trunkB.call = call.id;
-        office.junctors[choice.terminating.found.path.junctor.id].call = call.id;
+        office.junctors[choice.terminating.found.path.junctorId].call = call.id;
         log(office, call, 'Sketch 11 — terminating channel closed from ' +
           trunkA.group + ' to ' + called.dn + ' on channel ' +
           choice.terminating.found.path.channel +
@@ -2548,7 +2576,7 @@ text.hot   { fill: var(--signal); }
 
         // Sketch 12: the call-back. Select, then release, then close.
         var reused = reusable &&
-          choice.originating.found.path.lineLink.level === reusable.level &&
+          choice.originating.found.path.channel === reusable.channel &&
           choice.originating.found.path.lineLink.lineSwitch === reusable.lineSwitch;
 
         if (dialing) {
@@ -2566,7 +2594,7 @@ text.hot   { fill: var(--signal); }
           office, callingLine, choice.originating.found.path, trunkA
         );
         trunkA.call = call.id;
-        office.junctors[choice.originating.found.path.junctor.id].call = call.id;
+        office.junctors[choice.originating.found.path.junctorId].call = call.id;
         log(office, call, 'Sketch 12 — originating channel closed from ' +
           callingLine.dn + ' to ' + trunkA.group + ' on channel ' +
           choice.originating.found.path.channel, 'path');
@@ -2637,12 +2665,21 @@ text.hot   { fill: var(--signal); }
    * hide the one thing the path hunt exists to prevent.
    */
   function fail(office, call, reason, key) {
-    call.outcome = 'blocked';
+    key = key || 'other';
     call.failureReason = reason;
-    call.failureKey = key || 'other';
-    office.stats.blocked++;
-    office.stats.reasons[call.failureKey] = (office.stats.reasons[call.failureKey] || 0) + 1;
-    log(office, call, reason, 'blocked');
+    call.failureKey = key;
+    /*
+     * A called line that is busy, or a number that was never assigned, is the
+     * office working correctly -- the caller gets busy tone or intercept and
+     * the equipment did its job. Counting those as blocked calls would hide
+     * the number that matters, which is how often the office could not carry
+     * a call it should have carried.
+     */
+    var expected = (key === 'called-busy' || key === 'vacant');
+    call.outcome = expected ? 'busy' : 'blocked';
+    if (expected) office.stats.busy++; else office.stats.blocked++;
+    office.stats.reasons[key] = (office.stats.reasons[key] || 0) + 1;
+    log(office, call, reason, expected ? 'busy' : 'blocked');
     setState(office, call, 'failed', 2500);
   }
 
@@ -3294,14 +3331,21 @@ text.hot   { fill: var(--signal); }
 
 /* ===== src/ui/hunt.js ===== */
 /*
- * Sheet 5 — the path hunt, drawn as a channel ladder.
+ * The path hunt, drawn as a channel ladder.
  *
- * Ten channels, one per row, each showing its three links laid out in the
- * order the call crosses them. Every candidate path in the office is on this
- * one picture at the same time, which is the point: the marker is not walking
- * this list. It is looking at all of it at once and then closing one path.
+ * Ten rows, one per channel NUMBER. On each row sits the line link that
+ * number names on the calling line's line switch, and the five channels that
+ * share the number — each one a junctor paired with the trunk link its wiring
+ * implies.
  *
- * 10 channels x 5 junctors in the group x 2 trunk link appearances = 100.
+ * So a row is not a list of independent choices. The line link is common to
+ * all five channels in it; pick any of them and the trunk link comes with it.
+ * That is why the whole picture fits on one screen: 50 channels, every one of
+ * them a complete path from the line to the outlet.
+ *
+ * The marker tests ten at a time (BSP 2.34), which the shading shows: the
+ * channels in the round that found a path are drawn at full strength, the
+ * rounds the marker never needed are dimmed.
  */
 (function (XB) {
   'use strict';
@@ -3309,225 +3353,168 @@ text.hot   { fill: var(--signal); }
   var d = XB.dom;
   var svg = d.svg;
 
-  var ROW_H = 30, HEAD_H = 52;
-  var X_CH = 4, X_LL = 62, W_LL = 74;
-  var X_JCT = 168, W_JCT = 26, GAP_JCT = 6;
-  var X_TL = 352, W_TL = 34, GAP_TL = 10;
-  var X_CNT = 458;   // clear of the traced path, which ends at 442
-  var WIDTH = 500;
+  var ROW_H = 30, HEAD_H = 54;
+  var X_CH = 4, X_LL = 54, W_LL = 68;
+  var X_GRP = 146, W_CELL = 15, GAP_CELL = 3, GAP_GRP = 10;
+  var GRP_W = W_CELL * 2 + GAP_CELL;              // junctor + trunk link
+  var PER_ROW = 5;
+  var X_CNT = X_GRP + PER_ROW * (GRP_W + GAP_GRP) + 6;
+  var WIDTH = X_CNT + 46;
 
   function channelLadder(mount) {
     var rows = [];
     var root = svg('svg', {
-      viewBox: '0 0 ' + WIDTH + ' ' + (HEAD_H + ROW_H * 10 + 16),
+      viewBox: '0 0 ' + WIDTH + ' ' + (HEAD_H + ROW_H * 10 + 18),
       role: 'img',
-      'aria-label': 'Path hunt ladder: ten channels, each showing its line link, junctors and trunk links'
+      'aria-label': 'Path hunt ladder: ten channel numbers, each with its line link and five channels'
     });
 
-    // --- column headings --------------------------------------------------
     root.appendChild(svg('text', { x: X_CH, y: 16, class: 'lbl', text: 'CH' }));
     root.appendChild(svg('text', { x: X_LL, y: 16, class: 'lbl', text: 'LINE LINK' }));
-    root.appendChild(svg('text', { x: X_JCT, y: 16, class: 'lbl', text: 'JUNCTORS TO FRAME' }));
-    root.appendChild(svg('text', { x: X_TL, y: 16, class: 'lbl', text: 'TRUNK LINK' }));
-    root.appendChild(svg('text', { x: X_CNT, y: 16, class: 'lbl', text: 'PATHS' }));
+    root.appendChild(svg('text', { x: X_GRP, y: 16, class: 'lbl', text: 'FIVE CHANNELS ON THIS NUMBER' }));
+    root.appendChild(svg('text', { x: X_CNT, y: 16, class: 'lbl', text: 'IDLE' }));
 
-    root.appendChild(svg('text', { x: X_LL, y: 30, text: 'LINE SW LEVEL' }));
-    root.appendChild(svg('text', { x: X_JCT, y: 30, text: 'PRE-WIRED, 5 PER CHANNEL' }));
-    root.appendChild(svg('text', { x: X_TL, y: 30, text: 'A / B' }));
+    root.appendChild(svg('text', { x: X_LL, y: 30, text: 'LINE SW HORIZ' }));
+    root.appendChild(svg('text', { x: X_GRP, y: 30, text: 'JUNCTOR · TRUNK LINK' }));
 
-    root.appendChild(svg('path', {
-      d: 'M0 ' + (HEAD_H - 12) + ' H' + WIDTH, class: 'svg-rule'
-    }));
+    root.appendChild(svg('path', { d: 'M0 ' + (HEAD_H - 12) + ' H' + WIDTH, class: 'svg-rule' }));
 
-    // --- rows -------------------------------------------------------------
-    for (var ch = 0; ch < 10; ch++) {
-      rows.push(buildRow(root, ch));
-    }
+    for (var ch = 0; ch < 10; ch++) rows.push(buildRow(root, ch));
 
-    var summary = svg('text', { x: 0, y: HEAD_H + ROW_H * 10 + 10, class: 'lbl-b', text: '' });
-    summary.setAttribute('font-size', '11');
+    var summary = svg('text', { x: 0, y: HEAD_H + ROW_H * 10 + 12, class: 'lbl-b', text: '' });
+    summary.setAttribute('font-size', '10');
     root.appendChild(summary);
 
     d.mount(mount, root);
 
     function buildRow(parent, ch) {
-      var y = HEAD_H + ch * ROW_H;
-      var mid = y + ROW_H / 2 - 6;
+      var mid = HEAD_H + ch * ROW_H + ROW_H / 2 - 6;
       var g = svg('g', null);
 
-      var label = svg('text', { x: X_CH, y: mid + 4, class: 'lbl', text: String(ch) });
-      g.appendChild(label);
-
-      // hairline showing the run of the path across the row
-      var spine = svg('path', {
-        d: 'M' + X_LL + ' ' + mid + ' H' + (X_TL + W_TL * 2 + GAP_TL),
-        class: 'svg-soft'
-      });
-      g.appendChild(spine);
+      g.appendChild(svg('text', { x: X_CH, y: mid + 4, class: 'lbl', text: String(ch) }));
+      g.appendChild(svg('path', {
+        d: 'M' + X_LL + ' ' + mid + ' H' + (X_CNT - 10), class: 'svg-soft'
+      }));
 
       var lineLink = cell(X_LL, mid - 8, W_LL, 16);
       g.appendChild(lineLink);
 
-      var junctors = [];
-      for (var j = 0; j < 5; j++) {
-        var c = cell(X_JCT + j * (W_JCT + GAP_JCT), mid - 8, W_JCT, 16);
-        junctors.push(c);
-        g.appendChild(c);
-      }
-
-      var trunkLinks = [];
-      for (var t = 0; t < 2; t++) {
-        var c2 = cell(X_TL + t * (W_TL + GAP_TL), mid - 8, W_TL, 16);
-        trunkLinks.push(c2);
-        g.appendChild(c2);
+      var groups = [];
+      for (var i = 0; i < PER_ROW; i++) {
+        var gx = X_GRP + i * (GRP_W + GAP_GRP);
+        var junctor = cell(gx, mid - 8, W_CELL, 16);
+        var trunk = cell(gx + W_CELL + GAP_CELL, mid - 8, W_CELL, 16);
+        g.appendChild(junctor);
+        g.appendChild(trunk);
+        groups.push({ junctor: junctor, trunk: trunk, x: gx });
       }
 
       var count = svg('text', { x: X_CNT, y: mid + 4, text: '' });
       g.appendChild(count);
 
-      // the chosen path, traced over the top
       var trace = svg('path', { d: '', class: 'wire--live', opacity: 0 });
       trace.style.transition = 'opacity 260ms ease';
       g.appendChild(trace);
 
       parent.appendChild(g);
-      return {
-        ch: ch, y: mid, group: g, label: label, spine: spine,
-        lineLink: lineLink, junctors: junctors, trunkLinks: trunkLinks,
-        count: count, trace: trace
-      };
+      return { ch: ch, y: mid, group: g, lineLink: lineLink, groups: groups, count: count, trace: trace };
     }
 
     function cell(x, y, w, h) {
       var r = svg('rect', { x: x, y: y, width: w, height: h, rx: 2, class: 'xpt' });
-      r.style.transition = 'fill 220ms ease, stroke 220ms ease';
+      r.style.transition = 'fill 220ms ease, stroke 220ms ease, opacity 220ms ease';
       return r;
     }
 
-    /*
-     * Set fill via inline style, not the fill attribute: the .xpt class rule
-     * would win over a presentation attribute and the cell would never change
-     * colour at all.
-     */
+    /* Inline style, not the fill attribute: the .xpt class rule would win. */
     function paint(node, state) {
-      if (state === 'busy') {
-        node.style.fill = 'var(--busy)';
-        node.style.stroke = 'none';
-      } else if (state === 'chosen') {
-        node.style.fill = 'var(--signal)';
-        node.style.stroke = 'none';
-      } else {
-        node.style.fill = 'var(--cell-idle)';
-        node.style.stroke = 'var(--rule-soft)';
-      }
+      if (state === 'busy') { node.style.fill = 'var(--busy)'; node.style.stroke = 'none'; }
+      else if (state === 'chosen') { node.style.fill = 'var(--signal)'; node.style.stroke = 'none'; }
+      else { node.style.fill = 'var(--cell-idle)'; node.style.stroke = 'var(--rule-soft)'; }
     }
 
-    /*
-     * Group the flat candidate list back into the ten channels, so each row
-     * can show the state of the actual links rather than of combinations.
-     */
-    function digest(candidates) {
-      var byChannel = {};
-      candidates.forEach(function (c) {
-        var row = byChannel[c.channel] || (byChannel[c.channel] = {
-          lineLink: c.lineLink, junctors: {}, trunkLinks: {}, usable: 0
-        });
-        row.junctors[c.junctor.id] = c.junctor.idle;
-        row.trunkLinks[c.trunkLink.vertical] = {
-          idle: c.trunkLink.idle, appearance: c.trunkLink.appearance
-        };
-        if (c.usable) row.usable++;
-      });
-      return byChannel;
-    }
-
-    function show(hunt, opts) {
-      opts = opts || {};
-      var byChannel = digest(hunt.candidates || []);
+    function show(hunt) {
+      var channels = hunt.channels || [];
       var chosen = hunt.found ? hunt.found.path : null;
-      var usableTotal = 0, total = 0;
+
+      var byNumber = {};
+      channels.forEach(function (c) {
+        (byNumber[c.channel] || (byNumber[c.channel] = [])).push(c);
+      });
+
+      var idleTotal = 0;
 
       rows.forEach(function (row) {
-        var data = byChannel[row.ch];
+        var list = (byNumber[row.ch] || []).slice()
+          .sort(function (a, b) { return a.junctorId - b.junctorId; });
         row.trace.setAttribute('opacity', 0);
 
-        if (!data) {
+        if (!list.length) {
           paint(row.lineLink, 'idle');
-          row.junctors.forEach(function (c) { paint(c, 'idle'); });
-          row.trunkLinks.forEach(function (c) { paint(c, 'idle'); });
+          row.groups.forEach(function (gp) {
+            paint(gp.junctor, 'idle'); paint(gp.trunk, 'idle');
+            gp.junctor.style.opacity = 0.25; gp.trunk.style.opacity = 0.25;
+          });
           row.count.textContent = '';
           row.group.setAttribute('opacity', 0.35);
           return;
         }
 
-        var isChosen = chosen && chosen.channel === row.ch;
-        var junctorIds = Object.keys(data.junctors).map(Number).sort(function (a, b) { return a - b; });
-        var trunkVerts = Object.keys(data.trunkLinks).map(Number).sort(function (a, b) { return a - b; });
+        var isChosenRow = chosen && chosen.channel === row.ch;
+        var lineLinkIdle = list[0].lineLink.idle;
+        paint(row.lineLink, !lineLinkIdle ? 'busy' : (isChosenRow ? 'chosen' : 'idle'));
 
-        paint(row.lineLink,
-          !data.lineLink.idle ? 'busy'
-            : (isChosen ? 'chosen' : 'idle'));
-
-        row.junctors.forEach(function (cellNode, i) {
-          var id = junctorIds[i];
-          if (id === undefined) { paint(cellNode, 'idle'); cellNode.setAttribute('opacity', 0.25); return; }
-          cellNode.setAttribute('opacity', 1);
-          var isThe = isChosen && chosen.junctor.id === id;
-          paint(cellNode, isThe ? 'chosen' : (data.junctors[id] ? 'idle' : 'busy'));
+        var rowIdle = 0;
+        row.groups.forEach(function (gp, i) {
+          var c = list[i];
+          if (!c) {
+            paint(gp.junctor, 'idle'); paint(gp.trunk, 'idle');
+            gp.junctor.style.opacity = 0.25; gp.trunk.style.opacity = 0.25;
+            return;
+          }
+          gp.junctor.style.opacity = 1; gp.trunk.style.opacity = 1;
+          var isThe = chosen && chosen.junctorId === c.junctorId;
+          if (c.idle) rowIdle++;
+          paint(gp.junctor, isThe ? 'chosen' : (c.junctor.idle ? 'idle' : 'busy'));
+          paint(gp.trunk, isThe ? 'chosen' : (c.trunkLink.idle ? 'idle' : 'busy'));
+          if (isThe) {
+            row.trace.setAttribute('d',
+              'M' + X_LL + ' ' + row.y + ' H' + (gp.x + GRP_W));
+            row.trace.setAttribute('opacity', 1);
+          }
         });
 
-        row.trunkLinks.forEach(function (cellNode, i) {
-          var v = trunkVerts[i];
-          if (v === undefined) { paint(cellNode, 'idle'); return; }
-          var isThe = isChosen && chosen.trunkLink.vertical === v;
-          paint(cellNode, isThe ? 'chosen' : (data.trunkLinks[v].idle ? 'idle' : 'busy'));
-        });
-
-        total += 10;
-        usableTotal += data.usable;
-        row.count.textContent = data.usable ? String(data.usable) : '0';
-        row.count.setAttribute('class', data.usable ? 'lbl' : '');
-        row.count.style.fill = data.usable ? '' : 'var(--busy)';
-        // Dim a dead channel, but not so far that its held links stop reading
-        // as the same red used everywhere else.
-        row.group.setAttribute('opacity', data.usable ? 1 : 0.78);
-
-        if (isChosen) {
-          var jIndex = junctorIds.indexOf(chosen.junctor.id);
-          var tIndex = trunkVerts.indexOf(chosen.trunkLink.vertical);
-          var jx = X_JCT + Math.max(jIndex, 0) * (W_JCT + GAP_JCT) + W_JCT / 2;
-          var tx = X_TL + Math.max(tIndex, 0) * (W_TL + GAP_TL) + W_TL / 2;
-          row.trace.setAttribute('d',
-            'M' + X_LL + ' ' + row.y + ' H' + (X_LL + W_LL) +
-            ' M' + (X_LL + W_LL) + ' ' + row.y + ' H' + jx +
-            ' M' + jx + ' ' + row.y + ' H' + tx +
-            ' M' + tx + ' ' + row.y + ' H' + (X_TL + W_TL * 2 + GAP_TL + 12));
-          row.trace.setAttribute('opacity', 1);
-          row.group.setAttribute('opacity', 1);
-        }
+        idleTotal += rowIdle;
+        row.count.textContent = String(rowIdle);
+        row.count.style.fill = rowIdle ? '' : 'var(--busy)';
+        row.count.setAttribute('class', rowIdle ? 'lbl' : '');
+        row.group.setAttribute('opacity', rowIdle ? 1 : 0.78);
       });
 
-      if (opts.summary === false) {
-        summary.textContent = '';
-      } else if (chosen) {
-        summary.textContent = total + ' candidate paths tested together · ' +
-          usableTotal + ' idle · channel ' + chosen.channel + ' taken';
+      var total = channels.length;
+      if (chosen) {
+        summary.textContent = total + ' channels · ' + idleTotal + ' idle · ch ' +
+          chosen.channel + ' on junctor ' + chosen.junctorId + ' · ' +
+          hunt.rounds + (hunt.rounds === 1 ? ' test of ten' : ' tests of ten');
+        summary.setAttribute('class', 'hot');
+      } else if (total) {
+        summary.textContent = total + ' channels · none idle after ' + hunt.rounds +
+          ' tests · blocked';
         summary.setAttribute('class', 'hot');
       } else {
-        summary.textContent = total + ' candidate paths tested together · ' +
-          usableTotal + ' idle · ' + (hunt.failure === 'no-idle-terminal'
-            ? 'all trunks busy' : 'no path — call blocked');
-        summary.setAttribute('class', usableTotal ? 'lbl-b' : 'hot');
+        summary.textContent = '';
       }
 
-      return { total: total, usable: usableTotal, chosen: chosen };
+      return { total: total, idle: idleTotal, chosen: chosen, rounds: hunt.rounds };
     }
 
     function reset() {
       rows.forEach(function (row) {
         paint(row.lineLink, 'idle');
-        row.junctors.forEach(function (c) { paint(c, 'idle'); c.setAttribute('opacity', 1); });
-        row.trunkLinks.forEach(function (c) { paint(c, 'idle'); });
+        row.groups.forEach(function (gp) {
+          paint(gp.junctor, 'idle'); paint(gp.trunk, 'idle');
+          gp.junctor.style.opacity = 1; gp.trunk.style.opacity = 1;
+        });
         row.count.textContent = '';
         row.trace.setAttribute('opacity', 0);
         row.group.setAttribute('opacity', 1);
@@ -3629,9 +3616,7 @@ text.hot   { fill: var(--signal); }
       frames: ['phoneA', 'llfA'],
       links: ['phoneA-llfA'],
       detail: function (t) {
-        return t.callingDn + ' — LLF ' + t.callingLen.llf + ', line switch ' +
-          t.callingLen.lineSwitch + ', vertical ' + t.callingLen.vertical +
-          ', class ' + t.callingCos;
+        return t.callingDn + ' — ' + t.callingLen + ', class ' + t.callingCos;
       }
     },
     {
@@ -3680,9 +3665,8 @@ text.hot   { fill: var(--signal); }
       frames: ['phoneA', 'llfA', 'tlf', 'orf'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
       detail: function (t) {
-        return 'Dialing channel: channel ' + t.dialing.channel + ', line link L' +
-          t.dialing.lineLink.level + ', junctor ' + t.dialing.junctorId +
-          ', trunk link ' + t.dialing.trunkLink.appearance;
+        return 'Dialing channel ' + t.dialing.channel + ' — junctor ' + t.dialing.junctorId +
+          ', ' + (t.dialing.half ? 'right' : 'left') + ' half';
       }
     },
     {
@@ -3741,8 +3725,7 @@ text.hot   { fill: var(--signal); }
       links: ['marker-ngc', 'ngc-ng'],
       detail: function (t) {
         return 'Number group frame ' + t.numberGroup + ' translates ' + t.calledDn +
-          ' to LLF ' + t.calledLen.llf + ', line switch ' + t.calledLen.lineSwitch +
-          ', vertical ' + t.calledLen.vertical;
+          ' to ' + t.calledLen;
       }
     },
     {
@@ -3756,8 +3739,8 @@ text.hot   { fill: var(--signal); }
       frames: ['marker', 'llcB', 'llfB', 'iot', 'tlf', 'phoneB'],
       links: ['llcB-marker', 'llfB-llcB', 'tlf-llfB', 'tlf-iot', 'llfB-phoneB'],
       detail: function (t) {
-        return 'Terminating channel: channel ' + t.terminating.channel + ', junctor ' +
-          t.terminating.junctorId + ', trunk link ' + t.terminating.trunkLink.appearance;
+        return 'Terminating channel ' + t.terminating.channel + ' — junctor ' +
+          t.terminating.junctorId + ' to ' + t.trunkGroup;
       }
     },
     {
@@ -3771,11 +3754,10 @@ text.hot   { fill: var(--signal); }
       frames: ['marker', 'llcA', 'llfA', 'tlf', 'iot', 'phoneA'],
       links: ['llcA-marker', 'llfA-llcA', 'phoneA-llfA', 'llfA-tlf', 'tlf-iot'],
       detail: function (t) {
-        return 'Originating channel: channel ' + t.originating.channel + ', junctor ' +
+        return 'Originating channel ' + t.originating.channel + ' — junctor ' +
           t.originating.junctorId +
-          (t.lineLinkReused ? ' — line link L' + t.originating.lineLink.level +
-                              ' reused from the dialing channel'
-                            : ' — a different line link from the dialing channel');
+          (t.lineLinkReused ? ', reusing the dialing channel\u2019s line link'
+                            : ', on a different line link from the dialing channel');
       }
     },
     {
@@ -4007,7 +3989,7 @@ text.hot   { fill: var(--signal); }
         x: llfX + 9, y: y + 32, text: cfg.derived.linesPerLLF + ' LINES'
       }));
       root.appendChild(svg('text', {
-        x: llfX + 9, y: y + 45, text: '20 LINE SW · 10 JCT SW'
+        x: llfX + 9, y: y + 45, text: '10 LINE SW · 10 JCT SW'
       }));
       root.appendChild(svg('text', {
         x: llfX + 9, y: y + 58, class: 'lbl', text: cfg.derived.junctorsPerLLF + ' JUNCTORS OUT'
@@ -4046,7 +4028,7 @@ text.hot   { fill: var(--signal); }
         x: tlfX + 9, y: ty + 45, text: '200 TRUNK LINKS'
       }));
       root.appendChild(svg('text', {
-        x: tlfX + 9, y: ty + 58, class: 'lbl', text: cfg.derived.trunksPerTLF + ' TERMINALS'
+        x: tlfX + 9, y: ty + 58, class: 'lbl', text: cfg.derived.outletsPerTLF + ' OUTLETS'
       }));
 
       var kinds = [
@@ -4176,7 +4158,7 @@ text.hot   { fill: var(--signal); }
     // Each board: rows x cols per block, and how many blocks.
     var boards = [
       {
-        title: 'JUNCTORS', sub: cfg.derived.totalJunctors + ' · BY LINE LINK FRAME',
+        title: 'JUNCTORS', sub: cfg.derived.totalJunctors + ' · 10 JUNCTOR SWITCHES x 10 PER FRAME',
         blocks: cfg.lineLinkFrames, cols: cfg.junctorSwitchesPerLLF, rows: cfg.junctorsPerJunctorSwitch,
         blockLabel: function (i) { return 'LLF ' + i; },
         state: function (block, col, row) {
@@ -4185,23 +4167,23 @@ text.hot   { fill: var(--signal); }
         }
       },
       {
-        title: 'LINE LINKS', sub: '800 · 20 SWITCHES x 10 LEVELS PER FRAME',
-        blocks: cfg.lineLinkFrames, cols: cfg.lineSwitchesPerLLF, rows: cfg.levelsPerSwitch,
+        title: 'LINE LINKS', sub: '400 · 10 LINE SWITCHES x 10 CHANNELS PER FRAME',
+        blocks: cfg.lineLinkFrames, cols: cfg.lineSwitchesPerLLF, rows: cfg.junctorSwitchesPerLLF,
         blockLabel: function (i) { return 'LLF ' + i; },
         state: function (block, col, row) {
-          return office.lineLinkBusy[block][col * cfg.levelsPerSwitch + row] ? 1 : 0;
+          return office.lineLinkBusy[block][col * cfg.junctorSwitchesPerLLF + row] ? 1 : 0;
         }
       },
       {
-        title: 'TRUNK LINKS', sub: '400 · 10 SWITCHES x 20 VERTICALS PER FRAME',
-        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: cfg.verticalsPerSwitch,
+        title: 'TRUNK LINKS', sub: '400 · 10 TRUNK SWITCHES x 10 CHANNELS x L/R PER FRAME',
+        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: 20,
         blockLabel: function (i) { return 'TLF ' + i; },
         state: function (block, col, row) {
-          return office.trunkLinkBusy[block][col * cfg.verticalsPerSwitch + row] ? 1 : 0;
+          return office.trunkLinkBusy[block][col * 20 + row] ? 1 : 0;
         }
       },
       {
-        title: 'TRUNK TERMINALS', sub: '320 · REGISTERS, INTRAOFFICE, OUTGOING, INCOMING',
+        title: 'TRUNK SWITCH OUTLETS', sub: '320 · REGISTERS, INTRAOFFICE, OUTGOING, INCOMING',
         blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: 16,
         blockLabel: function (i) { return 'TLF ' + i; },
         state: function (block, col, row) {
@@ -4437,7 +4419,7 @@ text.hot   { fill: var(--signal); }
       [dv.totalLines.toLocaleString(), 'Subscriber lines'],
       [dv.totalJunctors.toLocaleString(), 'Junctors'],
       [String(c.markers.length), 'Markers'],
-      ['100', 'Candidate paths per hunt'],
+      [String(dv.channelsPerConnection), 'Channels per connection'],
       ['< 1 s', 'Marker holding time']
     ];
     d.mount(mount, items.map(function (item) {
@@ -4555,21 +4537,20 @@ text.hot   { fill: var(--signal); }
       }, office.rotation++);
 
       var result = ladder.show(hunt);
-      var where = callingLine.dn + ' at LLF ' + callingLine.llf +
-        ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical;
+      var where = callingLine.dn + ' at ' + XB.Fabric.len(callingLine);
 
       if (result.chosen) {
-        caption.innerHTML = '<b>' + where + '</b> goes off hook. The marker tests all ' +
-          result.total + ' candidate paths together, finds <b>' + result.usable +
-          '</b> with all three links idle, and takes channel ' + result.chosen.channel +
-          '. Nothing was seized to draw this — press <b>Add ' + BATCH + ' calls</b> to ' +
-          'put real traffic in the way and hunt for this same line again.';
+        caption.innerHTML = '<b>' + where + '</b> goes off hook. Of the ' +
+          result.total + ' channels to that trunk link frame, <b>' + result.idle +
+          '</b> are idle end to end; the marker took channel ' + result.chosen.channel +
+          ' in ' + result.rounds + (result.rounds === 1 ? ' test' : ' tests') +
+          ' of ten. Nothing was seized to draw this — press <b>Add ' + BATCH +
+          ' calls</b> to put real traffic in the way and hunt for this same line again.';
       } else {
         caption.innerHTML = '<b>Blocked — ' + where + '.</b> All ' + result.total +
-          ' candidate paths now have at least one held link, so there is no way ' +
-          'to reach an idle register. Note how far the office got before this ' +
-          'happened: a step office would have failed much earlier, and on a call ' +
-          'that a free path existed for.';
+          ' channels have at least one held link, so there is no way to reach an ' +
+          'idle register. Note how far the office got before this happened: a step ' +
+          'office would have failed much earlier, and on a call a free path existed for.';
       }
       showState();
     }
@@ -4816,9 +4797,9 @@ text.hot   { fill: var(--signal); }
     var trace = {
       callingDn: from.dn,
       calledDn: to.dn,
-      callingLen: { llf: from.llf, lineSwitch: from.lineSwitch, vertical: from.vertical },
+      callingLen: XB.Fabric.len(from),
       callingCos: from.cos,
-      calledLen: { llf: to.llf, lineSwitch: to.lineSwitch, vertical: to.vertical },
+      calledLen: XB.Fabric.len(to),
       registersIdle: 0, registersTotal: 0,
       trunksIdle: 0, trunksTotal: 0,
       lineLinkReused: false
@@ -4856,7 +4837,7 @@ text.hot   { fill: var(--signal); }
       if (!trace.originating && call.originatingChannel) {
         trace.originating = call.originatingChannel;
         trace.lineLinkReused = !!(trace.dialing &&
-          trace.dialing.lineLink.level === call.originatingChannel.lineLink.level &&
+          trace.dialing.channel === call.originatingChannel.channel &&
           trace.dialing.lineLink.lineSwitch === call.originatingChannel.lineLink.lineSwitch);
       }
     }

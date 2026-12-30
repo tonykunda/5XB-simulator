@@ -10,7 +10,7 @@ selection across all three links at once; and the blocking on the traffic sheet
 emerges from that contention rather than from a script.
 
 ```
-node test/engine.test.js     # 21 tests over the fabric and call processing
+node test/engine.test.js     # 27 tests, checked against BSP 958-110-100
 node tools/build.js          # bundle to dist/artifact.html
 open index.html              # no build step needed for development
 ```
@@ -35,6 +35,10 @@ stays the single source of truth.
 
 ## The model
 
+Dimensions, terminology and selection rules follow **Bell System Practices Section
+958-110-100, Issue 3** (March 1968), *No. 5 Crossbar System — General Description*.
+Paragraph numbers are cited in the source where a figure comes from it.
+
 A talking path crosses four crossbar switches and occupies three links:
 
 ```
@@ -43,38 +47,55 @@ line → [line switch] → LINE LINK → [junctor switch] → JUNCTOR
      \_______ line link frame _______/ \_______ trunk link frame _______/
 ```
 
-The default office is 4 line link frames × 2 trunk link frames. That is small,
-but the arithmetic closes exactly — 4 × 100 junctors leaving the line link
-frames fills 2 × 200 junctor appearances on the trunk link frames with nothing
-stranded — which keeps the junctor grouping honest rather than approximate.
+The default office is 4 line link frames × 2 trunk link frames — the configuration
+the practice itself draws in Fig. 6, "Junctor Distribution — Four Line Link and Two
+Trunk Link Frames". 4 × 100 junctors leaving the line link frames exactly fill
+2 × 200 junctor terminations, with nothing stranded.
 
-**Line link frame.** Two bays of ten 200-point 3-wire switches. Bay 0 switches
-have their horizontals cut in half, splitting each into a line switch and a
-junctor switch: verticals 0–9 carry ten junctors (100 per frame), verticals
-10–18 carry nine lines, vertical 19 is the no-test vertical. Bay 1 switches are
-plain line switches, nineteen lines apiece.
+**Line link frame** (BSP 2.13–2.16). Two bays of ten 200-point switches, organised
+as ten *levels*. Each level carries one and a half switches' worth of line switch —
+30 verticals — and the remaining half switch as a junctor switch, 10 verticals
+terminating junctors. One vertical on each level is reserved for no-test access to
+busy lines, so a 300-vertical frame serves **290 lines**. The ten no-test verticals
+are vertical file 0 of vertical group 02.
 
-**Trunk link frame.** Ten junctor switches with split horizontals give 200
-junctors and 200 trunk links. Ten 6-wire trunk switches carry sixteen 3-wire
-trunks across eight of their ten levels, at appearances A and B — 160 terminals
-per frame.
+A line's equipment location is its **vertical group** (00–05), **vertical file**
+(0–4) and **horizontal group** (0–9, which is its line switch).
 
-Note the mirror: on a line switch, lines sit on verticals and the free choice is
-the level. On a trunk switch, trunks sit on levels and the verticals are the
-trunk links.
+**Line links** (BSP 2.33). One line link joins each line switch to each junctor
+switch: 100 to a frame, laid out as a clean 10 × 10 grid. There is no multipling
+between line switches. The contention is between the 29 lines sharing a line
+switch's ten line links.
 
-**Channels.** The junctor grouping keeps the junctor switch index the same at
-both ends, so channel 6 is channel 6 across the whole office. From any line to
-any trunk there are ten channels, and on each the marker has five pre-wired
-junctors and two trunk link appearances — exactly 100 candidate paths, all
-tested together.
+**Trunk link frame** (BSP 2.26–2.30). Ten junctor switches whose horizontal
+multiple is split into left and right halves, terminating 200 junctors and giving
+200 trunk links. Ten 6-wire trunk switches with 16 trunk appearances apiece on 8
+levels — **160 outlets** per frame, shared by trunks and registers.
 
-**Terminal engineering.** The 320 terminals are spent exactly: 40 originating
-registers, 100 intraoffice trunks (200 terminals, since each needs an A and a B
-appearance), 50 outgoing and 30 incoming. With a mean holding time near 107
-seconds across 1120 lines, 100 intraoffice trunks carry about 86 erlangs at
-P.01, which puts the busy hour at roughly 2.5 calls per line per hour. Two tests
-pin this down so the sizing cannot drift silently.
+**Channels** (BSP 2.33–2.35). The junctor switch number is the same at both ends of
+a junctor, and that number is the *channel number*:
+
+> THE CHANNEL NUMBER ALWAYS CORRESPONDS TO THE LINE SWITCH HORIZONTAL NUMBER OF THE
+> LINE LINK, THE TRUNK SWITCH VERTICAL NUMBER OF THE TRUNK LINK, AND THE JUNCTOR
+> SWITCH NUMBER. — Fig. 12
+
+So a channel is a complete path, not a middle link. Name a junctor and its line link
+and trunk link follow; even the left-or-right half is fixed, because left only
+connects to left (BSP 2.27). **The number of channels between a line and an outlet is
+the size of the junctor group** — 50 here. The marker tests **ten at a time**, and
+makes additional tests if none of the ten is idle (BSP 2.34).
+
+**Selection preference.** Lines are served by a fixed preference chain whose point of
+entry rotates one step per marker use, with vertical group 02 — coin, police, fire
+and emergency — always served first (BSP 4.187–4.190). Trunk link frames are taken in
+ascending numerical order from a frame memory circuit recording the last frame used,
+not rotated (BSP 4.192).
+
+**Outlet engineering.** The practice caps originating registers at **ten per trunk
+link frame** (BSP 4.191), so this office has twenty for 1160 lines. The 320 outlets
+are spent exactly: 20 registers, 110 intraoffice trunks (220 outlets), 50 outgoing,
+30 incoming. With dialling modelled at a realistic ten seconds, registers become the
+binding constraint well before the fabric does.
 
 ## The completing sequence
 
@@ -114,30 +135,34 @@ coin control, PBX line hunting, tone trunks, and the outgoing and incoming call
 flows — those trunk groups exist on the frames and occupy terminals, but only
 intraoffice calls are processed end to end.
 
-## Where the sources disagree
+## What the practice corrected
 
-Four places required a judgement call, all visible in the code:
+This model was first built from secondary descriptions. BSP 958-110-100 settled
+three open questions, two of them against what had been built:
 
-1. **Line link frame capacity.** Quoted as 290 lines, but the itemised
-   breakdown given alongside it — 90 from the mixed bay, 190 from the plain
-   bay, ten no-test verticals — sums to 280. The model follows the itemised
-   figure.
-2. **Line link multipling.** With twenty line switches and ten junctor switches
-   per frame, the exact multipling of line link appearances is not spelled out
-   in the sources consulted. The model has line switch *N* and switch *N*+10
-   share each junctor switch appearance, so they contend for it.
-3. **Junctor grouping.** Described as "approximately equal groups"; the
-   modelled office divides evenly because its dimensions happen to allow it.
-4. **Line link reuse.** The bulletin says the dialing channel's line link *may*
-   be reused for the originating channel. This model treats it as a preference;
-   left to the rotating preference order alone the reuse would essentially never
-   occur, making a documented behaviour unobservable.
+1. **290 lines, and why.** Secondary accounts gave an itemised breakdown summing to
+   280, and the model used 280. The practice: 300 verticals, 30 to a level, less ten
+   no-test verticals, one to a level.
+2. **No multipling between line switches.** The model had invented contention
+   between line switch *N* and *N*+10 because no source said otherwise. There is
+   none — one line link per (line switch, junctor switch) pair.
+3. **A channel is a whole path.** The model treated the trunk link as a free choice
+   alongside the junctor, giving 100 combinations. The junctor's half fixes it:
+   50 junctors, 50 channels.
+
+One judgement call survives: the Ed Bulletin says the dialing channel's line link
+*may* be reused for the originating channel, and this model treats that as a
+preference so the marker takes it when free. Left to the rotating preference order
+alone the reuse would essentially never occur, making a documented behaviour
+unobservable.
 
 ## Sources
 
-Built from published Bell System descriptions of the No. 5 Crossbar switching
-system:
+Built from Bell System documentation of the No. 5 Crossbar switching system:
 
+- **Bell System Practices Section 958-110-100, Issue 3** (March 1968), *No. 5
+  Crossbar System — General Description* — the primary source for dimensions,
+  terminology, channel structure and selection preference.
 - [Number Five Crossbar Switching System](https://en.wikipedia.org/wiki/Number_Five_Crossbar_Switching_System)
 - [Survey of Telephone Switching, ch. 7 — crossbar systems](https://www.telephonetribute.com/switches_survey_chapter_7.html)
 - [Survey of Telephone Switching, ch. 6 — the crossbar switch](https://www.telephonetribute.com/switches_survey_chapter_6.html)

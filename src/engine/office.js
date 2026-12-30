@@ -98,8 +98,7 @@
         call.markerId = dtm.index;
         setState(office, call, 'dtm-working', T.markerDialToneJob);
         log(office, call,
-          dtm.id + ' seized — identifies calling line at LLF ' + callingLine.llf +
-          ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical +
+          dtm.id + ' seized — identifies calling line at ' + Fabric.len(callingLine) +
           ', class ' + callingLine.cos, 'marker');
         break;
       }
@@ -125,14 +124,13 @@
           office, callingLine, hunt.found.path, hunt.found.terminal
         );
         office.terminals[hunt.found.terminal.id].call = call.id;
-        office.junctors[hunt.found.path.junctor.id].call = call.id;
+        office.junctors[hunt.found.path.junctorId].call = call.id;
 
         log(office, call,
-          'Sketch 5 — dialing channel closed on channel ' + hunt.found.path.channel +
-          ': line link L' + hunt.found.path.lineLink.level +
-          ', junctor ' + hunt.found.path.junctor.id +
-          ', trunk link ' + hunt.found.path.trunkLink.appearance +
-          ' to ' + hunt.found.terminal.group, 'path');
+          'Sketch 5 — dialing channel ' + hunt.found.path.channel + ' closed to ' +
+          hunt.found.terminal.group + ' (junctor ' + hunt.found.path.junctorId +
+          ', ' + (hunt.found.path.half ? 'right' : 'left') + ' half) — found in ' +
+          hunt.rounds + (hunt.rounds === 1 ? ' test of ten' : ' tests of ten'), 'path');
 
         releaseMarkerFor(office, call);
         log(office, call, 'Marker releases. Dial tone.', 'marker');
@@ -147,7 +145,7 @@
         if (!call.calledStation) {
           call.calledStation = pickCalledStation(office, call, rnd);
         }
-        setState(office, call, 'dialing', T.interdigit);
+        setState(office, call, 'dialing', T.dialingPeriod);
         log(office, call, 'Subscriber dials ' + call.calledStation +
           ' — originating register stores the digits', 'dial');
         break;
@@ -186,9 +184,8 @@
         }
 
         log(office, call, 'Number group frame ' + translation.group +
-          ' translates ' + call.calledStation + ' to LLF ' + translation.len.llf +
-          ', line switch ' + translation.len.lineSwitch +
-          ', vertical ' + translation.len.vertical, 'translate');
+          ' translates ' + call.calledStation + ' to ' +
+          Fabric.len(office.lines[translation.lineId]), 'translate');
 
         call.calledLineId = translation.lineId;
         var calledLine = office.lines[call.calledLineId];
@@ -227,7 +224,11 @@
         // release it, so it must not block the originating channel -- the
         // bulletin notes it may be reused as part of that channel, which is
         // exactly why the register stored it and handed it back.
-        var reusable = dialing ? dialing.lineLink : null;
+        var reusable = dialing ? {
+          llf: dialing.lineLink.llf,
+          lineSwitch: dialing.lineLink.lineSwitch,
+          channel: dialing.channel
+        } : null;
 
         /*
          * Sketch 8 and 9: check all trunk link frames for idle intraoffice
@@ -287,7 +288,7 @@
           office, called, choice.terminating.found.path, trunkB
         );
         trunkB.call = call.id;
-        office.junctors[choice.terminating.found.path.junctor.id].call = call.id;
+        office.junctors[choice.terminating.found.path.junctorId].call = call.id;
         log(office, call, 'Sketch 11 — terminating channel closed from ' +
           trunkA.group + ' to ' + called.dn + ' on channel ' +
           choice.terminating.found.path.channel +
@@ -295,7 +296,7 @@
 
         // Sketch 12: the call-back. Select, then release, then close.
         var reused = reusable &&
-          choice.originating.found.path.lineLink.level === reusable.level &&
+          choice.originating.found.path.channel === reusable.channel &&
           choice.originating.found.path.lineLink.lineSwitch === reusable.lineSwitch;
 
         if (dialing) {
@@ -313,7 +314,7 @@
           office, callingLine, choice.originating.found.path, trunkA
         );
         trunkA.call = call.id;
-        office.junctors[choice.originating.found.path.junctor.id].call = call.id;
+        office.junctors[choice.originating.found.path.junctorId].call = call.id;
         log(office, call, 'Sketch 12 — originating channel closed from ' +
           callingLine.dn + ' to ' + trunkA.group + ' on channel ' +
           choice.originating.found.path.channel, 'path');
@@ -384,12 +385,21 @@
    * hide the one thing the path hunt exists to prevent.
    */
   function fail(office, call, reason, key) {
-    call.outcome = 'blocked';
+    key = key || 'other';
     call.failureReason = reason;
-    call.failureKey = key || 'other';
-    office.stats.blocked++;
-    office.stats.reasons[call.failureKey] = (office.stats.reasons[call.failureKey] || 0) + 1;
-    log(office, call, reason, 'blocked');
+    call.failureKey = key;
+    /*
+     * A called line that is busy, or a number that was never assigned, is the
+     * office working correctly -- the caller gets busy tone or intercept and
+     * the equipment did its job. Counting those as blocked calls would hide
+     * the number that matters, which is how often the office could not carry
+     * a call it should have carried.
+     */
+    var expected = (key === 'called-busy' || key === 'vacant');
+    call.outcome = expected ? 'busy' : 'blocked';
+    if (expected) office.stats.busy++; else office.stats.blocked++;
+    office.stats.reasons[key] = (office.stats.reasons[key] || 0) + 1;
+    log(office, call, reason, expected ? 'busy' : 'blocked');
     setState(office, call, 'failed', 2500);
   }
 

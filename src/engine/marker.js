@@ -1,20 +1,20 @@
 /*
  * No. 5 Crossbar — the marker.
  *
- * The marker is the reason crossbar beat step-by-step. A step office walks the
- * dialled digits straight into the mechanism, committing to each link before it
- * knows whether the next one is free; if it walks into a dead end, the call
- * fails even though a perfectly good path existed one selector over.
+ * A step-by-step office walks the dialled digits straight into the mechanism,
+ * committing to each link before it knows whether the next one is free. Walk
+ * into a dead end and the call fails, even though a perfectly good path
+ * existed one selector over.
  *
- * The marker does the opposite. It looks at EVERY candidate path at once --
- * line link, junctor, and trunk link tested together, in parallel, by relay
- * logic -- and only then closes one. This is conditional selection, and this
- * file is where it lives.
+ * The marker does the opposite, and the BSP says exactly how:
  *
- * The marker is also the most expensive thing in the office, so it is shared:
- * a handful of them serve twenty thousand numbers. A marker is seized, works
- * for well under a second, and drops out. Nothing about a marker stays with a
- * call once the path is closed. The crosspoints hold themselves.
+ *   "An idle channel is selected by testing the 10 channels at the same
+ *    time... Additional tests are required if an idle channel is not found
+ *    when the first 10 channels are tested."                      (BSP 2.34)
+ *
+ * Ten at a time, in parallel, by relay logic — and because a channel is a
+ * whole path, testing a channel tests its line link, its junctor and its
+ * trunk link together. That is conditional selection.
  */
 (function (XB) {
   'use strict';
@@ -26,203 +26,180 @@
    * ------------------------------------------------------------------ */
 
   /*
-   * Enumerate every path from a line to one terminal, marking each link idle
-   * or busy. The UI draws this whole set -- that picture, all candidates lit
-   * at once with the busy ones dropping out, IS conditional selection, and it
-   * is the thing worth showing.
+   * Every channel between a line and one outlet, each marked idle or busy.
    *
-   * Candidate count per terminal:
-   *   10 channels x 5 junctors in the group x 2 trunk link appearances = 100
+   * A channel IS a junctor: its junctor switch number is the channel number,
+   * which names the line link on the calling line's line switch and the trunk
+   * link on the outlet's trunk switch. Nothing else is left to choose — which
+   * is why this returns one entry per junctor in the group, not a product of
+   * independent choices.
    */
-  function enumeratePaths(office, line, terminal, exemptLineLink) {
-    var cfg = office.cfg;
-    var candidates = [];
+  function enumerateChannels(office, line, terminal, exemptLineLink) {
+    var group = office.junctorGroups[line.llf + ':' + terminal.tlf] || [];
+    var channels = [];
 
-    for (var channel = 0; channel < cfg.derived.channels; channel++) {
-      // Link 1 -- the line link. The line's switch is fixed; the level is the
-      // marker's choice, and the level IS the channel.
+    for (var i = 0; i < group.length; i++) {
+      var junctor = group[i];
+      var c = junctor.channel;
+
+      // Link 1 — the line link: horizontal c of this line's line switch.
       var lineLinkIdle = Fabric.isLineLinkIdle(
-        office, line.llf, line.lineSwitch, channel, exemptLineLink
+        office, line.llf, line.lineSwitch, c, exemptLineLink
+      );
+      // Link 2 — the junctor itself.
+      var junctorIdle = !junctor.state;
+      // Link 3 — the trunk link: vertical c of the outlet's trunk switch, in
+      // the same half the junctor landed on. Left connects only to left.
+      var trunkLinkIdle = Fabric.isTrunkLinkIdle(
+        office, terminal.tlf, terminal.trunkSwitch, c, junctor.half
       );
 
-      // Link 2 -- the junctor. Pre-wired: only junctors that leave this line
-      // link frame on this channel and land on the right trunk link frame are
-      // even in the running.
-      var junctorChoices = [];
-      for (var j = 0; j < office.junctors.length; j++) {
-        var junctor = office.junctors[j];
-        if (junctor.llf !== line.llf) continue;
-        if (junctor.channel !== channel) continue;
-        if (junctor.tlf !== terminal.tlf) continue;
-        junctorChoices.push(junctor);
-      }
+      channels.push({
+        channel: c,
+        junctorId: junctor.id,
+        half: junctor.half,
+        lineLink: {
+          llf: line.llf, lineSwitch: line.lineSwitch, channel: c,
+          idle: lineLinkIdle
+        },
+        junctor: { id: junctor.id, idle: junctorIdle },
+        trunkLink: {
+          tlf: terminal.tlf, trunkSwitch: terminal.trunkSwitch,
+          channel: c, half: junctor.half,
+          idle: trunkLinkIdle
+        },
+        terminalId: terminal.id,
+        idle: lineLinkIdle && junctorIdle && trunkLinkIdle
+      });
+    }
+    return channels;
+  }
 
-      // Link 3 -- the trunk link. Two verticals on the terminal's trunk
-      // switch reach this channel's junctor switch: appearances A and B.
-      var trunkLinkChoices = Fabric.trunkLinksForChannel(cfg, channel);
+  /*
+   * Choose a channel, ten at a time.
+   *
+   * The marker tests a batch of ten simultaneously; if none of those ten is
+   * idle it tests the next ten. We report how many rounds it took, because
+   * that is the difference between a quiet office and a loaded one and it is
+   * visible nowhere else.
+   */
+  function selectChannel(office, channels, rotation) {
+    var perTest = office.cfg.derived.channelsPerTest;
+    var order = channels.slice();
 
-      for (var a = 0; a < junctorChoices.length; a++) {
-        for (var b = 0; b < trunkLinkChoices.length; b++) {
-          var jn = junctorChoices[a];
-          var tlVertical = trunkLinkChoices[b];
-          var trunkLinkIdle = Fabric.isTrunkLinkIdle(
-            office, terminal.tlf, terminal.trunkSwitch, tlVertical
-          );
-          var junctorIdle = !jn.state;
+    // The preference chain is fixed but the point of entry rotates, so load
+    // spreads instead of piling onto channel 0 (BSP 4.187).
+    var start = rotation % (order.length || 1);
+    order = order.slice(start).concat(order.slice(0, start));
 
-          candidates.push({
-            channel: channel,
-            lineLink: {
-              llf: line.llf, lineSwitch: line.lineSwitch, level: channel,
-              idle: lineLinkIdle
-            },
-            junctor: { id: jn.id, idle: junctorIdle },
-            trunkLink: {
-              tlf: terminal.tlf, trunkSwitch: terminal.trunkSwitch,
-              vertical: tlVertical, appearance: b === 0 ? 'A' : 'B',
-              idle: trunkLinkIdle
-            },
-            terminalId: terminal.id,
-            usable: lineLinkIdle && junctorIdle && trunkLinkIdle
-          });
+    for (var round = 0; round * perTest < order.length; round++) {
+      var batch = order.slice(round * perTest, (round + 1) * perTest);
+      for (var i = 0; i < batch.length; i++) {
+        if (batch[i].idle) {
+          return { chosen: batch[i], rounds: round + 1, tested: round * perTest + batch.length };
         }
       }
     }
-    return candidates;
+    return { chosen: null, rounds: Math.ceil(order.length / perTest), tested: order.length };
   }
 
   /*
-   * Choose among the usable candidates.
+   * Hunt from a line to a group of outlets — any idle originating register,
+   * any idle intraoffice trunk.
    *
-   * Real markers hunted in a fixed preference order but staggered where they
-   * started, so load spread across the channels instead of piling onto
-   * channel 0 and wearing out one set of crosspoints. We rotate the start the
-   * same way.
-   */
-  function selectPath(candidates, rotation, preferLineLink) {
-    var usable = candidates.filter(function (c) { return c.usable; });
-    if (!usable.length) return null;
-
-    var channels = XB.config.derived.channels;
-    var start = rotation % channels;
-
-    /*
-     * `preferLineLink` puts the line link the call is already holding at the
-     * front of the preference order. This is the reuse the Ed Bulletin
-     * describes -- "the line link portion of the dialing channel may be reused
-     * as part of the originating channel" -- and it is the reason the
-     * originating register stores that line link and hands it back.
-     *
-     * The bulletin says "may", not "will", so treating it as a preference is
-     * our reading; see README. Without it the behaviour is unreachable, since
-     * the rotating preference order would only land on the same line link by
-     * coincidence.
-     */
-    function reuses(c) {
-      return preferLineLink &&
-        c.lineLink.lineSwitch === preferLineLink.lineSwitch &&
-        c.lineLink.level === preferLineLink.level ? 0 : 1;
-    }
-
-    usable.sort(function (x, y) {
-      var xr = reuses(x), yr = reuses(y);
-      if (xr !== yr) return xr - yr;
-      var xc = (x.channel - start + channels) % channels;
-      var yc = (y.channel - start + channels) % channels;
-      if (xc !== yc) return xc - yc;
-      if (x.junctor.id !== y.junctor.id) return x.junctor.id - y.junctor.id;
-      return x.trunkLink.vertical - y.trunkLink.vertical;
-    });
-    return usable[0];
-  }
-
-  /*
-   * Hunt from a line to a whole group of terminals -- "any idle originating
-   * register", "any idle intraoffice trunk", "any trunk in the Philadelphia
-   * group".
-   *
-   * The trunk and the path are chosen together, not one then the other. A
-   * terminal that is idle but unreachable is no good to anybody, and the
-   * marker knows that before it commits to either.
+   * "the marker seizes a trunk link frame on which there is at least one idle
+   * circuit" (BSP 4.191), and it takes the frames in numerical order from a
+   * frame memory circuit rather than rotating them (BSP 4.192). So the frame
+   * is chosen first, and the channel hunt happens within it.
    */
   function huntToGroup(office, line, filter, rotation, exemptLineLink) {
-    var pool = office.terminals.filter(function (t) {
-      return !t.state && filter(t);
-    });
-
+    var cfg = office.cfg;
     var result = {
-      found: null,
-      terminalsTried: 0,
-      terminalsIdle: pool.length,
-      candidates: [],
-      failure: null
+      found: null, channels: [], rounds: 0, tested: 0,
+      framesTried: 0, terminalsIdle: 0, failure: null
     };
 
-    if (!pool.length) {
-      result.failure = 'no-idle-terminal';
-      return result;
+    var pool = office.terminals.filter(function (t) { return !t.state && filter(t); });
+    result.terminalsIdle = pool.length;
+    if (!pool.length) { result.failure = 'no-idle-terminal'; return result; }
+
+    // Frames in ascending order, starting above the last frame used.
+    var frames = [];
+    for (var n = 0; n < cfg.trunkLinkFrames; n++) {
+      frames.push((office.frameMemory + 1 + n) % cfg.trunkLinkFrames);
     }
 
-    // Stagger which terminal we look at first, same reasoning as the channels.
-    var offset = rotation % pool.length;
-    for (var i = 0; i < pool.length; i++) {
-      var terminal = pool[(i + offset) % pool.length];
-      var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
-      result.terminalsTried++;
+    for (var fi = 0; fi < frames.length; fi++) {
+      var frame = frames[fi];
+      var onFrame = pool.filter(function (t) { return t.tlf === frame; });
+      if (!onFrame.length) continue;
+      result.framesTried++;
 
-      var chosen = selectPath(candidates, rotation);
-      if (chosen) {
-        result.found = { terminal: terminal, path: chosen };
-        result.candidates = candidates;
-        return result;
+      // Rotating preference picks which idle circuit on the frame (BSP 4.191).
+      var offset = rotation % onFrame.length;
+      for (var i = 0; i < onFrame.length; i++) {
+        var terminal = onFrame[(i + offset) % onFrame.length];
+        var channels = enumerateChannels(office, line, terminal, exemptLineLink);
+        var pick = selectChannel(office, channels, rotation);
+
+        if (pick.chosen) {
+          office.frameMemory = frame;
+          result.found = { terminal: terminal, path: pick.chosen };
+          result.channels = channels;
+          result.rounds = pick.rounds;
+          result.tested = pick.tested;
+          return result;
+        }
+        if (!result.channels.length) {
+          result.channels = channels;
+          result.rounds = pick.rounds;
+          result.tested = pick.tested;
+        }
       }
-      // Keep the first terminal's candidate set for display, so a blocked
-      // call can still show what the marker was looking at.
-      if (!result.candidates.length) result.candidates = candidates;
     }
 
     result.failure = 'no-idle-path';
     return result;
   }
 
-  /* Hunt from a line to one specific terminal -- a called line's own path. */
+  /* Hunt from a line to one named outlet — a called line's own path. */
   function huntToTerminal(office, line, terminal, rotation, exemptLineLink) {
-    var candidates = enumeratePaths(office, line, terminal, exemptLineLink);
-    var chosen = selectPath(candidates, rotation, exemptLineLink);
+    var channels = enumerateChannels(office, line, terminal, exemptLineLink);
+    var pick = selectChannel(office, channels, rotation);
     return {
-      found: chosen ? { terminal: terminal, path: chosen } : null,
-      candidates: candidates,
-      terminalsTried: 1,
+      found: pick.chosen ? { terminal: terminal, path: pick.chosen } : null,
+      channels: channels,
+      rounds: pick.rounds,
+      tested: pick.tested,
+      framesTried: 1,
       terminalsIdle: terminal.state ? 0 : 1,
-      failure: chosen ? null : (terminal.state ? 'terminal-busy' : 'no-idle-path')
+      failure: pick.chosen ? null : (terminal.state ? 'terminal-busy' : 'no-idle-path')
     };
   }
 
   /* ------------------------------------------------------------------ *
-   * Closing and releasing a path
+   * Closing and releasing a channel
    * ------------------------------------------------------------------ */
 
   /*
-   * Close the crosspoints. Each of the four switches gets a select magnet
-   * operated, then the hold magnet on the chosen vertical, then the select
-   * magnet releases and the bar springs back -- free for the next call while
-   * this one stays held.
-   *
-   * The returned record is what the call carries around: it is exactly what
-   * has to be handed back when the call ends.
+   * Close the crosspoints. On each switch a select magnet operates, then the
+   * hold magnet on the chosen vertical, then the select magnet releases and
+   * the bar springs back — free for the next call while this one stays held.
    */
   function closePath(office, line, path, terminal) {
-    Fabric.holdLineLink(office, path.lineLink.llf, path.lineLink.lineSwitch, path.lineLink.level);
-    Fabric.holdTrunkLink(office, path.trunkLink.tlf, path.trunkLink.trunkSwitch, path.trunkLink.vertical);
-    office.junctors[path.junctor.id].state = Fabric.BUSY;
+    Fabric.holdLineLink(office, path.lineLink.llf, path.lineLink.lineSwitch, path.channel);
+    Fabric.holdTrunkLink(office, path.trunkLink.tlf, path.trunkLink.trunkSwitch,
+                         path.channel, path.half);
+    office.junctors[path.junctorId].state = Fabric.BUSY;
     terminal.state = Fabric.BUSY;
 
     return {
       lineId: line.id,
       terminalId: terminal.id,
       channel: path.channel,
+      half: path.half,
       lineLink: path.lineLink,
-      junctorId: path.junctor.id,
+      junctorId: path.junctorId,
       trunkLink: path.trunkLink,
       crosspoints: crosspointsFor(office, line, path, terminal)
     };
@@ -230,8 +207,9 @@
 
   function releasePath(office, held) {
     if (!held) return;
-    Fabric.releaseLineLink(office, held.lineLink.llf, held.lineLink.lineSwitch, held.lineLink.level);
-    Fabric.releaseTrunkLink(office, held.trunkLink.tlf, held.trunkLink.trunkSwitch, held.trunkLink.vertical);
+    Fabric.releaseLineLink(office, held.lineLink.llf, held.lineLink.lineSwitch, held.channel);
+    Fabric.releaseTrunkLink(office, held.trunkLink.tlf, held.trunkLink.trunkSwitch,
+                            held.channel, held.half);
     var junctor = office.junctors[held.junctorId];
     if (junctor) { junctor.state = Fabric.IDLE; junctor.call = null; }
     var terminal = office.terminals[held.terminalId];
@@ -239,49 +217,32 @@
   }
 
   /*
-   * The four crosspoints a path actually closes, in the order the marker
-   * operates them. Each one names the select bar that tilts the finger and the
-   * vertical whose hold magnet traps it.
+   * The four crosspoints a channel closes, in the order the marker operates
+   * them, each naming the select bar that tilts the finger and the vertical
+   * whose hold magnet traps it.
    */
   function crosspointsFor(office, line, path, terminal) {
-    var junctor = office.junctors[path.junctor.id];
+    var junctor = office.junctors[path.junctorId];
+    function bar(h) { return { selectBar: Math.floor(h / 2), selectDirection: h % 2 ? 'down' : 'up' }; }
+
     return [
-      {
-        stage: 'line switch',
-        frame: 'LLF ' + line.llf,
-        sw: line.lineSwitch,
-        level: path.lineLink.level,
-        vertical: line.vertical,
-        selectBar: Math.floor(path.lineLink.level / 2),
-        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'junctor switch',
-        frame: 'LLF ' + line.llf,
-        sw: junctor.llfJunctorSwitch,
-        level: path.lineLink.level,
-        vertical: junctor.llfVertical,
-        selectBar: Math.floor(path.lineLink.level / 2),
-        selectDirection: path.lineLink.level % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'junctor switch',
-        frame: 'TLF ' + terminal.tlf,
-        sw: junctor.tlfJunctorSwitch,
-        level: terminal.trunkSwitch,
-        vertical: junctor.tlfVertical,
-        selectBar: Math.floor(terminal.trunkSwitch / 2),
-        selectDirection: terminal.trunkSwitch % 2 ? 'down' : 'up'
-      },
-      {
-        stage: 'trunk switch',
-        frame: 'TLF ' + terminal.tlf,
-        sw: terminal.trunkSwitch,
-        level: terminal.level,
-        vertical: path.trunkLink.vertical,
-        selectBar: Math.floor(terminal.level / 2),
-        selectDirection: terminal.level % 2 ? 'down' : 'up'
-      }
+      Object.assign({
+        stage: 'line switch', frame: 'LLF ' + line.llf,
+        sw: line.lineSwitch, horizontal: path.channel, vertical: line.vertical
+      }, bar(path.channel)),
+      Object.assign({
+        stage: 'junctor switch', frame: 'LLF ' + line.llf,
+        sw: junctor.llfJunctorSwitch, horizontal: line.lineSwitch, vertical: junctor.llfVertical
+      }, bar(line.lineSwitch)),
+      Object.assign({
+        stage: 'junctor switch', frame: 'TLF ' + terminal.tlf,
+        sw: junctor.tlfJunctorSwitch, horizontal: junctor.tlfHorizontal,
+        vertical: terminal.trunkSwitch
+      }, bar(junctor.tlfHorizontal)),
+      Object.assign({
+        stage: 'trunk switch', frame: 'TLF ' + terminal.tlf,
+        sw: terminal.trunkSwitch, horizontal: terminal.level, vertical: path.channel
+      }, bar(terminal.level))
     ];
   }
 
@@ -289,13 +250,6 @@
    * Number group translation
    * ------------------------------------------------------------------ */
 
-  /*
-   * The number group frame. A directory number goes in, a line equipment
-   * location comes out. In the real office this is not software and not even
-   * logic -- it is a field of cross-connections, one per thousand numbers,
-   * that an installer wired by hand. Moving a subscriber's number to a
-   * different pair of terminals meant physically moving a wire.
-   */
   function translate(office, station) {
     var group = Math.floor(station / office.cfg.numberGroupSize);
     var table = office.numberGroups[group];
@@ -311,8 +265,8 @@
       len: {
         llf: line.llf,
         lineSwitch: line.lineSwitch,
-        vertical: line.vertical,
-        bay: line.bay
+        verticalGroup: line.verticalGroup,
+        verticalFile: line.verticalFile
       },
       cos: line.cos
     };
@@ -324,12 +278,10 @@
 
   function seizeMarker(office, kind) {
     var i, m;
-    // A marker of the right specialty first.
     for (i = 0; i < office.markers.length; i++) {
       m = office.markers[i];
       if (!m.state && m.kind === kind) return m;
     }
-    // Combined markers will take any job.
     for (i = 0; i < office.markers.length; i++) {
       m = office.markers[i];
       if (!m.state && m.kind === 'combined') return m;
@@ -352,8 +304,8 @@
   }
 
   XB.Marker = {
-    enumeratePaths: enumeratePaths,
-    selectPath: selectPath,
+    enumerateChannels: enumerateChannels,
+    selectChannel: selectChannel,
     huntToGroup: huntToGroup,
     huntToTerminal: huntToTerminal,
     closePath: closePath,

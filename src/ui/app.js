@@ -107,7 +107,7 @@
       [dv.totalLines.toLocaleString(), 'Subscriber lines'],
       [dv.totalJunctors.toLocaleString(), 'Junctors'],
       [String(c.markers.length), 'Markers'],
-      ['100', 'Candidate paths per hunt'],
+      [String(dv.channelsPerConnection), 'Channels per connection'],
       ['< 1 s', 'Marker holding time']
     ];
     d.mount(mount, items.map(function (item) {
@@ -225,21 +225,20 @@
       }, office.rotation++);
 
       var result = ladder.show(hunt);
-      var where = callingLine.dn + ' at LLF ' + callingLine.llf +
-        ', line switch ' + callingLine.lineSwitch + ', vertical ' + callingLine.vertical;
+      var where = callingLine.dn + ' at ' + XB.Fabric.len(callingLine);
 
       if (result.chosen) {
-        caption.innerHTML = '<b>' + where + '</b> goes off hook. The marker tests all ' +
-          result.total + ' candidate paths together, finds <b>' + result.usable +
-          '</b> with all three links idle, and takes channel ' + result.chosen.channel +
-          '. Nothing was seized to draw this — press <b>Add ' + BATCH + ' calls</b> to ' +
-          'put real traffic in the way and hunt for this same line again.';
+        caption.innerHTML = '<b>' + where + '</b> goes off hook. Of the ' +
+          result.total + ' channels to that trunk link frame, <b>' + result.idle +
+          '</b> are idle end to end; the marker took channel ' + result.chosen.channel +
+          ' in ' + result.rounds + (result.rounds === 1 ? ' test' : ' tests') +
+          ' of ten. Nothing was seized to draw this — press <b>Add ' + BATCH +
+          ' calls</b> to put real traffic in the way and hunt for this same line again.';
       } else {
         caption.innerHTML = '<b>Blocked — ' + where + '.</b> All ' + result.total +
-          ' candidate paths now have at least one held link, so there is no way ' +
-          'to reach an idle register. Note how far the office got before this ' +
-          'happened: a step office would have failed much earlier, and on a call ' +
-          'that a free path existed for.';
+          ' channels have at least one held link, so there is no way to reach an ' +
+          'idle register. Note how far the office got before this happened: a step ' +
+          'office would have failed much earlier, and on a call a free path existed for.';
       }
       showState();
     }
@@ -486,9 +485,9 @@
     var trace = {
       callingDn: from.dn,
       calledDn: to.dn,
-      callingLen: { llf: from.llf, lineSwitch: from.lineSwitch, vertical: from.vertical },
+      callingLen: XB.Fabric.len(from),
       callingCos: from.cos,
-      calledLen: { llf: to.llf, lineSwitch: to.lineSwitch, vertical: to.vertical },
+      calledLen: XB.Fabric.len(to),
       registersIdle: 0, registersTotal: 0,
       trunksIdle: 0, trunksTotal: 0,
       lineLinkReused: false
@@ -526,7 +525,7 @@
       if (!trace.originating && call.originatingChannel) {
         trace.originating = call.originatingChannel;
         trace.lineLinkReused = !!(trace.dialing &&
-          trace.dialing.lineLink.level === call.originatingChannel.lineLink.level &&
+          trace.dialing.channel === call.originatingChannel.channel &&
           trace.dialing.lineLink.lineSwitch === call.originatingChannel.lineLink.lineSwitch);
       }
     }

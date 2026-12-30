@@ -50,7 +50,7 @@
         x: llfX + 9, y: y + 32, text: cfg.derived.linesPerLLF + ' LINES'
       }));
       root.appendChild(svg('text', {
-        x: llfX + 9, y: y + 45, text: '20 LINE SW · 10 JCT SW'
+        x: llfX + 9, y: y + 45, text: '10 LINE SW · 10 JCT SW'
       }));
       root.appendChild(svg('text', {
         x: llfX + 9, y: y + 58, class: 'lbl', text: cfg.derived.junctorsPerLLF + ' JUNCTORS OUT'
@@ -89,7 +89,7 @@
         x: tlfX + 9, y: ty + 45, text: '200 TRUNK LINKS'
       }));
       root.appendChild(svg('text', {
-        x: tlfX + 9, y: ty + 58, class: 'lbl', text: cfg.derived.trunksPerTLF + ' TERMINALS'
+        x: tlfX + 9, y: ty + 58, class: 'lbl', text: cfg.derived.outletsPerTLF + ' OUTLETS'
       }));
 
       var kinds = [
@@ -219,7 +219,7 @@
     // Each board: rows x cols per block, and how many blocks.
     var boards = [
       {
-        title: 'JUNCTORS', sub: cfg.derived.totalJunctors + ' · BY LINE LINK FRAME',
+        title: 'JUNCTORS', sub: cfg.derived.totalJunctors + ' · 10 JUNCTOR SWITCHES x 10 PER FRAME',
         blocks: cfg.lineLinkFrames, cols: cfg.junctorSwitchesPerLLF, rows: cfg.junctorsPerJunctorSwitch,
         blockLabel: function (i) { return 'LLF ' + i; },
         state: function (block, col, row) {
@@ -228,23 +228,23 @@
         }
       },
       {
-        title: 'LINE LINKS', sub: '800 · 20 SWITCHES x 10 LEVELS PER FRAME',
-        blocks: cfg.lineLinkFrames, cols: cfg.lineSwitchesPerLLF, rows: cfg.levelsPerSwitch,
+        title: 'LINE LINKS', sub: '400 · 10 LINE SWITCHES x 10 CHANNELS PER FRAME',
+        blocks: cfg.lineLinkFrames, cols: cfg.lineSwitchesPerLLF, rows: cfg.junctorSwitchesPerLLF,
         blockLabel: function (i) { return 'LLF ' + i; },
         state: function (block, col, row) {
-          return office.lineLinkBusy[block][col * cfg.levelsPerSwitch + row] ? 1 : 0;
+          return office.lineLinkBusy[block][col * cfg.junctorSwitchesPerLLF + row] ? 1 : 0;
         }
       },
       {
-        title: 'TRUNK LINKS', sub: '400 · 10 SWITCHES x 20 VERTICALS PER FRAME',
-        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: cfg.verticalsPerSwitch,
+        title: 'TRUNK LINKS', sub: '400 · 10 TRUNK SWITCHES x 10 CHANNELS x L/R PER FRAME',
+        blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: 20,
         blockLabel: function (i) { return 'TLF ' + i; },
         state: function (block, col, row) {
-          return office.trunkLinkBusy[block][col * cfg.verticalsPerSwitch + row] ? 1 : 0;
+          return office.trunkLinkBusy[block][col * 20 + row] ? 1 : 0;
         }
       },
       {
-        title: 'TRUNK TERMINALS', sub: '320 · REGISTERS, INTRAOFFICE, OUTGOING, INCOMING',
+        title: 'TRUNK SWITCH OUTLETS', sub: '320 · REGISTERS, INTRAOFFICE, OUTGOING, INCOMING',
         blocks: cfg.trunkLinkFrames, cols: cfg.trunkSwitchesPerTLF, rows: 16,
         blockLabel: function (i) { return 'TLF ' + i; },
         state: function (block, col, row) {

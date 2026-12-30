@@ -84,9 +84,7 @@
       frames: ['phoneA', 'llfA'],
       links: ['phoneA-llfA'],
       detail: function (t) {
-        return t.callingDn + ' — LLF ' + t.callingLen.llf + ', line switch ' +
-          t.callingLen.lineSwitch + ', vertical ' + t.callingLen.vertical +
-          ', class ' + t.callingCos;
+        return t.callingDn + ' — ' + t.callingLen + ', class ' + t.callingCos;
       }
     },
     {
@@ -135,9 +133,8 @@
       frames: ['phoneA', 'llfA', 'tlf', 'orf'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
       detail: function (t) {
-        return 'Dialing channel: channel ' + t.dialing.channel + ', line link L' +
-          t.dialing.lineLink.level + ', junctor ' + t.dialing.junctorId +
-          ', trunk link ' + t.dialing.trunkLink.appearance;
+        return 'Dialing channel ' + t.dialing.channel + ' — junctor ' + t.dialing.junctorId +
+          ', ' + (t.dialing.half ? 'right' : 'left') + ' half';
       }
     },
     {
@@ -196,8 +193,7 @@
       links: ['marker-ngc', 'ngc-ng'],
       detail: function (t) {
         return 'Number group frame ' + t.numberGroup + ' translates ' + t.calledDn +
-          ' to LLF ' + t.calledLen.llf + ', line switch ' + t.calledLen.lineSwitch +
-          ', vertical ' + t.calledLen.vertical;
+          ' to ' + t.calledLen;
       }
     },
     {
@@ -211,8 +207,8 @@
       frames: ['marker', 'llcB', 'llfB', 'iot', 'tlf', 'phoneB'],
       links: ['llcB-marker', 'llfB-llcB', 'tlf-llfB', 'tlf-iot', 'llfB-phoneB'],
       detail: function (t) {
-        return 'Terminating channel: channel ' + t.terminating.channel + ', junctor ' +
-          t.terminating.junctorId + ', trunk link ' + t.terminating.trunkLink.appearance;
+        return 'Terminating channel ' + t.terminating.channel + ' — junctor ' +
+          t.terminating.junctorId + ' to ' + t.trunkGroup;
       }
     },
     {
@@ -226,11 +222,10 @@
       frames: ['marker', 'llcA', 'llfA', 'tlf', 'iot', 'phoneA'],
       links: ['llcA-marker', 'llfA-llcA', 'phoneA-llfA', 'llfA-tlf', 'tlf-iot'],
       detail: function (t) {
-        return 'Originating channel: channel ' + t.originating.channel + ', junctor ' +
+        return 'Originating channel ' + t.originating.channel + ' — junctor ' +
           t.originating.junctorId +
-          (t.lineLinkReused ? ' — line link L' + t.originating.lineLink.level +
-                              ' reused from the dialing channel'
-                            : ' — a different line link from the dialing channel');
+          (t.lineLinkReused ? ', reusing the dialing channel\u2019s line link'
+                            : ', on a different line link from the dialing channel');
       }
     },
     {

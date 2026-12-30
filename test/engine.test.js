@@ -32,76 +32,137 @@ function seeded(seed) {
   };
 }
 
-console.log('\nfabric construction');
+console.log('\nfabric construction (BSP 958-110-100)');
 
-test('office arithmetic closes: junctors have a home on both ends', function () {
+test('290 lines per frame: 300 verticals less ten no-test (BSP 2.16)', function () {
   var office = XB.Office.create(XB.config, seeded(1));
   var d = XB.config.derived;
-  assert.strictEqual(office.junctors.length, d.totalJunctors, 'junctor count');
-  assert.strictEqual(d.totalJunctors,
-    XB.config.trunkLinkFrames * 200,
-    'LLF junctors must exactly fill the TLF junctor appearances');
+  assert.strictEqual(d.linesPerLLF, 290, 'lines per line link frame');
+  assert.strictEqual(office.lines.length, 290 * XB.config.lineLinkFrames);
 
-  // No two junctors may share a vertical on either end.
-  var llfSeen = {}, tlfSeen = {};
-  office.junctors.forEach(function (j) {
-    var a = j.llf + ':' + j.llfJunctorSwitch + ':' + j.llfVertical;
-    var b = j.tlf + ':' + j.tlfJunctorSwitch + ':' + j.tlfVertical;
-    assert.ok(!llfSeen[a], 'duplicate LLF vertical ' + a);
-    assert.ok(!tlfSeen[b], 'duplicate TLF vertical ' + b);
-    llfSeen[a] = tlfSeen[b] = true;
+  // Exactly one no-test vertical on each level, and none of them is a line.
+  var perSwitch = {};
+  office.lines.forEach(function (line) {
+    if (line.llf !== 0) return;
+    perSwitch[line.lineSwitch] = (perSwitch[line.lineSwitch] || 0) + 1;
+    assert.ok(!(line.verticalGroup === 2 && line.verticalFile === 0),
+      'vertical file 0 of vertical group 02 is reserved for no-test');
+  });
+  for (var sw = 0; sw < 10; sw++) {
+    assert.strictEqual(perSwitch[sw], 29,
+      'line switch ' + sw + ' carries 29 lines on its 30 verticals');
+  }
+});
+
+test('line equipment locations are unique and fully addressed', function () {
+  var office = XB.Office.create(XB.config, seeded(3));
+  var lens = {}, dns = {};
+  office.lines.forEach(function (line) {
+    var key = [line.llf, line.verticalGroup, line.verticalFile, line.lineSwitch].join(':');
+    assert.ok(!lens[key], 'two lines at ' + key);
+    assert.ok(!dns[line.dn], 'two lines with ' + line.dn);
+    lens[key] = dns[line.dn] = true;
   });
 });
 
-test('junctor grouping: every LLF reaches every TLF', function () {
-  var office = XB.Office.create(XB.config, seeded(2));
+test('100 junctors per frame fill the trunk link frames exactly (BSP Fig. 6)', function () {
+  var office = XB.Office.create(XB.config, seeded(1));
+  var d = XB.config.derived;
+  assert.strictEqual(d.junctorsPerLLF, 100);
+  assert.strictEqual(d.junctorsPerGroup, 50, 'Fig. 6 junctor group');
+  assert.strictEqual(d.totalJunctors, XB.config.trunkLinkFrames * 200,
+    'line link frame junctors exactly fill the trunk link frame terminations');
+
   var counts = {};
   office.junctors.forEach(function (j) {
-    var key = j.llf + '->' + j.tlf;
-    counts[key] = (counts[key] || 0) + 1;
+    counts[j.llf + '->' + j.tlf] = (counts[j.llf + '->' + j.tlf] || 0) + 1;
   });
   for (var f = 0; f < XB.config.lineLinkFrames; f++) {
     for (var t = 0; t < XB.config.trunkLinkFrames; t++) {
-      assert.strictEqual(counts[f + '->' + t], XB.config.derived.junctorsPerGroup,
-        'group size for LLF ' + f + ' -> TLF ' + t);
+      assert.strictEqual(counts[f + '->' + t], 50, 'group LLF ' + f + ' -> TLF ' + t);
     }
   }
 });
 
-test('every line has a unique equipment location and directory number', function () {
-  var office = XB.Office.create(XB.config, seeded(3));
-  var lens = {}, dns = {};
-  office.lines.forEach(function (line) {
-    var len = line.llf + ':' + line.lineSwitch + ':' + line.vertical;
-    assert.ok(!lens[len], 'two lines at ' + len);
-    assert.ok(!dns[line.dn], 'two lines with ' + line.dn);
-    lens[len] = dns[line.dn] = true;
+test('the junctor switch number is the same at both ends (BSP 2.33)', function () {
+  var office = XB.Office.create(XB.config, seeded(2));
+  office.junctors.forEach(function (j) {
+    assert.strictEqual(j.llfJunctorSwitch, j.tlfJunctorSwitch,
+      'junctor ' + j.id + ' changes junctor switch number in transit');
+    assert.strictEqual(j.channel, j.llfJunctorSwitch,
+      'the channel number is the junctor switch number');
   });
-  assert.strictEqual(office.lines.length, XB.config.derived.totalLines);
 });
 
-test('bay 0 line switches reserve their low verticals for the junctor half', function () {
+test('no two junctors share a termination at either end', function () {
+  var office = XB.Office.create(XB.config, seeded(2));
+  var llfSeen = {}, tlfSeen = {};
+  office.junctors.forEach(function (j) {
+    var a = j.llf + ':' + j.llfJunctorSwitch + ':v' + j.llfVertical;
+    var b = j.tlf + ':' + j.tlfJunctorSwitch + ':h' + j.tlfHorizontal;
+    assert.ok(!llfSeen[a], 'duplicate line link frame vertical ' + a);
+    assert.ok(!tlfSeen[b], 'duplicate trunk link frame horizontal ' + b);
+    llfSeen[a] = tlfSeen[b] = true;
+  });
+});
+
+test('at most ten originating registers per trunk link frame (BSP 4.191)', function () {
   var office = XB.Office.create(XB.config, seeded(4));
-  office.lines.forEach(function (line) {
-    if (line.bay === 0) {
-      assert.ok(line.vertical >= 10,
-        'bay 0 line landed on vertical ' + line.vertical + ', which belongs to the junctor switch');
-    }
+  var perFrame = {};
+  var outlets = {};
+  office.terminals.forEach(function (t) {
+    outlets[t.tlf] = (outlets[t.tlf] || 0) + 1;
+    if (t.kind === 'register') perFrame[t.tlf] = (perFrame[t.tlf] || 0) + 1;
   });
+  for (var f = 0; f < XB.config.trunkLinkFrames; f++) {
+    assert.strictEqual(perFrame[f], 10, 'registers on TLF ' + f);
+    assert.strictEqual(outlets[f], 160, 'outlets on TLF ' + f + ' (BSP 2.30)');
+  }
 });
 
-console.log('\npath hunt');
+console.log('\nchannels and the path hunt');
 
-test('an idle office offers 100 candidate paths to any terminal', function () {
+test('a channel is a junctor: 50 channels, one per junctor in the group', function () {
   var office = XB.Office.create(XB.config, seeded(5));
   var line = office.lines[0];
   var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
-  var candidates = XB.Marker.enumeratePaths(office, line, register);
+  var channels = XB.Marker.enumerateChannels(office, line, register);
 
-  // 10 channels x 5 junctors in the group x 2 trunk link appearances
-  assert.strictEqual(candidates.length, 100, 'candidate count');
-  assert.ok(candidates.every(function (c) { return c.usable; }),
-    'all candidates should be usable in an empty office');
+  assert.strictEqual(channels.length, 50,
+    'one channel per junctor in the group (BSP 2.34)');
+  assert.strictEqual(XB.config.derived.channelsPerConnection, 50);
+  assert.ok(channels.every(function (c) { return c.idle; }),
+    'all channels idle in an empty office');
+
+  // Channel numbers run 0-9, five channels to a number.
+  var byNumber = {};
+  channels.forEach(function (c) { byNumber[c.channel] = (byNumber[c.channel] || 0) + 1; });
+  assert.strictEqual(Object.keys(byNumber).length, 10, 'ten channel numbers');
+  Object.keys(byNumber).forEach(function (n) {
+    assert.strictEqual(byNumber[n], 5, 'five channels numbered ' + n);
+  });
+});
+
+test('the channel number names all three links at once (BSP 2.35)', function () {
+  var office = XB.Office.create(XB.config, seeded(5));
+  var line = office.lines[7];
+  var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
+  XB.Marker.enumerateChannels(office, line, register).forEach(function (c) {
+    assert.strictEqual(c.lineLink.channel, c.channel, 'line switch horizontal number');
+    assert.strictEqual(c.trunkLink.channel, c.channel, 'trunk switch vertical number');
+    assert.strictEqual(office.junctors[c.junctorId].channel, c.channel, 'junctor switch number');
+  });
+});
+
+test('the trunk link half is fixed by the junctor, not chosen (BSP 2.27)', function () {
+  var office = XB.Office.create(XB.config, seeded(6));
+  var line = office.lines[0];
+  var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
+  XB.Marker.enumerateChannels(office, line, register).forEach(function (c) {
+    assert.strictEqual(c.half, office.junctors[c.junctorId].half,
+      'left connects only to left, right only to right');
+    assert.strictEqual(c.trunkLink.half, c.half);
+  });
 });
 
 test('the three links are tested together, not one after another', function () {
@@ -116,27 +177,45 @@ test('the three links are tested together, not one after another', function () {
     }
   });
 
-  var candidates = XB.Marker.enumeratePaths(office, line, register);
-  var channel3 = candidates.filter(function (c) { return c.channel === 3; });
-  assert.ok(channel3.length > 0, 'channel 3 still enumerated');
-  assert.ok(channel3.every(function (c) { return !c.usable; }),
-    'channel 3 must be unusable when its junctors are held');
-  assert.ok(channel3.every(function (c) { return c.lineLink.idle; }),
-    'the line link is still idle -- a step office would have already committed to it');
+  var channels = XB.Marker.enumerateChannels(office, line, register);
+  var ch3 = channels.filter(function (c) { return c.channel === 3; });
+  assert.ok(ch3.length === 5, 'channel 3 still enumerated');
+  assert.ok(ch3.every(function (c) { return !c.idle; }), 'channel 3 is unusable');
+  assert.ok(ch3.every(function (c) { return c.lineLink.idle; }),
+    'its line link is still idle — a step office would already have committed to it');
 
-  var chosen = XB.Marker.selectPath(candidates, 3);
-  assert.ok(chosen, 'a path should still be found on another channel');
-  assert.notStrictEqual(chosen.channel, 3, 'must not choose the blocked channel');
+  var pick = XB.Marker.selectChannel(office, channels, 3);
+  assert.ok(pick.chosen, 'a channel should still be found');
+  assert.notStrictEqual(pick.chosen.channel, 3, 'must not choose the blocked channel');
 });
 
-test('holding a path removes exactly its three links from the pool', function () {
+test('channels are tested ten at a time, in rounds (BSP 2.34)', function () {
+  var office = XB.Office.create(XB.config, seeded(7));
+  var line = office.lines[0];
+  var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
+
+  var channels = XB.Marker.enumerateChannels(office, line, register);
+  var easy = XB.Marker.selectChannel(office, channels, 0);
+  assert.strictEqual(easy.rounds, 1, 'an idle office needs one test of ten');
+
+  // Busy every junctor the first thirty channels would use.
+  var order = channels.slice(0, 30);
+  order.forEach(function (c) { office.junctors[c.junctorId].state = XB.Fabric.BUSY; });
+
+  var hard = XB.Marker.selectChannel(office, XB.Marker.enumerateChannels(office, line, register), 0);
+  assert.ok(hard.chosen, 'a later round should still find one');
+  assert.ok(hard.rounds > 1, 'it must have taken more than one test of ten, got ' + hard.rounds);
+});
+
+test('holding a channel removes exactly its three links from the pool', function () {
   var office = XB.Office.create(XB.config, seeded(7));
   var line = office.lines[5];
   var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
 
   var before = XB.Fabric.census(office);
-  var path = XB.Marker.selectPath(XB.Marker.enumeratePaths(office, line, register), 0);
-  var held = XB.Marker.closePath(office, line, path, register);
+  var pick = XB.Marker.selectChannel(office,
+    XB.Marker.enumerateChannels(office, line, register), 0);
+  var held = XB.Marker.closePath(office, line, pick.chosen, register);
   var during = XB.Fabric.census(office);
 
   assert.strictEqual(during.junctorsBusy - before.junctorsBusy, 1, 'one junctor');
@@ -153,17 +232,21 @@ test('holding a path removes exactly its three links from the pool', function ()
   );
 });
 
-test('a line switch level is shared, so one call blocks its neighbour', function () {
+test('the 29 lines on a line switch share its ten line links (BSP 2.33)', function () {
   var office = XB.Office.create(XB.config, seeded(8));
-  var half = XB.config.lineSwitchesPerLLF / 2;
+  var onSwitch = office.lines.filter(function (l) {
+    return l.llf === 0 && l.lineSwitch === 4;
+  });
+  assert.strictEqual(onSwitch.length, 29);
 
-  assert.ok(XB.Fabric.isLineLinkIdle(office, 0, 0, 4), 'idle to start');
-  XB.Fabric.holdLineLink(office, 0, 0, 4);
-  assert.ok(!XB.Fabric.isLineLinkIdle(office, 0, 0, 4), 'held on its own switch');
-  assert.ok(!XB.Fabric.isLineLinkIdle(office, 0, half, 4),
-    'the multipled switch must see it as busy too');
-  assert.ok(XB.Fabric.isLineLinkIdle(office, 0, 1, 4),
-    'an unrelated switch is unaffected');
+  assert.ok(XB.Fabric.isLineLinkIdle(office, 0, 4, 7), 'idle to start');
+  XB.Fabric.holdLineLink(office, 0, 4, 7);
+  assert.ok(!XB.Fabric.isLineLinkIdle(office, 0, 4, 7),
+    'now busy for every line on line switch 4');
+  assert.ok(XB.Fabric.isLineLinkIdle(office, 0, 5, 7),
+    'line switch 5 has its own line link on that channel');
+  assert.ok(XB.Fabric.isLineLinkIdle(office, 0, 4, 8),
+    'the other channels on line switch 4 are unaffected');
 });
 
 test('the fabric really can be exhausted', function () {
@@ -171,29 +254,44 @@ test('the fabric really can be exhausted', function () {
   var line = office.lines[0];
   var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
 
-  // Busy every junctor from this frame to that frame. Nothing else touched.
   office.junctors.forEach(function (j) {
     if (j.llf === line.llf && j.tlf === register.tlf) j.state = XB.Fabric.BUSY;
   });
 
-  var candidates = XB.Marker.enumeratePaths(office, line, register);
-  assert.strictEqual(candidates.length, 100, 'candidates still enumerated');
-  assert.strictEqual(XB.Marker.selectPath(candidates, 0), null,
-    'no path may be found when the whole junctor group is held');
+  var channels = XB.Marker.enumerateChannels(office, line, register);
+  assert.strictEqual(channels.length, 50, 'channels still enumerated');
+  assert.strictEqual(XB.Marker.selectChannel(office, channels, 0).chosen, null,
+    'no channel may be found when the whole junctor group is held');
 });
 
 test('the marker spreads load instead of hammering channel 0', function () {
   var office = XB.Office.create(XB.config, seeded(10));
   var register = office.terminals.filter(function (t) { return t.kind === 'register'; })[0];
   var seen = {};
-  for (var r = 0; r < 10; r++) {
-    var path = XB.Marker.selectPath(
-      XB.Marker.enumeratePaths(office, office.lines[0], register), r
-    );
-    seen[path.channel] = true;
+  for (var r = 0; r < 12; r++) {
+    var pick = XB.Marker.selectChannel(office,
+      XB.Marker.enumerateChannels(office, office.lines[0], register), r);
+    seen[pick.chosen.junctorId] = true;
   }
   assert.ok(Object.keys(seen).length > 1,
-    'rotating the preference must use more than one channel');
+    'rotating the point of entry must use more than one channel');
+});
+
+test('trunk link frames are taken in ascending order from frame memory (BSP 4.192)', function () {
+  var office = XB.Office.create(XB.config, seeded(11));
+  var frames = [];
+  for (var i = 0; i < 6; i++) {
+    var hunt = XB.Marker.huntToGroup(office, office.lines[i * 13], function (t) {
+      return t.kind === 'register';
+    }, i);
+    assert.ok(hunt.found, 'hunt succeeded');
+    frames.push(hunt.found.terminal.tlf);
+    XB.Marker.releasePath(office, XB.Marker.closePath(
+      office, office.lines[i * 13], hunt.found.path, hunt.found.terminal));
+  }
+  // With two frames the marker should alternate rather than sit on one.
+  assert.ok(frames.indexOf(0) >= 0 && frames.indexOf(1) >= 0,
+    'both trunk link frames should get used: ' + frames.join(','));
 });
 
 console.log('\nnumber group translation');
@@ -205,7 +303,9 @@ test('a directory number translates to a line equipment location', function () {
   assert.ok(result.ok, 'translation succeeded');
   assert.strictEqual(result.lineId, line.id);
   assert.strictEqual(result.len.llf, line.llf);
-  assert.strictEqual(result.len.vertical, line.vertical);
+  assert.strictEqual(result.len.lineSwitch, line.lineSwitch);
+  assert.strictEqual(result.len.verticalGroup, line.verticalGroup);
+  assert.strictEqual(result.len.verticalFile, line.verticalFile);
 });
 
 test('a vacant number is caught by the number group, not the fabric', function () {
@@ -333,7 +433,9 @@ test('calling a busy line gets busy tone, not a wedged path', function () {
   victim.state = 'talking';                        // busy by other means
 
   var call = runCall(office, office.lines[0], victim.station, rnd);
-  assert.strictEqual(call.outcome, 'blocked');
+  assert.strictEqual(call.outcome, 'busy',
+    'a busy called line is a normal outcome, not the office blocking a call');
+  assert.strictEqual(office.stats.blocked, 0, 'it must not count as blocking');
   assert.ok(/busy/i.test(call.failureReason), 'reason mentions busy: ' + call.failureReason);
 
   victim.state = 'idle';
