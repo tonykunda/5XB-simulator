@@ -1089,6 +1089,51 @@
     view.go(0);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 17 — special features
+   * ------------------------------------------------------------------ */
+
+  function initFeatures() {
+    caseBar('#feat-view', '#feat-bar', '#feat-caption',
+      function (m, o) {
+        return XB.ui.attachView(m, { onPick: o.onPick });
+      },
+      '', function (f) { return f.name + '.'; }, 'centrex');
+  }
+
+  function initImpostor() {
+    var mount = d.$('#imp-view');
+    if (!mount) return;
+    var caption = d.$('#imp-caption');
+    // created before the view, which renders and calls back on construction
+    var btns = [];
+
+    var view = XB.ui.impostorView(mount, {
+      onPick: function (a, who) {
+        caption.innerHTML = '<b>' + a.title + '.</b> ' + a.how;
+        btns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.who === who ? 'true' : 'false');
+        });
+      }
+    });
+
+    ['ng', 'ess'].forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step',
+        text: k === 'ng' ? 'NUMBER GROUP' : 'No. 101 ESS',
+        onclick: function () { view.set(k); }
+      });
+      b.dataset.who = k;
+      btns.push(b);
+    });
+
+    d.mount(d.$('#imp-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'ANSWERED BY' })].concat(btns))
+    ]);
+    view.set('ng');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2097,6 +2142,51 @@
     view.go(0);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 17 — special features
+   * ------------------------------------------------------------------ */
+
+  function initFeatures() {
+    caseBar('#feat-view', '#feat-bar', '#feat-caption',
+      function (m, o) {
+        return XB.ui.attachView(m, { onPick: o.onPick });
+      },
+      '', function (f) { return f.name + '.'; }, 'centrex');
+  }
+
+  function initImpostor() {
+    var mount = d.$('#imp-view');
+    if (!mount) return;
+    var caption = d.$('#imp-caption');
+    // created before the view, which renders and calls back on construction
+    var btns = [];
+
+    var view = XB.ui.impostorView(mount, {
+      onPick: function (a, who) {
+        caption.innerHTML = '<b>' + a.title + '.</b> ' + a.how;
+        btns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.who === who ? 'true' : 'false');
+        });
+      }
+    });
+
+    ['ng', 'ess'].forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step',
+        text: k === 'ng' ? 'NUMBER GROUP' : 'No. 101 ESS',
+        onclick: function () { view.set(k); }
+      });
+      b.dataset.who = k;
+      btns.push(b);
+    });
+
+    d.mount(d.$('#imp-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'ANSWERED BY' })].concat(btns))
+    ]);
+    view.set('ng');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2899,6 +2989,8 @@
     initTrunkSwitch();
     initSwitchboard();
     initPulseConv();
+    initFeatures();
+    initImpostor();
     initHunt();
     initCall();
     initBulletin();

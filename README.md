@@ -37,6 +37,7 @@ src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 
 src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.16)
 src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31)
 src/ui/tollview.js      the switchboard lamp field and pulse conversion (BSP 4.112, 4.124)
+src/ui/featureview.js   where each special feature attaches (BSP 4.207-4.226)
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -444,6 +445,44 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Special features
+
+Sheet 17, from BSP 4.207-4.226. The office as a platform: five extensions,
+each attaching at a different point in the machine the earlier sheets built up.
+
+- **Centrex** (4.207) moves the PBX *into* the office. "All extensions
+  terminate on the central office line equipment, eliminating the need for
+  switching equipment at the customer location." It needs the 100-class office
+  of 4.15, where classes 30-99 are recommended for centrex groups.
+- **Line link pulsing** (4.210) is the opposite trade: the PBX stays outside
+  and LLP "allows outward pulsing from the line link frame without requiring a
+  tandem switching function." A frame built to terminate lines is made to pulse
+  out of one; 3.02 lists line link pulsing among the things a line switch
+  vertical may be. Its intercept path (4.214-4.217) has the marker seize the
+  number group a *second* time, to find the intercept lines -- one call using
+  that cross-connect field twice, once to fail and once to route the failure.
+- **CCSA** (4.218) is multi-tenancy. One office switches for up to four private
+  networks besides its own, "as well as regular No. 5 crossbar switching
+  functions", with up to 20% AMA sampling of network usage for the customer's
+  own cost analysis.
+- **Direct access to No. 101 ESS** (4.221) is the best fact in the section. The
+  marker "connects to the No. 101 ESS office as it would to a number group
+  circuit" and passes four digits; the ESS translates them and "passes the line
+  link frame appearance of this trunk to the marker." A stored-program computer
+  impersonating a hand-wired cross-connect field, because the number group was
+  defined as a question and an answer rather than as a piece of equipment. The
+  payoff, flatly stated: it "eliminates the need for line link pulsing."
+- **Range extension and unigauge** (4.223-4.225) is not about switching at all.
+  26-gauge loops up to 30,000 feet use "approximately half the copper" of
+  22-gauge, which costs resistance, so a range extender goes "in the line link
+  frame between the line link primary and the line link secondary", mounted
+  externally and cabled in.
+
+"Line link primary" and "line link secondary" are 4.225's words, used once in
+the whole practice; the drawing keeps them rather than assuming they map onto
+the line switch and junctor switch of Sheet 14. The practice gives no date for
+the No. 101 ESS and the page claims none.
 
 ## Getting around
 
