@@ -682,7 +682,7 @@
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 23 runs the office in real time with sensible holding times.
+        than a clock. Sheet 24 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -2332,12 +2332,128 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 21 — THE CALL                                                -->
+<!-- SHEET 21 — FOREIGN AREA TRANSLATION                               -->
 <!-- ================================================================= -->
 <section class="sheet" id="sheet-21">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 21</span>
+      <span>Foreign area translation</span>
+      <span>BSP 4.20&#8211;4.23, 4.64, 4.184&#8211;4.186, 4.193&#8211;4.194</span>
+    </div>
+    <h2>Two hundred answers for a continent.</h2>
+    <p class="lede">
+      The office asks three different questions about one dialled number, at
+      three different moments, with three different pieces of equipment. By the
+      end it is sending digits nobody dialled.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="xl-view"></div>
+    <div class="figure__bar" id="xl-bar"></div>
+    <figcaption id="xl-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>How long is this going to be</h3>
+      <p>
+        The first question has to be answered embarrassingly early. A register cannot call
+        a marker until the dialling is finished, and it cannot know when the dialling is
+        finished unless it knows how many digits to expect. So from the first, second or
+        third digit, something works out the length of the rest.
+      </p>
+      <p>
+        Where the numbering plan is simple the register does it itself. Where it is not, a
+        pretranslator is called in once the second or third digit has landed. It also
+        watches for what the practice calls stations delay: a code that might carry a
+        party letter, so hold on, there may be one more digit coming.
+      </p>
+      <p class="note">
+        The leading 1 you dial before a long distance number is doing a job here. It is a
+        toll access digit, provided to prevent incorrectly dialled calls from completing
+        to toll points. A guard rail, so that a slip of the finger cannot cost you money.
+        A leading 0 means something different: fetch an operator.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Which way out</h3>
+      <p>
+        By the time the marker asks the second question it has the whole number, and what
+        it wants is not a place but a direction. The answer it gets is an area-route
+        indication, and the striking thing is how few of them there are. Two hundred, at
+        the very most, for every destination in the United States and Canada.
+      </p>
+      <p>
+        That is not a limitation anybody apologised for, because it is the right number.
+        From this particular building there are only so many ways to leave: a direct trunk
+        to that area, or one of a handful of intermediate toll switching points that will
+        carry it onward. Two offices on opposite sides of the country may be reached by
+        the same first step. The translator is not storing a map of the continent. It is
+        storing this office&#8217;s opinion about doors.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="fa-view"></div>
+    <div class="figure__bar" id="fa-bar"></div>
+    <figcaption id="fa-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Borrowed for a moment</h3>
+      <p>
+        There are between two and six foreign area translators for an entire marker group,
+        so the discipline around them is severe. The marker is only momentarily associated
+        with one. The instant the area-route indication passes back through the connector,
+        the translator is released, before the marker has used the answer for anything.
+      </p>
+      <p>
+        That is the same instinct as everything else in this machine. The marker itself
+        holds a call for well under a second and lets go. The translator holds it for the
+        length of one question. Scarce things are borrowed, never kept, and the proof is
+        that the thing is freed before its answer has been acted on.
+      </p>
+      <p>
+        And the marker does not trust it. A timing circuit starts the moment the connector
+        is seized, so that if the translator or the seizure circuit fails, the marker
+        releases itself rather than hanging there holding a call.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Sending digits nobody dialled</h3>
+      <p>
+        The last question is the one with the strangest answer. If the route runs through
+        an intermediate step-by-step office, the digits that office needs may have nothing
+        to do with the number anyone dialled, because step-by-step trunking runs on an
+        arbitrary code basis. The selectors there were wired to respond to whatever
+        digits, and the newer office has to speak that dialect.
+      </p>
+      <p>
+        So outgoing senders carry up to three arbitrary digits, which can be substituted
+        for the directory code or prefixed in front of it. The number the customer knows
+        and the number on the wire have parted company entirely, and the call arrives
+        anyway.
+      </p>
+      <p class="note">
+        Three stages, three questions, and none of them is the one you would expect a
+        telephone exchange to ask. Not where is this number. How long will it be, which
+        door does it leave by, and what does the next machine need to hear.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 22 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet" id="sheet-22">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 22</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -2427,12 +2543,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 22 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 23 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-22">
+<section class="sheet" id="sheet-23">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 22</span>
+      <span class="sheetno">Sheet 23</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -2513,12 +2629,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 23 — TRAFFIC                                                 -->
+<!-- SHEET 24 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-23">
+<section class="sheet" id="sheet-24">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 23</span>
+      <span class="sheetno">Sheet 24</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -2585,7 +2701,7 @@
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 22. A register and
+      Which is the best argument there is for the call-back on Sheet 23. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -2627,11 +2743,11 @@
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 23 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 24 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 22 are named and sequenced as the documents give
+        The connector frames on Sheet 23 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -2731,6 +2847,7 @@
 <script src="src/ui/tandemview.js"></script>
 <script src="src/ui/multiview.js"></script>
 <script src="src/ui/routeview.js"></script>
+<script src="src/ui/xlateview.js"></script>
 <script src="src/ui/nav.js"></script>
 <script src="src/ui/app.js"></script>
 </body>

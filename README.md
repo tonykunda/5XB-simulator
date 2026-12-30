@@ -41,6 +41,7 @@ src/ui/featureview.js   where each special feature attaches (BSP 4.207-4.226)
 src/ui/tandemview.js    the two tandem flows and the number group's two questions
 src/ui/multiview.js     the hundreds-block number plan and the dual-role sender
 src/ui/routeview.js     route width in trunk link frames, and the alternate-route ladder
+src/ui/xlateview.js     the three translation stages, and the translator's short life
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -448,6 +449,45 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Foreign area translation
+
+Sheet 21, from BSP 4.20-4.23, 4.64, 4.184-4.186 and 4.193-4.194. The office
+asks three different questions about one dialled number, at three different
+moments, with three different pieces of equipment.
+
+1. **Pretranslation** (4.20-4.23), before the marker exists on the call: "the
+   process of determining from the first, second, or third digit how many
+   digits the register expects to receive." A register cannot call a marker
+   until dialling is finished and cannot know that without knowing the length.
+   Simple plans do it in the register; complex ones call in a pretranslator
+   once the second or third digit is set. It also spots **stations delay** -- a
+   code that may carry a party letter, so wait for one more digit.
+2. **Foreign area translation** (4.184-4.186): the marker wants a direction,
+   not a place. The answer is an *area-route indication*, and there are at most
+   **200** of them -- "100 for each pair of translators." Every destination in
+   the United States and Canada sorted into two hundred answers, because from
+   one building there are only so many ways to leave. 4.64: the marker either
+   connects "to a trunk directly to the switching center in the area dialed or
+   to an intermediate toll switching point which will select a route."
+3. **Code conversion** (4.193-4.194): what to actually send. Routing through an
+   intermediate step-by-step office may require outpulsing "digits which do not
+   correspond to those dialed by a customer or operator", because step-by-step
+   trunking is "on an arbitrary code basis". Senders carry up to three arbitrary
+   digits, substituted for the directory code or prefixed ahead of it.
+
+The second figure is the translator's life, and the detail worth the sheet is
+that it is **released the instant its answer passes through the connector** --
+before the marker has used it for anything. Two to six translators serve a whole
+marker group, so scarce things are borrowed and never kept. The marker also
+starts a timing circuit on seizure, so a failed translator or connector does not
+leave it hanging.
+
+From 4.64, the leading digits: the **1** is a toll access digit "to prevent
+incorrectly dialed calls from completing to toll points" -- a guard rail against
+an expensive slip -- and the **0** asks for an operator.
+
+The example number in the first figure is illustrative and the figure says so.
 
 ## Direct and alternate routes
 

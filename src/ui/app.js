@@ -1254,6 +1254,22 @@
     });
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 21 — foreign area translation
+   * ------------------------------------------------------------------ */
+
+  function initXlate() {
+    caseBar('#xl-view', '#xl-bar', '#xl-caption',
+      function (m, o) { return XB.ui.xlateChain(m, { onPick: o.onPick }); },
+      'ASKING', function (s) { return s.name + '.'; }, 'pre');
+  }
+
+  function initFaTranslator() {
+    stepper('#fa-view', '#fa-bar', '#fa-caption', function (m, o) {
+      return XB.ui.faTranslator(m, { onStep: o.onStep });
+    });
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2116,6 +2132,8 @@
     initImgSender();
     initRouteWidth();
     initRouteLadder();
+    initXlate();
+    initFaTranslator();
     initHunt();
     initCall();
     initBulletin();
