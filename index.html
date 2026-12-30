@@ -682,7 +682,7 @@
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 20 runs the office in real time with sensible holding times.
+        than a clock. Sheet 21 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -2004,12 +2004,126 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 18 — THE CALL                                                -->
+<!-- SHEET 18 — TANDEM AND TOLL                                        -->
 <!-- ================================================================= -->
 <section class="sheet" id="sheet-18">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 18</span>
+      <span>Tandem and toll</span>
+      <span>BSP 4.128&#8211;4.147, Figs 32, 33</span>
+    </div>
+    <h2>One trunk, two front doors.</h2>
+    <p class="lede">
+      Nobody could afford a direct trunk between every pair of offices, so some
+      offices became the place other offices route through. A No. 5 crossbar did
+      that on top of its day job, and the wiring shows exactly what it cost.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="tandem-view"></div>
+    <div class="figure__bar" id="tandem-bar"></div>
+    <figcaption id="tandem-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Which door you come in by</h3>
+      <p>
+        A trunk arriving from another office might be bringing a call for somebody who
+        lives here, or a call for somebody three offices away. Both kinds travel over the
+        same trunk group, because splitting them would waste trunks.
+      </p>
+      <p>
+        So the trunk is given two appearances. One on a trunk link frame, used when the
+        call terminates here. One on a line link frame, used when the call is passing
+        through. Sheet 9 counted those appearances without saying why there were two;
+        this is why.
+      </p>
+      <p>
+        It follows from something the earlier sheets established and never said out loud.
+        A trunk link appearance is how you reach <em>a trunk</em>. A line link appearance
+        is how you reach <em>a subscriber</em>. To switch a call onward, the office has to
+        treat the incoming trunk as though it were a telephone line, so it gives it a line
+        link appearance and, with it, a number.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>The two paths are the same path</h3>
+      <p>
+        Step through both and they run in parallel: register, marker, number group, line
+        link frame, channel, release. The practice draws them on one figure sharing one
+        set of connection numbers, which is why the through path runs 1 to 7 and the
+        terminating path skips 3 and ends on 8.
+      </p>
+      <p>
+        They differ in two places only. Which appearance of the trunk gets used, and what
+        the marker hands the number group. Everything else is the machine doing what it
+        always does.
+      </p>
+      <p class="note">
+        On the tandem job the incoming register is given the trunk link frame number
+        anyway, and never uses it. The register does not know yet which kind of call it
+        is holding, so it collects everything either path might need and lets the marker
+        decide.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="ask-view"></div>
+    <div class="figure__bar" id="ask-bar"></div>
+    <figcaption id="ask-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>A trunk with a phone number</h3>
+      <p>
+        To find the incoming trunk&#8217;s line link appearance, the marker looks it up in
+        a number group, exactly as it looks up a customer. The trunk is given an arbitrary
+        three-digit trunk number, anything from 000 to 999, for no reason other than to
+        make it findable.
+      </p>
+      <p>
+        If there are too many trunk numbers for the customers&#8217; number group to
+        absorb, a separate trunk number group frame is provided. If there are not, the
+        trunks are cross-connected into the same frame as the people. A length of copper
+        between two towns, filed on the same rack as somebody&#8217;s grandmother.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Policing a dumber office</h3>
+      <p>
+        Tandem screening lets the office refuse specific office codes to specific incoming
+        trunk groups. The example in the practice is pointed: customers in step-by-step
+        offices get unlimited access to the crossbar office, and the crossbar office denies
+        them the codes their tariff does not allow on a free basis.
+      </p>
+      <p>
+        The older office cannot enforce its own billing rules, so the newer one does it on
+        the way past. Toll screening does the same for office and area codes on toll
+        trunks.
+      </p>
+      <p class="note">
+        One-way incoming intertoll trunks get <em>three</em> appearances: two on line link
+        frames and one on a trunk link frame. The practice says why in a single clause.
+        The second line link appearance is there to increase the number of channels
+        available, and so reduce the number of reorders. A whole extra front door, bought
+        purely to make the path hunt of Sheet 6 succeed more often.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 19 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet" id="sheet-19">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 19</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -2099,12 +2213,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 19 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 20 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-19">
+<section class="sheet" id="sheet-20">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 19</span>
+      <span class="sheetno">Sheet 20</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -2185,12 +2299,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 20 — TRAFFIC                                                 -->
+<!-- SHEET 21 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-20">
+<section class="sheet" id="sheet-21">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 20</span>
+      <span class="sheetno">Sheet 21</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -2257,7 +2371,7 @@
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 19. A register and
+      Which is the best argument there is for the call-back on Sheet 20. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -2299,11 +2413,11 @@
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 20 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 21 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 19 are named and sequenced as the documents give
+        The connector frames on Sheet 20 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -2400,6 +2514,7 @@
 <script src="src/ui/tlframe.js"></script>
 <script src="src/ui/tollview.js"></script>
 <script src="src/ui/featureview.js"></script>
+<script src="src/ui/tandemview.js"></script>
 <script src="src/ui/nav.js"></script>
 <script src="src/ui/app.js"></script>
 </body>

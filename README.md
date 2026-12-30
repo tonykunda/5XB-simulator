@@ -38,6 +38,7 @@ src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.1
 src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31)
 src/ui/tollview.js      the switchboard lamp field and pulse conversion (BSP 4.112, 4.124)
 src/ui/featureview.js   where each special feature attaches (BSP 4.207-4.226)
+src/ui/tandemview.js    the two tandem flows and the number group's two questions
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -445,6 +446,55 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Tandem and toll
+
+Sheet 18, from BSP 4.128-4.147 (Figs 32, 33). 4.128: it is not economical to
+have direct trunks between all central offices, so some offices become
+intermediate switching points, and a No. 5 crossbar does it "in addition to its
+regular functions". 4.129 says what that costs in wiring:
+
+> "To permit this dual use, it is necessary to provide such trunks with both
+> trunk link and line link frame appearances ... The trunk link frame
+> appearance is used when a call coming in on a tandem trunk terminates in the
+> No. 5 crossbar office. When the incoming call is to be switched to a
+> connecting office through the No. 5 crossbar office, the line link frame
+> appearance is used."
+
+One trunk, two front doors. A trunk link appearance is how you reach a trunk; a
+line link appearance is how you reach a subscriber. To pass a call onward the
+office has to treat the incoming trunk as if it were a line, so it gives it a
+line link appearance and, with it, a number.
+
+The practice draws both flows on one figure sharing one set of connection
+numbers, so the through path runs 1-7 and the terminating path skips 3 and ends
+on 8. The figure keeps those gaps. Note that the marker reaches the trunk's
+appearance at a *different* connection in each flow: 6 going through (seize the
+line link frame), 4 terminating (seize the trunk link frame).
+
+They differ in two places only: which appearance is used, and what the marker
+hands the number group. On a tandem job it is the trunk number, "an arbitrary
+3-digit number (000 through 999) assigned to each trunk for the purpose of
+obtaining the line link equipment location of the trunk" (4.131). On a
+terminating call it is the called directory number. Those trunk numbers live
+"either in a separate trunk number group frame or in a customer number group
+frame" -- so sometimes a trunk is cross-connected into the same rack as the
+customers.
+
+Two more, in prose on the sheet:
+
+- **Tandem screening** (4.134) lets the office deny specific office codes to
+  specific incoming trunk groups, so that "customers in noncommon control
+  offices, such as step-by-step" get unlimited access to the crossbar office and
+  are denied the codes "not allowed on a free basis by their tariff". The older
+  office cannot enforce its own billing rules, so the newer one does it on the
+  way past. Toll screening (4.147) does the same for office and area codes.
+- **One-way incoming intertoll trunks get three appearances**, two line link and
+  one trunk link. 4.141 gives the reason: the two line link appearances are
+  provided "in order to increase the number of channels between the intertoll
+  trunks and the trunks to connecting offices and thus reduce the number of
+  reorders." An extra front door bought purely to make the path hunt succeed
+  more often.
 
 ## Special features
 

@@ -1134,6 +1134,94 @@
     view.set('ng');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 18 — tandem and toll
+   * ------------------------------------------------------------------ */
+
+  function initTandem() {
+    var mount = d.$('#tandem-view');
+    if (!mount) return;
+    var caption = d.$('#tandem-caption');
+    var bar = d.$('#tandem-bar');
+    // built before the view, which renders and calls back on construction
+    var pipWrap = el('div', { class: 'pips', style: 'align-items:center' });
+    var modeBtns = [];
+    var view;
+
+    function rebuild(mode) {
+      d.clear(pipWrap);
+      pipWrap.appendChild(el('span', { class: 'note mono', text: 'CONNECTION' }));
+      view.steps.forEach(function (s, i) {
+        pipWrap.appendChild(el('button', {
+          type: 'button', class: 'pip', text: String(s.n), 'aria-label': s.name,
+          onclick: function () { view.go(i); },
+          'data-i': String(i)
+        }));
+      });
+      modeBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+      });
+    }
+
+    view = XB.ui.tandemFlow(mount, {
+      onStep: function (s, i, n, mode) {
+        caption.innerHTML = '<b>' + s.name + '.</b> ' + s.text;
+        [].forEach.call(pipWrap.querySelectorAll('.pip'), function (b) {
+          b.setAttribute('aria-pressed', +b.dataset.i === i ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.flows).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.flows[k].btn,
+        onclick: function () { view.setMode(k); rebuild(k); }
+      });
+      b.dataset.mode = k;
+      modeBtns.push(b);
+    });
+
+    d.mount(bar, [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'THE CALL IS' })].concat(modeBtns)),
+      pipWrap
+    ]);
+    rebuild('through');
+    view.go(0);
+  }
+
+  function initAsk() {
+    var mount = d.$('#ask-view');
+    if (!mount) return;
+    var caption = d.$('#ask-caption');
+    var btns = [];
+
+    var view = XB.ui.twoQuestions(mount, {
+      onPick: function (a, who) {
+        caption.innerHTML = '<b>' + a.q.charAt(0) + a.q.slice(1).toLowerCase() +
+          '</b> ' + a.text;
+        btns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.who === who ? 'true' : 'false');
+        });
+      }
+    });
+
+    ['trunk', 'line'].forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: k === 'trunk' ? 'A TRUNK' : 'A PERSON',
+        onclick: function () { view.set(k); }
+      });
+      b.dataset.who = k;
+      btns.push(b);
+    });
+
+    d.mount(d.$('#ask-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'LOOKING UP' })].concat(btns))
+    ]);
+    view.set('trunk');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1990,6 +2078,8 @@
     initPulseConv();
     initFeatures();
     initImpostor();
+    initTandem();
+    initAsk();
     initHunt();
     initCall();
     initBulletin();
