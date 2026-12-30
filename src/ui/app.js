@@ -246,6 +246,144 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Sheet 4 — link distribution, line side and trunk side
+   * ------------------------------------------------------------------ */
+
+  function wireLinkView(spec) {
+    var mount = d.$(spec.stage);
+    if (!mount) return;
+    var caption = d.$(spec.caption);
+    var barEl = d.$(spec.bar);
+    // Declared before the view, because linkView renders once on creation and
+    // that first render calls straight back into onSelect.
+    var buttons = [];
+    var halfButtons = [];
+
+    var view = XB.ui.linkView(mount, Object.assign({}, spec.view, {
+      onSelect: function (side, index, half) {
+        caption.innerHTML = spec.describe(side, index, half);
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed',
+            (b.dataset.side === side && +b.dataset.index === index) ? 'true' : 'false');
+        });
+        halfButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', +b.dataset.half === half ? 'true' : 'false');
+        });
+      }
+    }));
+
+    function row(side, label) {
+      var wrap = el('span', { class: 'legend__item', style: 'gap:.3rem' },
+        [el('span', { class: 'note mono', text: label })]);
+      for (var i = 0; i < 10; i++) {
+        (function (idx) {
+          var b = el('button', {
+            type: 'button', class: 'pip', text: String(idx),
+            'aria-label': label + ' ' + idx,
+            onclick: function () { view.select(side, idx); }
+          });
+          b.dataset.side = side; b.dataset.index = String(idx);
+          buttons.push(b); wrap.appendChild(b);
+        })(i);
+      }
+      return wrap;
+    }
+
+    var rows = [
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('top', spec.topLabel)]),
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('bot', spec.botLabel)])
+    ];
+
+    if (spec.view.halves === 2) {
+      var hw = el('span', { class: 'legend__item', style: 'gap:.3rem' },
+        [el('span', { class: 'note mono', text: 'SHOW' })]);
+      [['BOTH', -1], ['LEFT', 0], ['RIGHT', 1]].forEach(function (pair) {
+        var b = el('button', {
+          type: 'button', class: 'step', text: pair[0],
+          onclick: function () { view.setHalf(pair[1]); }
+        });
+        b.dataset.half = String(pair[1]);
+        halfButtons.push(b); hw.appendChild(b);
+      });
+      rows.push(el('div', { class: 'pips', style: 'align-items:center' }, [hw]));
+    }
+
+    d.mount(barEl, rows);
+    view.select(spec.initial || 'top', spec.initialIndex === undefined ? 3 : spec.initialIndex);
+  }
+
+  function initLinkView() {
+    wireLinkView({
+      stage: '#link-view', caption: '#link-caption', bar: '#link-bar',
+      topLabel: 'LINE SWITCH', botLabel: 'JUNCTOR SWITCH',
+      view: {},
+      describe: function (side, i) {
+        if (side === 'top') {
+          return '<b>Line switch ' + i + '.</b> Its ten line links go to ten different ' +
+            'junctor switches, and every one of them arrives at the same port: horizontal ' +
+            i + '. The link to junctor switch 7, for instance, leaves line switch ' + i +
+            ' on horizontal 7 and lands on junctor switch 7 at horizontal ' + i + '.';
+        }
+        return '<b>Junctor switch ' + i + '.</b> Ten line links arrive here, one from each ' +
+          'line switch, and every one of them left its line switch on the same horizontal: ' +
+          'number ' + i + '. Which is the same rule read backwards.';
+      }
+    });
+  }
+
+  function initTrunkLinkView() {
+    wireLinkView({
+      stage: '#trunk-link-view', caption: '#trunk-link-caption', bar: '#trunk-link-bar',
+      topLabel: 'JUNCTOR SWITCH', botLabel: 'TRUNK SWITCH',
+      view: {
+        halves: 2,
+        topName: 'JUNCTOR SWITCH', botName: 'TRUNK SWITCH', linkName: 'TRUNK LINK',
+        inLabel: '200 JUNCTORS IN FROM THE JUNCTOR GROUPING FRAME, TWENTY TO A SWITCH',
+        outLabel: '160 OUTLETS, SIXTEEN TO A SWITCH: TRUNKS, REGISTERS AND SENDERS'
+      },
+      describe: function (side, i, half) {
+        var only = half < 0 ? '' :
+          ' Showing the ' + (half === 0 ? 'left' : 'right') + ' half only.';
+        if (side === 'top') {
+          return '<b>Junctor switch ' + i + '.</b> Twenty trunk links leave it, ten from the ' +
+            'left half and ten from the right, and every one arrives at vertical ' + i +
+            ' of the trunk switch it reaches. The two fans never cross: a left-half vertical ' +
+            'only ever wires to a left-half vertical.' + only;
+        }
+        return '<b>Trunk switch ' + i + '.</b> Twenty trunk links arrive, one from each ' +
+          'junctor switch in each half, and every one of them left its junctor switch on ' +
+          'vertical ' + i + '.' + only;
+      }
+    });
+  }
+
+  function initSwitch() {
+    var mount = d.$('#switch-board');
+    if (!mount) return;
+    var readout = d.$('#switch-readout');
+
+    var board = XB.ui.switchBoard(mount, {
+      onChange: function (state) {
+        readout.textContent = state.held + ' crosspoint' + (state.held === 1 ? '' : 's') +
+          ' held · ' + state.verticalsCommitted + ' of 20 verticals committed · ' +
+          'all 5 select bars free';
+      }
+    });
+
+    d.$('#switch-clear').addEventListener('click', function () { board.releaseAll(); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 3 — office schematic
+   * ------------------------------------------------------------------ */
+
+  function initSchematic() {
+    var mount = d.$('#office-schematic');
+    if (!mount) return;
+    XB.ui.officeSchematic(mount, XB.Office.create(demoConfig()));
+  }
+
+  /* ------------------------------------------------------------------ *
    * Sheet 4 — line link distribution
    * ------------------------------------------------------------------ */
 
@@ -997,6 +1135,7 @@
     initSwitch();
     initSchematic();
     initLinkView();
+    initTrunkLinkView();
     initHunt();
     initCall();
     initBulletin();

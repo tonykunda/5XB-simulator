@@ -25,7 +25,7 @@ src/engine/office.js    call processing, the call-back, traffic
 src/ui/                 diagrams and page wiring
 src/ui/switchview.js    the whole switch, axonometric (BSP Fig. 1)
 src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
-src/ui/linkview.js      line link distribution, interactive (BSP Fig. 5)
+src/ui/linkview.js      link distribution, interactive (BSP Figs. 5 and 10)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -97,6 +97,14 @@ line switch horizontal number of a line link is the junctor switch number, and t
 junctor switch horizontal number is the line switch number. The two numbers trade
 places, which is why a line switch's ten links all arrive at the same port on ten
 different junctor switches.
+
+**Trunk links** (BSP 2.27, 2.34). The trunk link frame is the same drawing with the
+concentration reversed: ten junctor switches, ten trunk switches, 200 trunk links,
+and 160 outlets where everything that is not a customer lives. Its switches are
+200-point switches worked as two independent 100-point halves, so each has twenty
+verticals, and the halves never mix -- a left-half vertical only ever wires to a
+left-half vertical. Showing one half at a time turns the pattern back into the
+familiar ten-link fan, drawn twice.
 
 **Trunk link frame** (BSP 2.26–2.30). Ten junctor switches whose horizontal
 multiple is split into left and right halves, terminating 200 junctors and giving

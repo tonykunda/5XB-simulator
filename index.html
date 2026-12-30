@@ -294,7 +294,7 @@
     <div class="titleblock">
       <span class="sheetno">Sheet 4</span>
       <span>The office</span>
-      <span>BSP Figs. 5 and 6</span>
+      <span>BSP Figs. 5, 10 and 6</span>
     </div>
     <h2>Three links, and a cable rack that decides where they can go.</h2>
     <p class="lede">
@@ -340,6 +340,49 @@
         This is also where the channel number on Sheet 6 comes from. The horizontal
         a line link uses and the junctor switch it reaches are the same number, so
         naming one names the other.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="trunk-link-view"></div>
+    <div class="figure__bar" id="trunk-link-bar"></div>
+    <figcaption id="trunk-link-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The trunk link frame, which is the same idea reversed</h3>
+      <p>
+        Ten junctor switches, ten trunk switches, 200 trunk links. Same rule: the
+        vertical number at one end of a link is the switch number at the other end.
+        Pick junctor switch 4 and its links all arrive at vertical 4, exactly as on
+        the line side.
+      </p>
+      <p>
+        What the frame does with them is the opposite, though. The line link frame
+        takes 290 lines down to 100 junctors. This one takes 200 junctors and spreads
+        them over 160 outlets, and those outlets are where everything that is not a
+        customer lives: intraoffice trunks, outgoing trunks, incoming trunks,
+        originating registers, tone trunks.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Left and right</h3>
+      <p>
+        One thing is new here. A trunk link frame switch is a 200-point switch worked
+        as two independent 100-point switches, a left half and a right half, so each
+        has twenty verticals rather than ten.
+      </p>
+      <p>
+        The halves never mix. A vertical on the left half of one switch is always
+        wired to a vertical on the left half of the switch at the other end. Use the
+        buttons to show one half at a time and the pattern turns back into the
+        familiar ten-link fan, drawn twice.
+      </p>
+      <p class="note">
+        This is why a junctor arriving at a trunk link frame has a half as well as a
+        channel number. It fixes which ten trunk links the marker can reach from it.
       </p>
     </div>
   </div>
