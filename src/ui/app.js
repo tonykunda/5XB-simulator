@@ -511,6 +511,96 @@
     pick('some');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 9 — trunks
+   * ------------------------------------------------------------------ */
+
+  function initTrunks() {
+    var mount = d.$('#trunk-appear');
+    if (!mount) return;
+    var caption = d.$('#trunk-caption');
+    var view = XB.ui.trunkAppearances(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var kind = view.show(key);
+      caption.innerHTML = '<b>' + kind.name + '.</b> ' + kind.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    view.kinds.forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: k.btn,
+        'aria-label': k.name,
+        onclick: function () { pick(k.key); }
+      });
+      b.dataset.key = k.key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#trunk-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('intra');
+  }
+
+  function initReverting() {
+    var mount = d.$('#revert-view');
+    if (!mount) return;
+    var caption = d.$('#revert-caption');
+    var view = XB.ui.revertingView(mount);
+    var step = 0, timer = null;
+
+    function render() {
+      var s = view.go(step);
+      caption.innerHTML = '<b>' + s.label + '.</b> ' + s.text;
+      pips.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === step ? 'true' : 'false');
+      });
+      counter.textContent = step + ' / ' + (view.steps.length - 1) + ' \u00B7 ' + s.label;
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'PLAY';
+    }
+
+    function play() {
+      if (timer) { stop(); return; }
+      if (step >= view.steps.length - 1) step = 0;
+      render();
+      playBtn.textContent = 'PAUSE';
+      timer = setInterval(function () {
+        if (step >= view.steps.length - 1) { stop(); return; }
+        step += 1; render();
+      }, 2600);
+    }
+
+    var playBtn = el('button', { type: 'button', class: 'step', text: 'PLAY',
+      onclick: play });
+    var nextBtn = el('button', { type: 'button', class: 'step', text: 'STEP',
+      onclick: function () {
+        stop();
+        step = (step >= view.steps.length - 1) ? 0 : step + 1;
+        render();
+      } });
+    var counter = el('span', { class: 'note mono', text: '' });
+    var pips = view.steps.map(function (s, i) {
+      return el('button', {
+        type: 'button', class: 'pip', text: String(i), 'aria-label': s.label,
+        onclick: function () { stop(); step = i; render(); }
+      });
+    });
+
+    d.mount(d.$('#revert-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, [playBtn, nextBtn, counter]),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'A REVERTING CALL' })].concat(pips))
+    ]);
+    render();
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -939,6 +1029,96 @@
       el('div', { class: 'pips', style: 'align-items:center' }, buttons)
     ]);
     pick('some');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 9 — trunks
+   * ------------------------------------------------------------------ */
+
+  function initTrunks() {
+    var mount = d.$('#trunk-appear');
+    if (!mount) return;
+    var caption = d.$('#trunk-caption');
+    var view = XB.ui.trunkAppearances(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var kind = view.show(key);
+      caption.innerHTML = '<b>' + kind.name + '.</b> ' + kind.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    view.kinds.forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: k.btn,
+        'aria-label': k.name,
+        onclick: function () { pick(k.key); }
+      });
+      b.dataset.key = k.key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#trunk-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('intra');
+  }
+
+  function initReverting() {
+    var mount = d.$('#revert-view');
+    if (!mount) return;
+    var caption = d.$('#revert-caption');
+    var view = XB.ui.revertingView(mount);
+    var step = 0, timer = null;
+
+    function render() {
+      var s = view.go(step);
+      caption.innerHTML = '<b>' + s.label + '.</b> ' + s.text;
+      pips.forEach(function (b, i) {
+        b.setAttribute('aria-pressed', i === step ? 'true' : 'false');
+      });
+      counter.textContent = step + ' / ' + (view.steps.length - 1) + ' \u00B7 ' + s.label;
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      playBtn.textContent = 'PLAY';
+    }
+
+    function play() {
+      if (timer) { stop(); return; }
+      if (step >= view.steps.length - 1) step = 0;
+      render();
+      playBtn.textContent = 'PAUSE';
+      timer = setInterval(function () {
+        if (step >= view.steps.length - 1) { stop(); return; }
+        step += 1; render();
+      }, 2600);
+    }
+
+    var playBtn = el('button', { type: 'button', class: 'step', text: 'PLAY',
+      onclick: play });
+    var nextBtn = el('button', { type: 'button', class: 'step', text: 'STEP',
+      onclick: function () {
+        stop();
+        step = (step >= view.steps.length - 1) ? 0 : step + 1;
+        render();
+      } });
+    var counter = el('span', { class: 'note mono', text: '' });
+    var pips = view.steps.map(function (s, i) {
+      return el('button', {
+        type: 'button', class: 'pip', text: String(i), 'aria-label': s.label,
+        onclick: function () { stop(); step = i; render(); }
+      });
+    });
+
+    d.mount(d.$('#revert-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, [playBtn, nextBtn, counter]),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'A REVERTING CALL' })].concat(pips))
+    ]);
+    render();
   }
 
   function initSwitch() {
@@ -1726,6 +1906,8 @@
     initRegisterPaths();
     initNumberGroup();
     initHuntingGroup();
+    initTrunks();
+    initReverting();
     initHunt();
     initCall();
     initBulletin();

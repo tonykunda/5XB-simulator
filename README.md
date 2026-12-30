@@ -29,6 +29,7 @@ src/ui/linkview.js      link distribution, interactive (BSP Figs. 5 and 10)
 src/ui/markerview.js    the marker, its connectors and its recycle (BSP Fig. 3)
 src/ui/signalview.js    the five pulsing types and the link frames (BSP 3.19-3.33)
 src/ui/numbergroup.js   number translation and terminal hunting (BSP 3.24, 4.27)
+src/ui/trunkview.js     trunk appearances and the reverting call (BSP 3.46, 4.54)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -147,6 +148,36 @@ and completes to the lowest idle one.
 is the elegant part: an intercept trunk has a line link appearance and a number
 in a terminal hunting group, like any customer, so the marker looks up its line
 location and builds an ordinary connection. There is no special path.
+
+## Trunks
+
+Sheet 9, from BSP 3.44-3.46 and 4.04, 4.53-4.56.
+
+The organising idea is one the practice implies without ever stating: **a trunk
+is defined by where it appears**. Count its frame appearances and you know what
+it can do.
+
+- An outgoing or plain incoming trunk has one trunk link frame appearance. A
+  nontandem incoming trunk therefore carries "only the calls completing to
+  customers in the office" -- with nothing on the line side, it cannot originate.
+- An intraoffice trunk has two, "an A appearance for the calling customer and a
+  B appearance for the called customer" (3.46a). That is why an intraoffice call
+  costs two channels and why no line is ever switched straight to another line.
+- A *tandem* incoming trunk adds an appearance on the LINE link frame "for
+  switching calls through", so it can originate a call exactly as a customer
+  does. Tandem switching costs one extra appearance.
+- A one-way incoming intertoll trunk has three: two line-side for calls passing
+  through, one trunk-side for calls that stop here.
+
+**The reverting call** (4.04, 4.54) is the second figure, and it is the oddest
+thing in the practice. Two people on one party line cannot be joined by a trunk
+with two appearances, because there is only one line; the talking connection is
+"the customer line and a reverting trunk". So the trunk sends the caller a busy
+signal -- an instruction, not a condition -- the caller hangs up, and the trunk
+then rings the called party normally and the calling party at half a second on,
+two and a half off. When the called party answers, the ringing trips, "which
+notifies the calling party to lift the receiver". The last step of the protocol
+is performed by a human who knows what the silence means.
 
 ## The model
 
