@@ -643,3 +643,192 @@ text.hot   { fill: var(--signal); }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ===================================================================
+   SHEET INDEX
+   A drawing set needs a title block saying which sheet you are on and
+   an index listing the rest. Both are built from the titleblocks that
+   are already in the markup; see src/ui/nav.js.
+   =================================================================== */
+
+.deck {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* how far through the set you are */
+.deck__progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--rule-soft);
+}
+.deck__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--signal);
+}
+
+/* the floating title block */
+.deck__tab {
+  position: fixed;
+  left: clamp(0.75rem, 2.5vw, 1.6rem);
+  bottom: clamp(0.75rem, 2.5vw, 1.6rem);
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+  padding: 0;
+  max-width: min(26rem, calc(100vw - 2rem));
+  box-shadow: 0 2px 10px rgba(27, 36, 32, 0.13);
+}
+.deck__tab:hover { border-color: var(--ink-2); }
+.deck__tab:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.deck__no {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  padding: 0.45em 0.7em;
+  flex: none;
+}
+.deck__title {
+  padding: 0.45em 0.8em;
+  border-right: 1px solid var(--rule);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.deck__hint {
+  padding: 0.45em 0.7em;
+  flex: none;
+  color: var(--ink-3);
+}
+.deck.is-open .deck__hint { color: var(--signal); }
+
+/* the index */
+.deck__index {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--paper);
+  overflow-y: auto;
+  padding: clamp(1.2rem, 4vw, 2.6rem);
+  padding-bottom: 6rem;
+}
+.deck__index[hidden] { display: none; }
+
+.deck__indexhead {
+  position: sticky;
+  top: calc(clamp(1.2rem, 4vw, 2.6rem) * -1);
+  background: var(--paper);
+  padding-top: clamp(1.2rem, 4vw, 2.6rem);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.7rem;
+  margin: 0 auto 1.4rem;
+  max-width: var(--sheet-max);
+}
+.deck__keys { margin-left: auto; color: var(--ink-3); }
+@media (max-width: 560px) { .deck__keys { display: none; } }
+
+.deck__close {
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1;
+  padding: 0.4em 0.6em;
+  cursor: pointer;
+}
+.deck__close:hover { border-color: var(--ink-2); color: var(--ink); }
+
+.deck__list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: var(--sheet-max);
+  display: grid;
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+}
+.deck__list > li { display: grid; }
+@media (min-width: 760px) {
+  .deck__list { grid-template-columns: 1fr 1fr; }
+}
+
+.deck__item {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 0 0.9rem;
+  align-items: baseline;
+  padding: 0.75rem 0.9rem;
+  background: var(--paper);
+  text-decoration: none;
+  color: inherit;
+  align-content: start;
+  border-bottom: 1px solid var(--rule-soft);
+}
+@media (min-width: 760px) {
+  .deck__list > li:nth-child(odd) .deck__item {
+    border-right: 1px solid var(--rule-soft);
+  }
+}
+.deck__item:hover { background: var(--paper-2); }
+.deck__item:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.deck__item[aria-current="true"] { background: var(--signal-wash); }
+
+.deck__itemno {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+.deck__item[aria-current="true"] .deck__itemno { color: var(--signal); font-weight: 500; }
+
+.deck__itemtitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-0);
+  color: var(--ink);
+  line-height: 1.25;
+}
+.deck__itemref {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: calc(var(--step--1) * 0.92);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* On a narrow screen the sheet title would push the tab off the edge. */
+@media (max-width: 560px) {
+  .deck__title { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck__bar { transition: width 0.12s linear; }
+}

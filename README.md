@@ -36,6 +36,7 @@ src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.
 src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 6.32)
 src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.16)
 src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31)
+src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -404,6 +405,21 @@ Growth is expensive. Past ten trunk link frames each junctor must be multipled
 to two frames to keep groups at ten or more, which "reduces the junctor capacity
 of the basic trunk link frames by 50 percent"; an extension frame of ten more
 junctor switches restores it to 400, and two extensions give 600 (2.28-2.29).
+
+## Getting around
+
+Eighteen sheets is a drawing set, so it navigates like one. `src/ui/nav.js`
+builds two things out of the titleblocks already in the markup, which means a
+new sheet needs no change there:
+
+- a floating **title block**, bottom left, naming the sheet you are on, with a
+  progress rule across the top of the viewport;
+- a full **sheet index** behind it, listing every sheet with its BSP reference,
+  current sheet marked.
+
+Every sheet carries a real id (`#sheet-0` for the cover through `#sheet-18`), so
+links are shareable and the back button works. `[` and `]` step through the set.
+Escape closes the index.
 
 ## The model
 

@@ -647,12 +647,201 @@ text.hot   { fill: var(--signal); }
   }
 }
 
+/* ===================================================================
+   SHEET INDEX
+   A drawing set needs a title block saying which sheet you are on and
+   an index listing the rest. Both are built from the titleblocks that
+   are already in the markup; see src/ui/nav.js.
+   =================================================================== */
+
+.deck {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+/* how far through the set you are */
+.deck__progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--rule-soft);
+}
+.deck__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--signal);
+}
+
+/* the floating title block */
+.deck__tab {
+  position: fixed;
+  left: clamp(0.75rem, 2.5vw, 1.6rem);
+  bottom: clamp(0.75rem, 2.5vw, 1.6rem);
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+  padding: 0;
+  max-width: min(26rem, calc(100vw - 2rem));
+  box-shadow: 0 2px 10px rgba(27, 36, 32, 0.13);
+}
+.deck__tab:hover { border-color: var(--ink-2); }
+.deck__tab:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.deck__no {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  padding: 0.45em 0.7em;
+  flex: none;
+}
+.deck__title {
+  padding: 0.45em 0.8em;
+  border-right: 1px solid var(--rule);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.deck__hint {
+  padding: 0.45em 0.7em;
+  flex: none;
+  color: var(--ink-3);
+}
+.deck.is-open .deck__hint { color: var(--signal); }
+
+/* the index */
+.deck__index {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--paper);
+  overflow-y: auto;
+  padding: clamp(1.2rem, 4vw, 2.6rem);
+  padding-bottom: 6rem;
+}
+.deck__index[hidden] { display: none; }
+
+.deck__indexhead {
+  position: sticky;
+  top: calc(clamp(1.2rem, 4vw, 2.6rem) * -1);
+  background: var(--paper);
+  padding-top: clamp(1.2rem, 4vw, 2.6rem);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.7rem;
+  margin: 0 auto 1.4rem;
+  max-width: var(--sheet-max);
+}
+.deck__keys { margin-left: auto; color: var(--ink-3); }
+@media (max-width: 560px) { .deck__keys { display: none; } }
+
+.deck__close {
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1;
+  padding: 0.4em 0.6em;
+  cursor: pointer;
+}
+.deck__close:hover { border-color: var(--ink-2); color: var(--ink); }
+
+.deck__list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: var(--sheet-max);
+  display: grid;
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+}
+.deck__list > li { display: grid; }
+@media (min-width: 760px) {
+  .deck__list { grid-template-columns: 1fr 1fr; }
+}
+
+.deck__item {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 0 0.9rem;
+  align-items: baseline;
+  padding: 0.75rem 0.9rem;
+  background: var(--paper);
+  text-decoration: none;
+  color: inherit;
+  align-content: start;
+  border-bottom: 1px solid var(--rule-soft);
+}
+@media (min-width: 760px) {
+  .deck__list > li:nth-child(odd) .deck__item {
+    border-right: 1px solid var(--rule-soft);
+  }
+}
+.deck__item:hover { background: var(--paper-2); }
+.deck__item:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.deck__item[aria-current="true"] { background: var(--signal-wash); }
+
+.deck__itemno {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+}
+.deck__item[aria-current="true"] .deck__itemno { color: var(--signal); font-weight: 500; }
+
+.deck__itemtitle {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-0);
+  color: var(--ink);
+  line-height: 1.25;
+}
+.deck__itemref {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: calc(var(--step--1) * 0.92);
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* On a narrow screen the sheet title would push the tab off the edge. */
+@media (max-width: 560px) {
+  .deck__title { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck__bar { transition: width 0.12s linear; }
+}
+
 </style>
 
 <!-- ================================================================= -->
 <!-- HERO                                                              -->
 <!-- ================================================================= -->
-<header class="sheet hero">
+<header class="sheet hero" id="sheet-0">
   <div class="sheet__head">
     <p class="eyebrow">Western Electric · Bell Telephone Laboratories · in service 1948–1990s</p>
     <h1>The select magnet<span class="hl">lets go.</span></h1>
@@ -687,7 +876,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 1 — THE SWITCH ITSELF                                       -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-1">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 1</span>
@@ -744,7 +933,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 2 — THE SELECTION ELEMENTS                                  -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-2">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 2</span>
@@ -848,7 +1037,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 3 — THE 200-POINT GRID                                      -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-3">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 3</span>
@@ -926,7 +1115,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 4 — THE OFFICE                                              -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-4">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 4</span>
@@ -1087,7 +1276,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 5 — THE MARKER                                              -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-5">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 5</span>
@@ -1232,7 +1421,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 6 — THE PATH HUNT                                           -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-6">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 6</span>
@@ -1328,7 +1517,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 7 — REGISTERS AND SENDERS                                   -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-7">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 7</span>
@@ -1443,7 +1632,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 8 — THE NUMBER GROUP                                        -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-8">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 8</span>
@@ -1562,7 +1751,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 9 — TRUNKS                                                  -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-9">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 9</span>
@@ -1684,7 +1873,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 10 — BILLING                                                -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-10">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 10</span>
@@ -1806,7 +1995,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 11 — COIN                                                   -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-11">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 11</span>
@@ -1927,7 +2116,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 12 — TROUBLE                                                -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-12">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 12</span>
@@ -2044,7 +2233,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 13 — THE MASTER TEST FRAME                                  -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-13">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 13</span>
@@ -2165,7 +2354,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 14 — THE LINE LINK FRAME                                    -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-14">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 14</span>
@@ -2284,7 +2473,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 15 — THE TRUNK LINK FRAME                                   -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-15">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 15</span>
@@ -2404,7 +2593,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 16 — THE CALL                                                -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-16">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 16</span>
@@ -2499,7 +2688,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 17 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-17">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 17</span>
@@ -2585,7 +2774,7 @@ text.hot   { fill: var(--signal); }
 <!-- ================================================================= -->
 <!-- SHEET 18 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
-<section class="sheet">
+<section class="sheet" id="sheet-18">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 18</span>
@@ -10952,6 +11141,170 @@ text.hot   { fill: var(--signal); }
   XB.ui.trunkSwitchView = trunkSwitchView;
 })(window.XB = window.XB || {});
 
+/* ===== src/ui/nav.js ===== */
+/*
+ * The sheet index.
+ *
+ * Eighteen sheets is a drawing set, and a drawing set has two things this page
+ * was missing: a title block telling you which sheet you are on, and an index
+ * listing all of them. This builds both out of the titleblocks already in the
+ * markup, so adding a sheet needs no change here.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var el = d.el;
+
+  function readSheets() {
+    var out = [];
+    var nodes = document.querySelectorAll('.sheet');
+    Array.prototype.forEach.call(nodes, function (node) {
+      var tb = node.querySelector('.titleblock');
+      var no = tb && tb.querySelector('.sheetno');
+      var spans = tb ? tb.querySelectorAll('span') : [];
+      out.push({
+        node: node,
+        id: node.id,
+        no: no ? no.textContent.replace(/sheet\s*/i, '') : '00',
+        title: spans.length > 1 ? spans[1].textContent : 'Cover',
+        ref: spans.length > 2 ? spans[2].textContent : '',
+        isHero: node.classList.contains('hero')
+      });
+    });
+    return out;
+  }
+
+  function initNav() {
+    var sheets = readSheets();
+    if (sheets.length < 2) return;
+
+    var open = false;
+    var current = 0;
+    var lastFocus = null;
+
+    /* ---- the floating title block ---- */
+
+    var tabNo = el('span', { class: 'deck__no', text: sheets[0].no });
+    var tabTitle = el('span', { class: 'deck__title', text: sheets[0].title });
+
+    var tab = el('button', {
+      type: 'button', class: 'deck__tab',
+      'aria-expanded': 'false', 'aria-controls': 'deck-index',
+      onclick: function () { toggle(!open); }
+    }, [tabNo, tabTitle, el('span', { class: 'deck__hint', text: 'INDEX' })]);
+
+    /* ---- the index itself ---- */
+
+    var links = [];
+    var list = el('ol', { class: 'deck__list' }, sheets.map(function (s, i) {
+      var a = el('a', {
+        class: 'deck__item', href: '#' + s.id,
+        onclick: function () { toggle(false); }
+      }, [
+        el('span', { class: 'deck__itemno', text: s.no }),
+        el('span', { class: 'deck__itemtitle', text: s.title }),
+        el('span', { class: 'deck__itemref', text: s.ref })
+      ]);
+      links.push(a);
+      return el('li', null, [a]);
+    }));
+
+    var panel = el('div', {
+      class: 'deck__index', id: 'deck-index', role: 'dialog',
+      'aria-label': 'Sheet index', 'aria-modal': 'false', hidden: 'hidden'
+    }, [
+      el('div', { class: 'deck__indexhead' }, [
+        el('span', { text: 'No. 5 Crossbar \u00B7 sheet index' }),
+        el('span', { class: 'deck__keys', text: '[ and ] step through' }),
+        el('button', {
+          type: 'button', class: 'deck__close', 'aria-label': 'Close the index',
+          text: '\u2715', onclick: function () { toggle(false); }
+        })
+      ]),
+      list
+    ]);
+
+    var bar = el('i', { class: 'deck__bar' });
+    var progress = el('div', {
+      class: 'deck__progress', role: 'presentation'
+    }, [bar]);
+
+    var nav = el('nav', { class: 'deck', 'aria-label': 'Sheets' },
+      [progress, panel, tab]);
+    document.body.appendChild(nav);
+
+    function toggle(next) {
+      open = next;
+      tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        lastFocus = document.activeElement;
+        panel.removeAttribute('hidden');
+        nav.classList.add('is-open');
+        // let the panel paint before moving focus, so the scroll lands right
+        requestAnimationFrame(function () {
+          (links[current] || links[0]).focus();
+        });
+      } else {
+        nav.classList.remove('is-open');
+        panel.setAttribute('hidden', 'hidden');
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && open) { toggle(false); return; }
+      // bracket keys step through the set, the way a drawing set flips
+      if (open || e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target.tagName;
+      if (t === 'INPUT' || t === 'TEXTAREA' || e.target.isContentEditable) return;
+      if (e.key === '[' || e.key === ']') {
+        var to = current + (e.key === ']' ? 1 : -1);
+        if (to >= 0 && to < sheets.length) {
+          e.preventDefault();
+          sheets[to].node.scrollIntoView({ block: 'start' });
+        }
+      }
+    });
+
+    /* ---- which sheet are we on ---- */
+
+    var queued = false;
+    function measure() {
+      queued = false;
+      var mark = window.innerHeight * 0.3;
+      var found = 0;
+      for (var i = 0; i < sheets.length; i++) {
+        if (sheets[i].node.getBoundingClientRect().top <= mark) found = i;
+      }
+      if (found !== current) {
+        current = found;
+        var s = sheets[current];
+        tabNo.textContent = s.no;
+        tabTitle.textContent = s.title;
+        links.forEach(function (a, i) {
+          a.setAttribute('aria-current', i === current ? 'true' : 'false');
+        });
+      }
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.width = (pct * 100).toFixed(2) + '%';
+    }
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(measure);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    measure();
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.initNav = initNav;
+})(window.XB = window.XB || {});
+
 /* ===== src/ui/app.js ===== */
 /*
  * Page wiring. Each sheet gets its own office so that loading one to
@@ -13704,6 +14057,7 @@ text.hot   { fill: var(--signal); }
     initSwitchView();
     initMechanism();
     initSwitch();
+    if (XB.ui.initNav) XB.ui.initNav();
     initSchematic();
     initLinkView();
     initTrunkLinkView();

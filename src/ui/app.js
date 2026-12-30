@@ -2749,6 +2749,7 @@
     initSwitchView();
     initMechanism();
     initSwitch();
+    if (XB.ui.initNav) XB.ui.initNav();
     initSchematic();
     initLinkView();
     initTrunkLinkView();
