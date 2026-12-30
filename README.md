@@ -40,6 +40,7 @@ src/ui/tollview.js      the switchboard lamp field and pulse conversion (BSP 4.1
 src/ui/featureview.js   where each special feature attaches (BSP 4.207-4.226)
 src/ui/tandemview.js    the two tandem flows and the number group's two questions
 src/ui/multiview.js     the hundreds-block number plan and the dual-role sender
+src/ui/routeview.js     route width in trunk link frames, and the alternate-route ladder
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -447,6 +448,44 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Direct and alternate routes
+
+Sheet 20, from BSP 4.176-4.183. Two facts.
+
+**How wide a route can be** (4.177-4.179). The marker checks whether a trunk
+link frame holds idle trunks before seizing it, and once it has one it "can
+test a maximum of 20 trunks at a time on the frame." So a frame carries at most
+20 trunks of any one route, and
+
+    trunks per route  =  20  x  number of trunk link frames
+
+The practice's own example: five frames, and "the marker can determine if any
+of 100 trunks to office Y are idle by the single trunk link frame test." One
+test, a hundred answers -- the conditional-selection trick of Sheet 6 applied to
+the world outside the building.
+
+Past 100 you may go to 200, but only as two subgroups of at most 100 each,
+spread over the same frames with "a maximum of 20 trunks of each subgroup on a
+frame" (4.178). A subgroup cannot exceed 100 "because the marker is limited to
+testing 20 trunks after the frame has been seized" (4.179). So **200 is a hard
+ceiling and more frames do not lift it** -- the limit is in what the marker can
+hold at once, not in the iron. The marker alternates subgroups call by call, and
+if the one it picked has nothing it tries the other "in an effort to complete
+the call successfully before routing it to overflow."
+
+**What happens when it is full** (4.180-4.183). Office X always tries the direct
+group first, and 4.180 names the reason without embarrassment: "therefore, the
+high load on that group keeps it working efficiently." Running the expensive
+direct trunks near saturation is the design, not a symptom, and what makes it
+affordable is having somewhere for the spill to go. Direct, then first alternate
+through tandem office 1, then second, then third -- "three alternate routes in
+addition to the direct route" -- and if none has an idle trunk, overflow tone
+goes back to the calling customer.
+
+Worth noticing: testing a frame for idle trunks on a route is the same operation
+whether those trunks run to office Y or to a tandem office that will carry them
+on. The ladder is four repeats of one test.
 
 ## Multioffice operation
 

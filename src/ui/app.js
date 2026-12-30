@@ -1238,6 +1238,22 @@
     });
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 20 — direct and alternate routes
+   * ------------------------------------------------------------------ */
+
+  function initRouteWidth() {
+    caseBar('#rw-view', '#rw-bar', '#rw-caption',
+      function (m, o) { return XB.ui.routeWidth(m, { onPick: o.onPick }); },
+      '', function (c) { return c.name + '.'; }, 'five');
+  }
+
+  function initRouteLadder() {
+    stepper('#rl-view', '#rl-bar', '#rl-caption', function (m, o) {
+      return XB.ui.routeLadder(m, { onStep: o.onStep });
+    });
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2098,6 +2114,8 @@
     initAsk();
     initPlan();
     initImgSender();
+    initRouteWidth();
+    initRouteLadder();
     initHunt();
     initCall();
     initBulletin();
