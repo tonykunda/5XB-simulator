@@ -687,6 +687,104 @@
     pick('bill');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 11 — coin
+   * ------------------------------------------------------------------ */
+
+  function initCoin() {
+    var mount = d.$('#coin-view');
+    if (!mount) return;
+    var caption = d.$('#coin-caption');
+    var outButtons = [], pips = [];
+
+    // These views render once on creation, and that first render calls back.
+    // Anything the callback touches has to exist before the view is made.
+    var pipWrap = el('div', { class: 'pips' });
+    var readout = el('span', { class: 'note mono', text: '' });
+
+    function rebuildPips(n, active) {
+      d.clear(pipWrap);
+      pips = [];
+      for (var i = 0; i < n; i++) {
+        (function (j) {
+          var b = el('button', {
+            type: 'button', class: 'pip', text: String(j + 1),
+            'aria-label': 'Step ' + (j + 1),
+            'aria-pressed': j === active ? 'true' : 'false',
+            onclick: function () { view.go(j); }
+          });
+          pips.push(b);
+          pipWrap.appendChild(b);
+        })(i);
+      }
+    }
+
+    var view = XB.ui.coinView(mount, {
+      onStep: function (step, i, outcome, key) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        outButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+        if (readout) {
+          readout.textContent = (i + 1) + ' / ' + outcome.steps.length +
+            ' \u00B7 COIN ' + outcome.fate;
+        }
+        rebuildPips(outcome.steps.length, i);
+      }
+    });
+
+    Object.keys(view.outcomes).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.outcomes[k].btn,
+        onclick: function () { view.setOutcome(k); }
+      });
+      b.dataset.key = k;
+      outButtons.push(b);
+    });
+
+    d.mount(d.$('#coin-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.count); }
+        })].concat(outButtons).concat([readout])),
+      pipWrap
+    ]);
+    view.setOutcome('collect');
+  }
+
+  function initJunctor() {
+    var mount = d.$('#junctor-view');
+    if (!mount) return;
+    var caption = d.$('#junctor-caption');
+    var pips = [];  // declared before the view, which renders on creation
+
+    var view = XB.ui.junctorView(mount, {
+      onStep: function (step, i) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1),
+        'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    d.mount(d.$('#junctor-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1291,6 +1389,104 @@
       el('div', { class: 'pips', style: 'align-items:center' }, buttons)
     ]);
     pick('bill');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 11 — coin
+   * ------------------------------------------------------------------ */
+
+  function initCoin() {
+    var mount = d.$('#coin-view');
+    if (!mount) return;
+    var caption = d.$('#coin-caption');
+    var outButtons = [], pips = [];
+
+    // These views render once on creation, and that first render calls back.
+    // Anything the callback touches has to exist before the view is made.
+    var pipWrap = el('div', { class: 'pips' });
+    var readout = el('span', { class: 'note mono', text: '' });
+
+    function rebuildPips(n, active) {
+      d.clear(pipWrap);
+      pips = [];
+      for (var i = 0; i < n; i++) {
+        (function (j) {
+          var b = el('button', {
+            type: 'button', class: 'pip', text: String(j + 1),
+            'aria-label': 'Step ' + (j + 1),
+            'aria-pressed': j === active ? 'true' : 'false',
+            onclick: function () { view.go(j); }
+          });
+          pips.push(b);
+          pipWrap.appendChild(b);
+        })(i);
+      }
+    }
+
+    var view = XB.ui.coinView(mount, {
+      onStep: function (step, i, outcome, key) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        outButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+        if (readout) {
+          readout.textContent = (i + 1) + ' / ' + outcome.steps.length +
+            ' \u00B7 COIN ' + outcome.fate;
+        }
+        rebuildPips(outcome.steps.length, i);
+      }
+    });
+
+    Object.keys(view.outcomes).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.outcomes[k].btn,
+        onclick: function () { view.setOutcome(k); }
+      });
+      b.dataset.key = k;
+      outButtons.push(b);
+    });
+
+    d.mount(d.$('#coin-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.count); }
+        })].concat(outButtons).concat([readout])),
+      pipWrap
+    ]);
+    view.setOutcome('collect');
+  }
+
+  function initJunctor() {
+    var mount = d.$('#junctor-view');
+    if (!mount) return;
+    var caption = d.$('#junctor-caption');
+    var pips = [];  // declared before the view, which renders on creation
+
+    var view = XB.ui.junctorView(mount, {
+      onStep: function (step, i) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1),
+        'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    d.mount(d.$('#junctor-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips))
+    ]);
+    view.go(0);
   }
 
   function initSwitch() {
@@ -2082,6 +2278,8 @@
     initReverting();
     initAmaTape();
     initTranslation();
+    initCoin();
+    initJunctor();
     initHunt();
     initCall();
     initBulletin();

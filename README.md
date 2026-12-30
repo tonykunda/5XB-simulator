@@ -31,6 +31,7 @@ src/ui/signalview.js    the five pulsing types and the link frames (BSP 3.19-3.3
 src/ui/numbergroup.js   number translation and terminal hunting (BSP 3.24, 4.27)
 src/ui/trunkview.js     trunk appearances and the reverting call (BSP 3.46, 4.54)
 src/ui/billing.js       the AMA tape and the two translators (BSP 3.51-3.57, 4.97)
+src/ui/coinview.js      the coin's journey and the coin junctor (BSP 3.47-3.50, 4.85)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -209,6 +210,43 @@ both customers share one piece of equipment.
 
 ANI covered PBX, individual and two-party customers only. On four-party and
 rural lines the CAMA operator asks the caller what number they are calling from.
+
+## Coin
+
+Sheet 11, from BSP 3.47-3.50 and 4.85-4.96.
+
+**Whether you get charged is one bit, debounced.** When the called customer
+answers, "the battery and ground on the trunk pair is reversed", and the trunk
+does not act on it at once: it waits "the charge delay interval of 2 to 5
+seconds" before setting the charge condition, and 4.85 says exactly why --
+"to prevent an intermittent short creating a false charge condition". A
+debounce, built from a timer, so a bad splice cannot bill a customer for a call
+that never happened.
+
+**The money does not move until you hang up.** The coin sits in the hopper for
+the whole call. At disconnect the trunk "associates itself with a coin
+supervisory circuit through a coin supervisory link", which reads the charge
+condition and either collects or returns (4.87). Then it checks its own work:
+it tests for coin ground again, and if the coin is still there it signals a
+stuck-coin condition to an operator, who tries to shift it and otherwise refers
+the line to maintenance as out of order (4.88).
+
+Those circuits are only engaged for the instant the collect takes, so "a group
+of 10 coin supervisory circuits can serve as many as 480 trunks" (3.49).
+
+**The coin junctor is the office calling itself** (4.92-4.94). It is two trunk
+circuits back to back -- an outgoing trunk with coin features and an incoming
+trunk with tandem features -- so it has "two frame appearances: one on a trunk
+link frame and the second on a line link frame". The coin call goes out through
+the coin half and arrives back in through the tandem half, after which it is
+handled exactly as an incoming tandem call: incoming register, marker, number
+group lookup on the *trunk* number, then an ordinary outgoing trunk that needs
+no coin features at all. Sheet 9's rule about line link appearances, used as an
+internal trick.
+
+With coin overtime (4.89) the trunk collects half a minute *before* the end of
+the period, puts a half-second tone on the line to ask for the next coin, and
+refunds that coin if the call ends before the interval it paid for elapses.
 
 ## The model
 
