@@ -601,6 +601,92 @@
     render();
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 10 — billing
+   * ------------------------------------------------------------------ */
+
+  function initAmaTape() {
+    var mount = d.$('#ama-tape');
+    if (!mount) return;
+    var caption = d.$('#ama-caption');
+    var callButtons = [], modeButtons = [];
+
+    var view = XB.ui.amaTape(mount, {
+      onPick: function (c, key, mode) {
+        caption.innerHTML = '<b>' + c.label + ', on circuit ' + c.id + '.</b> ' +
+          (mode === 'punched'
+            ? 'Its three entries are scattered down the tape, with other calls\u2019 ' +
+              'entries in between, because all four calls were happening at once. The ' +
+              'only thing tying them together is ' + c.id + ', punched into every one ' +
+              'of them. ' + c.note.charAt(0).toUpperCase() + c.note.slice(1) + '.'
+            : 'Sorted by circuit identity, the call reads as a call: initial, answer, ' +
+              'disconnect. This is the accounting centre\u2019s view, reconstructed ' +
+              'after the fact from a tape that never stored it this way.');
+        callButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+        modeButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.calls).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.calls[k].id,
+        'aria-label': view.calls[k].label,
+        onclick: function () { view.select(k); }
+      });
+      b.dataset.key = k;
+      callButtons.push(b);
+    });
+    [['punched', 'PUNCHED'], ['sorted', 'SORTED']].forEach(function (pair) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: pair[1],
+        onclick: function () { view.setMode(pair[0]); }
+      });
+      b.dataset.mode = pair[0];
+      modeButtons.push(b);
+    });
+
+    d.mount(d.$('#ama-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'FOLLOW' })].concat(callButtons)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'TAPE' })].concat(modeButtons))
+    ]);
+    view.select('A');
+  }
+
+  function initTranslation() {
+    var mount = d.$('#translate-view');
+    if (!mount) return;
+    var caption = d.$('#translate-caption');
+    var view = XB.ui.translationView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var dir = view.show(key);
+      caption.innerHTML = '<b>' + dir.title + '.</b> ' + dir.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    Object.keys(view.directions).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.directions[k].btn,
+        onclick: function () { pick(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#translate-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('bill');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1119,6 +1205,92 @@
         [el('span', { class: 'note mono', text: 'A REVERTING CALL' })].concat(pips))
     ]);
     render();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 10 — billing
+   * ------------------------------------------------------------------ */
+
+  function initAmaTape() {
+    var mount = d.$('#ama-tape');
+    if (!mount) return;
+    var caption = d.$('#ama-caption');
+    var callButtons = [], modeButtons = [];
+
+    var view = XB.ui.amaTape(mount, {
+      onPick: function (c, key, mode) {
+        caption.innerHTML = '<b>' + c.label + ', on circuit ' + c.id + '.</b> ' +
+          (mode === 'punched'
+            ? 'Its three entries are scattered down the tape, with other calls\u2019 ' +
+              'entries in between, because all four calls were happening at once. The ' +
+              'only thing tying them together is ' + c.id + ', punched into every one ' +
+              'of them. ' + c.note.charAt(0).toUpperCase() + c.note.slice(1) + '.'
+            : 'Sorted by circuit identity, the call reads as a call: initial, answer, ' +
+              'disconnect. This is the accounting centre\u2019s view, reconstructed ' +
+              'after the fact from a tape that never stored it this way.');
+        callButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+        modeButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.calls).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.calls[k].id,
+        'aria-label': view.calls[k].label,
+        onclick: function () { view.select(k); }
+      });
+      b.dataset.key = k;
+      callButtons.push(b);
+    });
+    [['punched', 'PUNCHED'], ['sorted', 'SORTED']].forEach(function (pair) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: pair[1],
+        onclick: function () { view.setMode(pair[0]); }
+      });
+      b.dataset.mode = pair[0];
+      modeButtons.push(b);
+    });
+
+    d.mount(d.$('#ama-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'FOLLOW' })].concat(callButtons)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'TAPE' })].concat(modeButtons))
+    ]);
+    view.select('A');
+  }
+
+  function initTranslation() {
+    var mount = d.$('#translate-view');
+    if (!mount) return;
+    var caption = d.$('#translate-caption');
+    var view = XB.ui.translationView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var dir = view.show(key);
+      caption.innerHTML = '<b>' + dir.title + '.</b> ' + dir.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    Object.keys(view.directions).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.directions[k].btn,
+        onclick: function () { pick(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#translate-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('bill');
   }
 
   function initSwitch() {
@@ -1908,6 +2080,8 @@
     initHuntingGroup();
     initTrunks();
     initReverting();
+    initAmaTape();
+    initTranslation();
     initHunt();
     initCall();
     initBulletin();

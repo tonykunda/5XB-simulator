@@ -30,6 +30,7 @@ src/ui/markerview.js    the marker, its connectors and its recycle (BSP Fig. 3)
 src/ui/signalview.js    the five pulsing types and the link frames (BSP 3.19-3.33)
 src/ui/numbergroup.js   number translation and terminal hunting (BSP 3.24, 4.27)
 src/ui/trunkview.js     trunk appearances and the reverting call (BSP 3.46, 4.54)
+src/ui/billing.js       the AMA tape and the two translators (BSP 3.51-3.57, 4.97)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -178,6 +179,36 @@ then rings the called party normally and the calling party at half a second on,
 two and a half off. When the called party answers, the ringing trips, "which
 notifies the calling party to lift the receiver". The last step of the protocol
 is performed by a human who knows what the silence means.
+
+## Billing
+
+Sheet 10, from BSP 3.51-3.57 and 4.97-4.102.
+
+**The AMA tape is an event log.** It does not write a record per call; it writes
+an entry per event -- initial, answer, disconnect -- while the call is still in
+progress, onto a tape every other call is also writing to. 4.99 states the
+consequence and the solution in one breath: every entry carries "the identity of
+the transmission circuit engaged on the call", so "the entries on a given call
+(initial, answer, and disconnect) can be made as the call progresses with
+entries from other calls interspersed". The accounting centre reassembles them
+afterwards (4.100). An append-only log, correlation key per entry, many
+concurrent producers, downstream reassembly -- on punched paper tape.
+
+**The cheaper option** is the message register: one mechanical counter per
+customer, five hundred to a frame along with five hundred cold cathode vacuum
+tubes to drive them, registering over a single sleeve lead. A message register
+knows how many. AMA knows how many, to where, when and for how long.
+
+**The office does not know your number.** Lifting the receiver tells the office
+an equipment location, not a directory number, and the number group's
+cross-connections only run the other way -- a wired field cannot be read
+backwards. So ANI is a *second* field wired in the opposite direction, one frame
+per 2000 line equipment numbers, plus a transverter to work it (3.55-3.57). A
+two-party line needs appearances in two translator frames, tip and ring, because
+both customers share one piece of equipment.
+
+ANI covered PBX, individual and two-party customers only. On four-party and
+rural lines the CAMA operator asks the caller what number they are calling from.
 
 ## The model
 
