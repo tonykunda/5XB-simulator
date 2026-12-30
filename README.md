@@ -35,6 +35,7 @@ src/ui/coinview.js      the coin's journey and the coin junctor (BSP 3.47-3.50, 
 src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.26)
 src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 6.32)
 src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.16)
+src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -366,6 +367,43 @@ and message rate together -- up to 30, 60 or 100 classes depending on relay type
 (2.18). Each line link frame has 100 junctor terminations and each trunk link
 frame 200, so the ratio runs about 2:1 and "there are no half frames": 13 line
 link frames usually means 7 trunk link frames (2.19).
+
+## The trunk link frame
+
+Sheet 15, from BSP 2.25-2.31 (Figs 9, 10, 11). The pair to Sheet 14.
+
+**It is the line link frame inside out,** and 2.25 says so almost in passing:
+"The trunk links connect the junctor switch verticals to the trunk switch
+verticals; line links connect line switch horizontal to junctor switch
+horizontal." Lines and junctors sit on verticals over there; trunks and junctors
+sit on horizontals here, and the links swap axes to match.
+
+The arithmetic mirrors too. The line link frame reaches 100 junctors by giving
+half a switch per level to junctor verticals. The trunk link frame reaches 200
+by splitting the horizontal multiple of each switch into left and right halves
+(2.26) -- twenty junctors to a switch, ten switches. Hence the roughly 2:1 ratio
+of line link to trunk link frames. The split is also why the Sheet 4 trace rule
+gains a clause: left-half verticals connect only to left-half verticals (2.27).
+
+**Two of the ten levels are address, not path.** The trunk switches are 6-wire
+and hold 160 trunks: "Each switch has appearances for 16 trunks on 8 levels on
+horizontals. On levels 2 through 9, the 6-wire switches of each level terminate
+on two 3-wire trunks" (2.30). Levels 0 and 1 carry no trunks at all -- they are
+directing levels, and "each operation of the trunk switch requires two selecting
+magnet operations": one to point the trunk link at one or other 3-wire
+connection inside the six-wire vertical, one for the level where the trunk
+appears (2.31).
+
+So the switch buys sixteen paths out of ten levels by spending two of them on
+addressing. And this is where Sheet 9's A and B appearances come from: "The
+eight appearances on each switch that are selected by horizontal 0 are called A
+appearances and those selected by horizontal 1 are called B appearances." Not a
+naming convention -- which directing level reaches that half of the vertical.
+
+Growth is expensive. Past ten trunk link frames each junctor must be multipled
+to two frames to keep groups at ten or more, which "reduces the junctor capacity
+of the basic trunk link frames by 50 percent"; an extension frame of ten more
+junctor switches restores it to 400, and two extensions give 600 (2.28-2.29).
 
 ## The model
 

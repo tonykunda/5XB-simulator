@@ -970,6 +970,63 @@
         c.result.toLowerCase() + '.'; }, 'ordinary');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 15 — the trunk link frame
+   * ------------------------------------------------------------------ */
+
+  function initMirror() {
+    caseBar('#mirror-view', '#mirror-bar', '#mirror-caption',
+      XB.ui.mirrorView, '',
+      function (m) { return 'Line link frame: ' + m.llf.toLowerCase() +
+        '. Trunk link frame: ' + m.tlf.toLowerCase() + '.'; }, 'verticals');
+  }
+
+  function initTrunkSwitch() {
+    var mount = d.$('#tswitch-view');
+    if (!mount) return;
+    var caption = d.$('#tswitch-caption');
+    // built ahead of the view, which renders and calls back on creation
+    var pips = [], sideBtns = [];
+
+    var view = XB.ui.trunkSwitchView(mount, {
+      onStep: function (step, i, n, side) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        sideBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.side === side ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['A', 'B'].forEach(function (v) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: v,
+        'aria-label': v + ' appearance',
+        onclick: function () { view.setSide(v); }
+      });
+      b.dataset.side = v;
+      sideBtns.push(b);
+    });
+
+    d.mount(d.$('#tswitch-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'REACH' })]).concat(sideBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1859,6 +1916,63 @@
         c.result.toLowerCase() + '.'; }, 'ordinary');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 15 — the trunk link frame
+   * ------------------------------------------------------------------ */
+
+  function initMirror() {
+    caseBar('#mirror-view', '#mirror-bar', '#mirror-caption',
+      XB.ui.mirrorView, '',
+      function (m) { return 'Line link frame: ' + m.llf.toLowerCase() +
+        '. Trunk link frame: ' + m.tlf.toLowerCase() + '.'; }, 'verticals');
+  }
+
+  function initTrunkSwitch() {
+    var mount = d.$('#tswitch-view');
+    if (!mount) return;
+    var caption = d.$('#tswitch-caption');
+    // built ahead of the view, which renders and calls back on creation
+    var pips = [], sideBtns = [];
+
+    var view = XB.ui.trunkSwitchView(mount, {
+      onStep: function (step, i, n, side) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        sideBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.side === side ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['A', 'B'].forEach(function (v) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: v,
+        'aria-label': v + ' appearance',
+        onclick: function () { view.setSide(v); }
+      });
+      b.dataset.side = v;
+      sideBtns.push(b);
+    });
+
+    d.mount(d.$('#tswitch-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'REACH' })]).concat(sideBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2656,6 +2770,8 @@
     initVerify();
     initFrameAnatomy();
     initNoTest();
+    initMirror();
+    initTrunkSwitch();
     initHunt();
     initCall();
     initBulletin();

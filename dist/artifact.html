@@ -1319,7 +1319,7 @@ text.hot   { fill: var(--signal); }
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 17 runs the office in real time with sensible holding times.
+        than a clock. Sheet 18 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -2282,12 +2282,132 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 15 — THE CALL                                                -->
+<!-- SHEET 15 — THE TRUNK LINK FRAME                                   -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 15</span>
+      <span>The trunk link frame</span>
+      <span>BSP 2.25&#8211;2.31, Figs 9, 10, 11</span>
+    </div>
+    <h2>The same frame, built inside out.</h2>
+    <p class="lede">
+      Everything that sat on a vertical over on Sheet 14 sits on a horizontal
+      here, and the other way round. Even the way the two frames arrive at their
+      junctor counts is mirrored.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="mirror-view"></div>
+    <div class="figure__bar" id="mirror-bar"></div>
+    <figcaption id="mirror-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Two hundred, by splitting the multiple</h3>
+      <p>
+        A 200-point switch has ten horizontals, and the trunk link frame needs twenty
+        junctors on each of its junctor switches. So the horizontal multiple gets split
+        down the middle into a left half switch and a right half switch, and the two
+        are then treated as separate switches that happen to share a frame.
+      </p>
+      <p>
+        The trunk switches are not physically split, but their verticals get numbered
+        left and right anyway, because the link wiring has to respect the division. The
+        trace rule from Sheet 4 picks up an extra clause here: a vertical on the left
+        half of a switch always connects to a vertical on the left half of the switch at
+        the other end, and right always goes to right.
+      </p>
+      <p>
+        Ten junctor switches at twenty junctors each is two hundred, against the line
+        link frame&#8217;s hundred. That ratio is the reason an office runs roughly two
+        line link frames for every trunk link frame.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>What growing costs</h3>
+      <p>
+        Past ten trunk link frames the arithmetic turns against you. To keep every
+        junctor group at ten junctors or more, each junctor has to be multipled to two
+        trunk link frames &#8212; and doing that cuts the junctor capacity of the basic
+        frame by half.
+      </p>
+      <p>
+        The answer is the extension trunk link frame: a framework carrying ten more
+        200-point three-wire switches, identical to the junctor switches it stands next
+        to, holding another two hundred junctors. Frame plus extension gives four
+        hundred. Offices past forty line link frames or twenty trunk link frames need a
+        second extension, and a trunk link frame with two of them terminates six
+        hundred junctors.
+      </p>
+      <p class="note">
+        Trunks are not the only thing on the trunk switches. Originating registers
+        terminate there too, which is why a customer reaching a register and a customer
+        reaching a trunk are the same operation as far as the fabric is concerned.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="tswitch-view"></div>
+    <div class="figure__bar" id="tswitch-bar"></div>
+    <figcaption id="tswitch-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Two levels that are address, not path</h3>
+      <p>
+        The ten trunk switches on the frame are six-wire switches, and each one holds
+        sixteen trunks. Not twenty, and not ten: sixteen, on eight levels, two to a
+        level, because a six-wire level has room for two three-wire trunks side by side.
+      </p>
+      <p>
+        Levels 0 and 1 carry no trunks whatsoever. They are the directing levels. Their
+        only job is to point the incoming trunk link at one or other of the two
+        three-wire connections sitting inside that six-wire vertical, and which one they
+        pick is what makes an appearance an A appearance or a B appearance.
+      </p>
+      <p>
+        So reaching a trunk here takes two selecting magnet operations where the rest of
+        the office needs one: first a directing level, then the level where the trunk
+        actually lives. The switch buys sixteen paths out of ten levels by spending two
+        of those levels on addressing instead.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Where A and B came from</h3>
+      <p>
+        Sheet 9 said an intraoffice trunk has an A appearance for the calling customer
+        and a B appearance for the called one, and left it there. This is where those
+        letters come from, and they are not a naming convention. They are which of the
+        two directing levels reaches that half of the vertical.
+      </p>
+      <p>
+        An intraoffice trunk sitting in one position on one switch genuinely can be
+        reached twice over, by two different magnet combinations, which is exactly what
+        a trunk joining two customers needs. The feature on Sheet 9 is a consequence of
+        the wiring on this one.
+      </p>
+      <p class="note">
+        It is the same bargain as the no-test vertical on the previous sheet, made the
+        other way round. There, capacity was spent to buy an affordance. Here, levels
+        are spent to buy capacity.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 16 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 16</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -2377,12 +2497,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 16 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 17 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 16</span>
+      <span class="sheetno">Sheet 17</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -2463,12 +2583,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 17 — TRAFFIC                                                 -->
+<!-- SHEET 18 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 17</span>
+      <span class="sheetno">Sheet 18</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -2535,7 +2655,7 @@ text.hot   { fill: var(--signal); }
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 16. A register and
+      Which is the best argument there is for the call-back on Sheet 17. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -2577,11 +2697,11 @@ text.hot   { fill: var(--signal); }
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 17 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 18 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 16 are named and sequenced as the documents give
+        The connector frames on Sheet 17 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -10475,6 +10595,363 @@ text.hot   { fill: var(--signal); }
   XB.ui.noTestView = noTestView;
 })(window.XB = window.XB || {});
 
+/* ===== src/ui/tlframe.js ===== */
+/*
+ * The trunk link frame, from BSP 958-110-100 2.25-2.31 (Figs 9, 10, 11).
+ *
+ * Two things here.
+ *
+ * The frame is the line link frame turned inside out, and 2.25 says so almost
+ * in passing: "The trunk links connect the junctor switch verticals to the
+ * trunk switch verticals; line links connect line switch horizontal to junctor
+ * switch horizontal." Everything that sat on a vertical over on Sheet 14 sits
+ * on a horizontal here. Even the way the two frames reach their junctor counts
+ * is mirrored: the line link frame gets 100 by giving half a switch per level
+ * to junctors, the trunk link frame gets 200 by splitting the horizontal
+ * multiple of each switch into left and right halves (2.26).
+ *
+ * And then the trunk switch itself, which is the best mechanism on the sheet.
+ * It is a 6-wire switch, and 2.30-2.31:
+ *
+ *   "Each switch has appearances for 16 trunks on 8 levels on horizontals. On
+ *    levels 2 through 9, the 6-wire switches of each level terminate on two
+ *    3-wire trunks."
+ *
+ *   "Each operation of the trunk switch requires two selecting magnet
+ *    operations ... The levels 0 and 1 are directing levels. The eight
+ *    appearances on each switch that are selected by horizontal 0 are called A
+ *    appearances and those selected by horizontal 1 are called B appearances."
+ *
+ * Two of the ten levels carry no trunks at all. They are address, not path.
+ * Spend them, and each remaining level carries two trunks instead of one: 16
+ * per switch rather than 10, at the price of a second magnet operation.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  /* ------------------------------------------------------------------ *
+   * Figure A — the same frame, inside out
+   * ------------------------------------------------------------------ */
+
+  var MIRROR = {
+    verticals: {
+      btn: 'DOWN',
+      llf: 'LINES AND JUNCTORS', tlf: 'TRUNK LINKS',
+      llfAxis: 'v', tlfAxis: 'v', llfOn: 'both', tlfOn: 'link',
+      text: 'On a line link frame the customer lines sit on the verticals of the line ' +
+            'switches and the junctors on the verticals of the junctor switches. On a ' +
+            'trunk link frame the verticals carry neither: they carry the trunk links ' +
+            'running between the two sets of switches.'
+    },
+    horizontals: {
+      btn: 'ACROSS',
+      llf: 'LINE LINKS', tlf: 'TRUNKS AND JUNCTORS',
+      llfAxis: 'h', tlfAxis: 'h', llfOn: 'link', tlfOn: 'both',
+      text: 'And the other way round. Line links join a line switch horizontal to a ' +
+            'junctor switch horizontal, while on the trunk link frame it is the trunks ' +
+            'and the junctors themselves that land on horizontals. Everything that was ' +
+            'a vertical is a horizontal, and the reverse.'
+    },
+    counts: {
+      btn: 'COUNTS',
+      llf: '100 JUNCTORS', tlf: '200 JUNCTORS',
+      llfAxis: 'v', tlfAxis: 'h', llfOn: 'junc', tlfOn: 'junc',
+      text: 'Even the arithmetic is mirrored. The line link frame gets its hundred ' +
+            'junctors by giving half a switch on each of ten levels to junctor ' +
+            'verticals. The trunk link frame gets two hundred by splitting the ' +
+            'horizontal multiple of each of ten switches into left and right halves, ' +
+            'twenty junctors to a switch. Which is why offices run about two line link ' +
+            'frames to every trunk link frame.'
+    }
+  };
+
+  function mirrorView(mount, opts) {
+    opts = opts || {};
+    var VW = 960, VH = 322;
+    var G = 112;                       // a switch, drawn as a square of lines
+    var PANEL = [
+      { x: 24, title: 'LINE LINK FRAME', a: 'LINE SWITCHES', b: 'JUNCTOR SWITCHES' },
+      { x: 496, title: 'TRUNK LINK FRAME', a: 'JUNCTOR SWITCHES', b: 'TRUNK SWITCHES' }
+    ];
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + VW + ' ' + VH, role: 'img',
+      'aria-label': 'The line link frame and the trunk link frame, with their axes swapped'
+    });
+    var layer = svg('g', null);
+    root.appendChild(layer);
+
+    var key = 'verticals';
+
+    // A switch as a grid; `hot` says which axis to draw heavy.
+    function grid(x, y, hot) {
+      var g = svg('g', null);
+      g.appendChild(svg('rect', {
+        x: x, y: y, width: G, height: G, rx: 1,
+        fill: 'var(--paper)', stroke: 'var(--rule)', 'stroke-width': 1
+      }));
+      for (var i = 1; i < 7; i++) {
+        var p = x + (G / 7) * i;
+        g.appendChild(svg('path', {
+          d: 'M' + p + ' ' + y + ' V' + (y + G), fill: 'none',
+          stroke: hot === 'v' ? 'var(--signal)' : 'var(--rule-soft)',
+          'stroke-width': hot === 'v' ? 2 : 0.7
+        }));
+        var q = y + (G / 7) * i;
+        g.appendChild(svg('path', {
+          d: 'M' + x + ' ' + q + ' H' + (x + G), fill: 'none',
+          stroke: hot === 'h' ? 'var(--signal)' : 'var(--rule-soft)',
+          'stroke-width': hot === 'h' ? 2 : 0.7
+        }));
+      }
+      layer.appendChild(g);
+    }
+
+    function render() {
+      var m = MIRROR[key];
+      d.clear(layer);
+
+      PANEL.forEach(function (p, i) {
+        var isLLF = i === 0;
+        var axis = isLLF ? m.llfAxis : m.tlfAxis;
+        var on = isLLF ? m.llfOn : m.tlfOn;
+        var ax = p.x + 38, bx = p.x + 258, gy = 120;
+
+        layer.appendChild(svg('text', {
+          x: p.x + 220, y: 34, 'text-anchor': 'middle', class: 'lbl-b',
+          'font-size': 11, text: p.title
+        }));
+        var lbl = svg('text', {
+          x: p.x + 220, y: 52, 'text-anchor': 'middle', class: 'lbl-b',
+          'font-size': 9.5, text: (isLLF ? m.llf : m.tlf)
+        });
+        lbl.style.fill = 'var(--signal)';
+        layer.appendChild(lbl);
+
+        // the two sets of switches, with the active axis drawn heavy. Junctors
+        // sit on the second set of switches on a line link frame and the first
+        // set on a trunk link frame.
+        var juncIsFirst = !isLLF;
+        grid(ax, gy, on === 'both' || (on === 'junc' && juncIsFirst) ? axis : null);
+        grid(bx, gy, on === 'both' || (on === 'junc' && !juncIsFirst) ? axis : null);
+        // above the grids on both panels, so the link bundles have the space
+        // below to themselves
+        layer.appendChild(svg('text', {
+          x: ax + G / 2, y: gy - 10, 'text-anchor': 'middle', 'font-size': 8,
+          text: p.a
+        }));
+        layer.appendChild(svg('text', {
+          x: bx + G / 2, y: gy - 10, 'text-anchor': 'middle', 'font-size': 8,
+          text: p.b
+        }));
+
+        // the links between them: horizontal runs on the LLF, vertical on the TLF
+        var linkHot = on === 'link';
+        if (isLLF) {
+          for (var k = 0; k < 4; k++) {
+            var ly = gy + 22 + k * 24;
+            layer.appendChild(svg('path', {
+              d: 'M' + (ax + G) + ' ' + ly + ' H' + bx, fill: 'none',
+              stroke: linkHot ? 'var(--signal)' : 'var(--rule)',
+              'stroke-width': linkHot ? 2.2 : 1
+            }));
+          }
+          layer.appendChild(svg('text', {
+            x: (ax + G + bx) / 2, y: gy + G + 18, 'text-anchor': 'middle',
+            'font-size': 7.5, text: 'LINE LINKS'
+          }));
+        } else {
+          // drawn dropping out of one switch and up into the other, so the
+          // vertical sense is visible even though the frames sit side by side
+          for (var k2 = 0; k2 < 4; k2++) {
+            var lx = ax + 24 + k2 * 22;
+            layer.appendChild(svg('path', {
+              d: 'M' + lx + ' ' + (gy + G) + ' V' + (gy + G + 34) + ' H' +
+                 (bx + 24 + k2 * 22) + ' V' + (gy + G),
+              fill: 'none',
+              stroke: linkHot ? 'var(--signal)' : 'var(--rule)',
+              'stroke-width': linkHot ? 2.2 : 1
+            }));
+          }
+          layer.appendChild(svg('text', {
+            x: (ax + G + bx) / 2, y: gy + G + 52, 'text-anchor': 'middle',
+            'font-size': 7.5, text: 'TRUNK LINKS'
+          }));
+        }
+      });
+
+      // the seam between the two halves of the sheet
+      layer.appendChild(svg('path', {
+        d: 'M' + (VW / 2 - 8) + ' 62 V' + (VH - 26),
+        stroke: 'var(--rule-soft)', 'stroke-width': 1, fill: 'none',
+        'stroke-dasharray': '3 4'
+      }));
+
+      if (opts.onPick) opts.onPick(m, key);
+    }
+
+    d.mount(mount, root);
+    render();
+
+    return {
+      callers: MIRROR,
+      show: function (k) { key = k; render(); },
+      get key() { return key; }
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Figure B — two selecting magnets to reach one trunk
+   * ------------------------------------------------------------------ */
+
+  var PICK = [
+    { name: 'A trunk link arrives', lit: [], mag: null,
+      text: 'The marker has a trunk link and wants a particular trunk on this switch. ' +
+            'The link comes in on a vertical, and that vertical carries six wires ' +
+            'rather than the usual three.' },
+    { name: 'First selecting magnet', lit: ['direct'], mag: 'direct',
+      text: 'Levels 0 and 1 are directing levels. They hold no trunks at all. Operating ' +
+            'one of them points the trunk link at one or other of the two 3-wire ' +
+            'connections inside that six-wire vertical.' },
+    { name: 'Second selecting magnet', lit: ['direct', 'level'], mag: 'level',
+      text: 'Then the selecting magnet for the level where the trunk actually appears. ' +
+            'Two magnet operations for one connection, where every other switch in the ' +
+            'office manages with one.' },
+    { name: 'Connected', lit: ['direct', 'level', 'trunk'], mag: null,
+      text: 'The trunk is reached. Eight levels carrying two trunks each is sixteen ' +
+            'trunks on a switch, and ten trunk switches to a frame is a hundred and ' +
+            'sixty trunk positions.' }
+  ];
+
+  function trunkSwitchView(mount, opts) {
+    opts = opts || {};
+    var VW = 960, VH = 362;
+    var LEV = 10, LH = 24, GAP = 3;
+    var Y0 = 54, X0 = 252, ROWW = 520;
+    var VERT = X0 - 64;
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + VW + ' ' + VH, role: 'img',
+      'aria-label': 'A trunk switch with two directing levels and eight trunk levels'
+    });
+    var layer = svg('g', null);
+    root.appendChild(layer);
+
+    var idx = 0, side = 'A', level = 5;
+
+    function render() {
+      var s = PICK[idx];
+      d.clear(layer);
+      var directLevel = side === 'A' ? 0 : 1;
+
+      layer.appendChild(svg('text', {
+        x: X0, y: 30, class: 'lbl-b', 'font-size': 11,
+        text: 'ONE TRUNK SWITCH \u2014 6-WIRE, SIXTEEN TRUNK APPEARANCES'
+      }));
+
+      // the trunk link, on its six-wire vertical
+      var vOn = idx >= 0;
+      layer.appendChild(svg('path', {
+        d: 'M' + VERT + ' ' + (Y0 - 8) + ' V' + (Y0 + LEV * (LH + GAP) + 6),
+        stroke: vOn ? 'var(--signal)' : 'var(--rule)', 'stroke-width': 3, fill: 'none'
+      }));
+      layer.appendChild(svg('text', {
+        x: VERT - 8, y: Y0 + 40, 'text-anchor': 'end', class: 'lbl-b', 'font-size': 8.5,
+        text: 'TRUNK LINK'
+      }));
+      layer.appendChild(svg('text', {
+        x: VERT - 8, y: Y0 + 52, 'text-anchor': 'end', 'font-size': 7.5,
+        text: 'on a 6-wire vertical'
+      }));
+
+      for (var L = 0; L < LEV; L++) {
+        var y = Y0 + L * (LH + GAP);
+        var directing = L < 2;
+        var isDirect = directing && L === directLevel && s.lit.indexOf('direct') >= 0;
+        var isLevel = !directing && L === level && s.lit.indexOf('level') >= 0;
+        var hot = isDirect || isLevel;
+
+        layer.appendChild(svg('rect', {
+          x: X0, y: y, width: ROWW, height: LH, rx: 1,
+          fill: directing ? 'var(--paper-2)' : 'var(--paper)',
+          stroke: hot ? 'var(--signal)' : 'var(--rule-soft)',
+          'stroke-width': hot ? 2.2 : 0.8
+        }));
+        layer.appendChild(svg('text', {
+          x: X0 - 12, y: y + 16, 'text-anchor': 'end', 'font-size': 8,
+          text: 'LEVEL ' + L
+        }));
+
+        if (directing) {
+          var dt = svg('text', {
+            x: X0 + 12, y: y + 16, class: 'lbl-b', 'font-size': 8.5,
+            text: 'DIRECTING LEVEL \u2014 NO TRUNKS \u00B7 SELECTS THE ' +
+                  (L === 0 ? 'A' : 'B') + ' APPEARANCES'
+          });
+          if (isDirect) dt.style.fill = 'var(--signal)';
+          layer.appendChild(dt);
+        } else {
+          // two 3-wire trunks share each level's six wires
+          ['A', 'B'].forEach(function (half, hi) {
+            var bw = ROWW / 2 - 14;
+            var bx = X0 + 8 + hi * (ROWW / 2);
+            var reached = s.lit.indexOf('trunk') >= 0 && L === level && half === side;
+            layer.appendChild(svg('rect', {
+              x: bx, y: y + 4, width: bw, height: LH - 8, rx: 1,
+              fill: reached ? 'var(--signal)' : 'var(--paper-2)',
+              stroke: reached ? 'var(--signal)' : 'var(--rule-soft)',
+              'stroke-width': reached ? 1.8 : 0.7
+            }));
+            var tt = svg('text', {
+              x: bx + bw / 2, y: y + 17, 'text-anchor': 'middle', 'font-size': 7.5,
+              text: half + ' APPEARANCE \u00B7 3-WIRE TRUNK'
+            });
+            if (reached) tt.style.fill = 'var(--paper)';
+            layer.appendChild(tt);
+          });
+        }
+
+        // the selecting magnet being operated this step
+        if (hot) {
+          layer.appendChild(svg('circle', {
+            cx: X0 + ROWW + 18, cy: y + LH / 2, r: 5, fill: 'var(--signal)'
+          }));
+          layer.appendChild(svg('text', {
+            x: X0 + ROWW + 30, y: y + LH / 2 + 3, 'font-size': 7.5,
+            text: isDirect ? 'SELECTING MAGNET 1' : 'SELECTING MAGNET 2'
+          }));
+        }
+      }
+
+      layer.appendChild(svg('text', {
+        x: X0, y: VH - 14, class: 'lbl-b', 'font-size': 10,
+        text: '8 LEVELS \u00D7 2 TRUNKS = 16 ON THIS SWITCH \u00B7 \u00D7 10 SWITCHES = ' +
+              '160 TRUNK POSITIONS ON THE FRAME'
+      }));
+
+      if (opts.onStep) opts.onStep(s, idx, PICK.length, side);
+    }
+
+    d.mount(mount, root);
+    render();
+
+    return {
+      steps: PICK,
+      go: function (i) { idx = Math.max(0, Math.min(PICK.length - 1, i)); render(); },
+      setSide: function (v) { side = v; render(); },
+      get idx() { return idx; },
+      get side() { return side; }
+    };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.mirrorView = mirrorView;
+  XB.ui.trunkSwitchView = trunkSwitchView;
+})(window.XB = window.XB || {});
+
 /* ===== src/ui/app.js ===== */
 /*
  * Page wiring. Each sheet gets its own office so that loading one to
@@ -11448,6 +11925,63 @@ text.hot   { fill: var(--signal); }
         c.result.toLowerCase() + '.'; }, 'ordinary');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 15 — the trunk link frame
+   * ------------------------------------------------------------------ */
+
+  function initMirror() {
+    caseBar('#mirror-view', '#mirror-bar', '#mirror-caption',
+      XB.ui.mirrorView, '',
+      function (m) { return 'Line link frame: ' + m.llf.toLowerCase() +
+        '. Trunk link frame: ' + m.tlf.toLowerCase() + '.'; }, 'verticals');
+  }
+
+  function initTrunkSwitch() {
+    var mount = d.$('#tswitch-view');
+    if (!mount) return;
+    var caption = d.$('#tswitch-caption');
+    // built ahead of the view, which renders and calls back on creation
+    var pips = [], sideBtns = [];
+
+    var view = XB.ui.trunkSwitchView(mount, {
+      onStep: function (step, i, n, side) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        sideBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.side === side ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['A', 'B'].forEach(function (v) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: v,
+        'aria-label': v + ' appearance',
+        onclick: function () { view.setSide(v); }
+      });
+      b.dataset.side = v;
+      sideBtns.push(b);
+    });
+
+    d.mount(d.$('#tswitch-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'REACH' })]).concat(sideBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -12337,6 +12871,63 @@ text.hot   { fill: var(--signal); }
         c.result.toLowerCase() + '.'; }, 'ordinary');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 15 — the trunk link frame
+   * ------------------------------------------------------------------ */
+
+  function initMirror() {
+    caseBar('#mirror-view', '#mirror-bar', '#mirror-caption',
+      XB.ui.mirrorView, '',
+      function (m) { return 'Line link frame: ' + m.llf.toLowerCase() +
+        '. Trunk link frame: ' + m.tlf.toLowerCase() + '.'; }, 'verticals');
+  }
+
+  function initTrunkSwitch() {
+    var mount = d.$('#tswitch-view');
+    if (!mount) return;
+    var caption = d.$('#tswitch-caption');
+    // built ahead of the view, which renders and calls back on creation
+    var pips = [], sideBtns = [];
+
+    var view = XB.ui.trunkSwitchView(mount, {
+      onStep: function (step, i, n, side) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        sideBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.side === side ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['A', 'B'].forEach(function (v) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: v,
+        'aria-label': v + ' appearance',
+        onclick: function () { view.setSide(v); }
+      });
+      b.dataset.side = v;
+      sideBtns.push(b);
+    });
+
+    d.mount(d.$('#tswitch-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'REACH' })]).concat(sideBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -13134,6 +13725,8 @@ text.hot   { fill: var(--signal); }
     initVerify();
     initFrameAnatomy();
     initNoTest();
+    initMirror();
+    initTrunkSwitch();
     initHunt();
     initCall();
     initBulletin();
