@@ -28,6 +28,7 @@ src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
 src/ui/linkview.js      link distribution, interactive (BSP Figs. 5 and 10)
 src/ui/markerview.js    the marker, its connectors and its recycle (BSP Fig. 3)
 src/ui/signalview.js    the five pulsing types and the link frames (BSP 3.19-3.33)
+src/ui/numbergroup.js   number translation and terminal hunting (BSP 3.24, 4.27)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -114,6 +115,38 @@ frequencies sent together because that is what the glossary says; which two
 encode which digit is not given here, so the drawing does not claim it. PCI is
 listed as one of the five types with its signalling left undrawn for the same
 reason.
+
+## The number group
+
+Sheet 8, from BSP 3.24-3.25 and 4.26-4.31.
+
+A dialled number is not an address, and the number group is what turns one into
+the other. The translation is not a table: it is wire. Each directory number has
+terminals on the frame cross-connected by hand to the terminals standing for
+that line's equipment location, which is why a number change is a job with hand
+tools and why a disconnected number reads as the *absence* of a
+cross-connection -- the frame reports it blank or unassigned.
+
+The lookup is decimal and the shape is real (4.27, 4.31). The thousands digit
+never reaches the frame; it selects which frame, one per thousand consecutive
+numbers, up to forty to a marker group -- which is where the 40,000-number
+ceiling on Sheet 5 comes from. The hundreds, tens and units digits go to the
+chosen frame, "divided into ten hundreds blocks, each containing ten blocks of
+ten numbers". What comes back is the equipment location in line link frame,
+vertical group, vertical file and horizontal group; the ringing selection switch
+setting; and whether the number is in a terminal hunting group.
+
+The figure runs on the simulated office, so a dialled number returns where that
+line actually sits in the modelled fabric, vacant numbers included.
+
+**Terminal hunting** (4.30). A customer with several lines gets consecutive
+numbers and publishes the lowest. If it is busy the marker tests the next higher
+and completes to the lowest idle one.
+
+**Intercept** (4.77-4.78). Eight conditions get a call intercepted. The handling
+is the elegant part: an intercept trunk has a line link appearance and a number
+in a terminal hunting group, like any customer, so the marker looks up its line
+location and builds an ordinary connection. There is no special path.
 
 ## The model
 

@@ -406,6 +406,111 @@
     say(view.select('out'));
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 8 — the number group
+   * ------------------------------------------------------------------ */
+
+  function initNumberGroup() {
+    var mount = d.$('#ng-view');
+    if (!mount) return;
+    var caption = d.$('#ng-caption');
+    var office = XB.Office.create(demoConfig());
+    // Stations are not numbered from zero, so take the real span from the office
+    // rather than assuming one.
+    var stations = office.lines.map(function (l) { return l.station; });
+    var lowSt = Math.min.apply(null, stations), highSt = Math.max.apply(null, stations);
+    function pad4(n) { return String(n).padStart(4, '0'); }
+    var rangeHint = pad4(lowSt) + ' to ' + pad4(highSt);
+
+    var view = XB.ui.numberGroupView(mount, office, {
+      onState: function (st) {
+        if (st.stage === 'dialling') {
+          caption.innerHTML = st.digits.length
+            ? '<b>Dialling.</b> ' + st.digits.join('') + '\u2026 the frame does nothing ' +
+              'until all four digits are in.'
+            : '<b>Dial a number.</b> Four digits on the keypad. ' + rangeHint +
+              ' is a real line in the simulated office; anything else has no ' +
+              'cross-connection on the frame.';
+          return;
+        }
+        if (!st.ok) {
+          caption.innerHTML = '<b>' + st.dn + ' is not assigned.</b> There is no ' +
+            'cross-connection on the frame for this number, so the frame reports it ' +
+            'blank, and the marker routes the call to an intercept trunk \u2014 which ' +
+            'it reaches exactly as it would reach any other line.';
+          return;
+        }
+        caption.innerHTML = '<b>' + st.dn + '</b> is on line link frame ' + st.line.llf +
+          ', vertical group ' + String(st.line.verticalGroup).padStart(2, '0') +
+          ', vertical file ' + st.line.verticalFile + ', horizontal group ' +
+          st.line.lineSwitch + '. Class of service: ' + st.cos + '. ' +
+          'That location is a fact about where the wire physically runs, and nothing ' +
+          'in the dialled number hints at it.';
+      }
+    });
+
+    var keys = [];
+    for (var n = 0; n < 10; n++) {
+      (function (digit) {
+        keys.push(el('button', {
+          type: 'button', class: 'pip', text: String(digit),
+          onclick: function () { view.press(digit); }
+        }));
+      })(n);
+    }
+
+    d.mount(d.$('#ng-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'DIAL' })].concat(keys)),
+      el('div', { class: 'pips', style: 'align-items:center' }, [
+        el('button', { type: 'button', class: 'step', text: 'CLEAR',
+          onclick: function () { view.clear(); } }),
+        el('button', { type: 'button', class: 'step', text: 'REAL LINE',
+          onclick: function () {
+            var l = office.lines[Math.floor(Math.random() * office.lines.length)];
+            view.dial(l.station);
+          } }),
+        el('button', { type: 'button', class: 'step', text: 'UNASSIGNED',
+          onclick: function () {
+            var n, guard = 0;
+            do { n = Math.floor(Math.random() * 10000); guard += 1; }
+            while (XB.Marker.translate(office, n).ok && guard < 200);
+            view.dial(n);
+          } })
+      ])
+    ]);
+    view.dial(office.lines[517] ? office.lines[517].station : lowSt);
+  }
+
+  function initHuntingGroup() {
+    var mount = d.$('#hunt-group');
+    if (!mount) return;
+    var caption = d.$('#hunt-group-caption');
+    var view = XB.ui.huntingGroupView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var c = view.show(key);
+      caption.innerHTML = '<b>' + c.label + '.</b> ' + c.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    Object.keys(view.cases).forEach(function (key) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[key].btn,
+        onclick: function () { pick(key); }
+      });
+      b.dataset.key = key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#hunt-group-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('some');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -729,6 +834,111 @@
       el('div', { class: 'pips', style: 'align-items:center' }, buttons)
     ]);
     say(view.select('out'));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 8 — the number group
+   * ------------------------------------------------------------------ */
+
+  function initNumberGroup() {
+    var mount = d.$('#ng-view');
+    if (!mount) return;
+    var caption = d.$('#ng-caption');
+    var office = XB.Office.create(demoConfig());
+    // Stations are not numbered from zero, so take the real span from the office
+    // rather than assuming one.
+    var stations = office.lines.map(function (l) { return l.station; });
+    var lowSt = Math.min.apply(null, stations), highSt = Math.max.apply(null, stations);
+    function pad4(n) { return String(n).padStart(4, '0'); }
+    var rangeHint = pad4(lowSt) + ' to ' + pad4(highSt);
+
+    var view = XB.ui.numberGroupView(mount, office, {
+      onState: function (st) {
+        if (st.stage === 'dialling') {
+          caption.innerHTML = st.digits.length
+            ? '<b>Dialling.</b> ' + st.digits.join('') + '\u2026 the frame does nothing ' +
+              'until all four digits are in.'
+            : '<b>Dial a number.</b> Four digits on the keypad. ' + rangeHint +
+              ' is a real line in the simulated office; anything else has no ' +
+              'cross-connection on the frame.';
+          return;
+        }
+        if (!st.ok) {
+          caption.innerHTML = '<b>' + st.dn + ' is not assigned.</b> There is no ' +
+            'cross-connection on the frame for this number, so the frame reports it ' +
+            'blank, and the marker routes the call to an intercept trunk \u2014 which ' +
+            'it reaches exactly as it would reach any other line.';
+          return;
+        }
+        caption.innerHTML = '<b>' + st.dn + '</b> is on line link frame ' + st.line.llf +
+          ', vertical group ' + String(st.line.verticalGroup).padStart(2, '0') +
+          ', vertical file ' + st.line.verticalFile + ', horizontal group ' +
+          st.line.lineSwitch + '. Class of service: ' + st.cos + '. ' +
+          'That location is a fact about where the wire physically runs, and nothing ' +
+          'in the dialled number hints at it.';
+      }
+    });
+
+    var keys = [];
+    for (var n = 0; n < 10; n++) {
+      (function (digit) {
+        keys.push(el('button', {
+          type: 'button', class: 'pip', text: String(digit),
+          onclick: function () { view.press(digit); }
+        }));
+      })(n);
+    }
+
+    d.mount(d.$('#ng-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'DIAL' })].concat(keys)),
+      el('div', { class: 'pips', style: 'align-items:center' }, [
+        el('button', { type: 'button', class: 'step', text: 'CLEAR',
+          onclick: function () { view.clear(); } }),
+        el('button', { type: 'button', class: 'step', text: 'REAL LINE',
+          onclick: function () {
+            var l = office.lines[Math.floor(Math.random() * office.lines.length)];
+            view.dial(l.station);
+          } }),
+        el('button', { type: 'button', class: 'step', text: 'UNASSIGNED',
+          onclick: function () {
+            var n, guard = 0;
+            do { n = Math.floor(Math.random() * 10000); guard += 1; }
+            while (XB.Marker.translate(office, n).ok && guard < 200);
+            view.dial(n);
+          } })
+      ])
+    ]);
+    view.dial(office.lines[517] ? office.lines[517].station : lowSt);
+  }
+
+  function initHuntingGroup() {
+    var mount = d.$('#hunt-group');
+    if (!mount) return;
+    var caption = d.$('#hunt-group-caption');
+    var view = XB.ui.huntingGroupView(mount);
+    var buttons = [];
+
+    function pick(key) {
+      var c = view.show(key);
+      caption.innerHTML = '<b>' + c.label + '.</b> ' + c.text;
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+      });
+    }
+
+    Object.keys(view.cases).forEach(function (key) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[key].btn,
+        onclick: function () { pick(key); }
+      });
+      b.dataset.key = key;
+      buttons.push(b);
+    });
+    d.mount(d.$('#hunt-group-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, buttons)
+    ]);
+    pick('some');
   }
 
   function initSwitch() {
@@ -1514,6 +1724,8 @@
     initMarkerRecycle();
     initPulsing();
     initRegisterPaths();
+    initNumberGroup();
+    initHuntingGroup();
     initHunt();
     initCall();
     initBulletin();
