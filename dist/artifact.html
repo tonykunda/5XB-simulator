@@ -1319,7 +1319,7 @@ text.hot   { fill: var(--signal); }
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 15 runs the office in real time with sensible holding times.
+        than a clock. Sheet 16 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -2042,12 +2042,133 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 13 — THE CALL                                                -->
+<!-- SHEET 13 — THE MASTER TEST FRAME                                  -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 13</span>
+      <span>The master test frame</span>
+      <span>BSP 6.01&#8211;6.11, 6.22&#8211;6.25, 6.32</span>
+    </div>
+    <h2>Not whether it works. How much abuse it takes first.</h2>
+    <p class="lede">
+      The maintenance philosophy fits in one sentence of the practice: testing
+      equipment, notice of failures on service <em>and test</em> calls, and means
+      for removing equipment from service. Test it, hear about it, take it out.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="pulse-gen"></div>
+    <div class="figure__bar" id="pulse-bar"></div>
+    <figcaption id="pulse-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Dialling worse than any human can</h3>
+      <p>
+        A subscriber dial sends one speed and one ratio, whatever the spring and the
+        governor happen to give it that morning. The test equipment is not so limited.
+        The permanently installed sort produces digits with pulses precise in speed and
+        in the ratio of open to closed intervals, and includes registering devices to
+        catch what the senders send back.
+      </p>
+      <p>
+        The portable version is the electronic pulse generator: a box that will open and
+        close a circuit at any desired speed and any ratio of closed to open periods
+        across a reasonably large range. It exists so that an office can make the
+        occasional marginal test without buying a full set of pulse generating equipment
+        for the master test frame.
+      </p>
+      <p>
+        The word doing the work there is <em>marginal</em>. The test is not asking
+        whether the register reads the digit. It is asking how far the signal can drift
+        before it stops, because the gap between nominal and the point of failure is the
+        only thing that tells you how much life is left in the circuit.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Testing the real path</h3>
+      <p>
+        The test frame does not simulate the office. It uses it. The connector bays
+        reach up to eight completing markers, with a separate bay for dial tone markers,
+        and the practice notes they need not be anywhere near the maintenance centre.
+        A test call seizes a marker through a connector exactly as a customer does.
+      </p>
+      <p>
+        The ringer test is the loveliest version of this. A lineman dials a special code
+        followed by the number of the station being tested, hangs up, and the phone
+        rings. Picking it up again stops it. And it rings with <em>that station&#8217;s</em>
+        ringing combination, because the marker sets the ringing selection switch just
+        as it would for a real call.
+      </p>
+      <p class="note">
+        The recorder punches cards for failures on service calls and the results of
+        certain test calls alike. Real and synthetic, same machine, same card, same
+        stack in the maintenance centre.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="verify-view"></div>
+    <div class="figure__bar" id="verify-bar"></div>
+    <figcaption id="verify-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Checking that the wire agrees with itself</h3>
+      <p>
+        Sheet 8 translates a directory number into an equipment location. Sheet 10
+        translates an equipment location back into a directory number. Both are fields
+        of cross-connections placed by hand, pointing opposite ways, and nothing in
+        normal operation ever makes them meet.
+      </p>
+      <p>
+        So there is a frame whose entire job is to introduce them. The line verification
+        frame checks the cross-connections for line numbers in the number group frame,
+        the class-of-service cross-connections on the line link frame, and the
+        cross-connections for line numbers in the LAMA and ANI translators. The tests
+        can be made independently, or combined into one: number group and line link
+        first, then the translator. Lamps light to indicate verification or mismatch.
+      </p>
+      <p>
+        It is a round trip. Put a number in, see whether the same number comes back.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>The error you would never notice</h3>
+      <p>
+        Try the translator case. The number group is correct, so the call completes
+        normally; the customer dials, the phone rings, everything works. The only thing
+        wrong is that the AMA tape now carries somebody else&#8217;s number, and nobody
+        finds out until a stranger disputes a bill.
+      </p>
+      <p>
+        That is the class of fault this frame exists for. A mis-strapped number group
+        announces itself the first time anyone dials that number. A mis-strapped
+        translator is silent, and stays silent, and quietly charges the wrong person for
+        weeks.
+      </p>
+      <p class="note">
+        The line verification frame is a single bay and can be shared by two marker
+        groups. The practice gives the reason plainly: it frees the master test frame up
+        for clearing actual troubles.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 14 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 14</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -2137,12 +2258,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 14 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 15 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 14</span>
+      <span class="sheetno">Sheet 15</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -2223,12 +2344,12 @@ text.hot   { fill: var(--signal); }
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 15 — TRAFFIC                                                 -->
+<!-- SHEET 16 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 15</span>
+      <span class="sheetno">Sheet 16</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -2295,7 +2416,7 @@ text.hot   { fill: var(--signal); }
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 14. A register and
+      Which is the best argument there is for the call-back on Sheet 15. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -2337,11 +2458,11 @@ text.hot   { fill: var(--signal); }
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 15 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 16 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 14 are named and sequenced as the documents give
+        The connector frames on Sheet 15 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -9620,6 +9741,300 @@ text.hot   { fill: var(--signal); }
   XB.ui.alarmPlan = alarmPlan;
 })(window.XB = window.XB || {});
 
+/* ===== src/ui/testframe.js ===== */
+/*
+ * The master test frame, from BSP 958-110-100 6.01-6.11, 6.22-6.25 and
+ * 6.32-6.33.
+ *
+ * 6.01 gives the whole maintenance philosophy in three clauses: testing
+ * equipment, "arrangements for providing notice of, and information about,
+ * failures occurring on service and test calls", and "means for removing
+ * equipment from service". Test it, hear about it, take it out.
+ *
+ * Two things here are worth drawing.
+ *
+ * Marginal testing (6.07a, 6.22). The pulse generator produces pulses "at any
+ * desired speed and ratio of closed to open periods over a reasonably large
+ * range". The question it answers is not whether a register works. It is how
+ * far from nominal the signal can drift before that register stops reading it.
+ * The practice does not publish where the limits are, so neither does this
+ * page: the figure shows what can be varied, which is the real content.
+ *
+ * The round trip (6.32). The line verification frame checks the number group
+ * cross-connections, the class-of-service cross-connections on the line link
+ * frame, and the LAMA/ANI translator cross-connections, and can do all three
+ * "combined into one test". Sheet 8's translation and Sheet 10's translation
+ * point opposite ways, and this is the frame that checks they agree. All of it
+ * is wire somebody placed by hand, so all of it can be wrong.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  /* ------------------------------------------------------------------ *
+   * Figure A — the pulse generator, and what a marginal test varies
+   * ------------------------------------------------------------------ */
+
+  var SPEEDS = [
+    { btn: 'SLOW', pps: 7, note: 'slower than a worn dial' },
+    { btn: 'NOMINAL', pps: 10, note: 'about what a dial sends' },
+    { btn: 'FAST', pps: 14, note: 'faster than any dial could' }
+  ];
+  var RATIOS = [
+    { btn: 'EVEN', open: 0.5, note: 'equal open and closed periods' },
+    { btn: 'SKEWED', open: 0.66, note: 'open period twice the closed' },
+    { btn: 'EXTREME', open: 0.82, note: 'barely closing at all' }
+  ];
+
+  function pulseGenerator(mount, opts) {
+    opts = opts || {};
+    var VW = 960, VH = 288;
+    var TRACE = { x: 40, w: 880, hi: 96, lo: 150 };
+    var GHOST = { hi: 196, lo: 238 };
+    var DIGIT = 7;  // seven pulses, so there is something to count
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + VW + ' ' + VH, role: 'img',
+      'aria-label': 'A pulse train at adjustable speed and ratio'
+    });
+
+    var base = svg('g', null);
+    var live = svg('g', null);
+    root.appendChild(base);
+    root.appendChild(live);
+
+    base.appendChild(svg('text', {
+      x: TRACE.x, y: 34, class: 'lbl-b', 'font-size': 10,
+      text: 'ELECTRONIC PULSE GENERATOR \u00B7 DIGIT ' + DIGIT
+    }));
+    var spec = svg('text', { x: TRACE.x, y: 50, 'font-size': 8, text: '' });
+    base.appendChild(spec);
+    base.appendChild(svg('text', {
+      x: TRACE.x, y: GHOST.hi - 14, 'font-size': 8,
+      text: 'A SUBSCRIBER DIAL, FOR COMPARISON \u2014 ONE SPEED, ONE RATIO, WHATEVER THE SPRING GIVES'
+    }));
+
+    var state = { speed: 1, ratio: 0 };
+    var phase = 0;
+
+    // One pulse is a closed period then an open one; the ratio moves the edge.
+    function train(x0, w, n, openFrac, hi, lo, dashOffset) {
+      var per = w / (n + 1);
+      var dsc = ['M' + x0 + ' ' + lo];
+      for (var i = 0; i < n; i++) {
+        var s = x0 + i * per;
+        var edge = s + per * (1 - openFrac);
+        dsc.push('L' + s + ' ' + lo, 'L' + s + ' ' + hi, 'L' + edge + ' ' + hi,
+                 'L' + edge + ' ' + lo);
+      }
+      dsc.push('L' + (x0 + w) + ' ' + lo);
+      return dsc.join(' ');
+    }
+
+    function render() {
+      d.clear(live);
+      var sp = SPEEDS[state.speed], ra = RATIOS[state.ratio];
+      spec.textContent = 'SPEED ' + sp.pps + ' PULSES PER SECOND \u00B7 ' +
+        ra.btn + ' RATIO \u2014 ' + ra.note;
+
+      // the generator's train, width scaled so faster really looks faster
+      var w = TRACE.w * (10 / sp.pps);
+      if (w > TRACE.w) w = TRACE.w;
+      live.appendChild(svg('path', {
+        d: train(TRACE.x, w, DIGIT, ra.open, TRACE.hi, TRACE.lo),
+        fill: 'none', stroke: 'var(--signal)', 'stroke-width': 2.2
+      }));
+
+      // a dial, fixed, underneath, so the difference is visible not asserted
+      live.appendChild(svg('path', {
+        d: train(TRACE.x, TRACE.w, DIGIT, 0.5, GHOST.hi, GHOST.lo),
+        fill: 'none', stroke: 'var(--rule)', 'stroke-width': 1.4
+      }));
+
+      // a moving marker, so the trace reads as something being sent
+      var sweep = TRACE.x + (phase % 1) * w;
+      live.appendChild(svg('path', {
+        d: 'M' + sweep + ' ' + (TRACE.hi - 12) + ' V' + (TRACE.lo + 12),
+        stroke: 'var(--signal)', 'stroke-width': 1, fill: 'none',
+        'stroke-dasharray': '2 3'
+      }));
+
+      live.appendChild(svg('text', {
+        x: TRACE.x, y: GHOST.lo + 24, 'font-size': 7.5,
+        text: 'A MARGINAL TEST WALKS BOTH OF THESE UNTIL THE REGISTER STOPS READING ' +
+              'THE DIGIT. WHERE IT STOPS IS THE MARGIN;'
+      }));
+      live.appendChild(svg('text', {
+        x: TRACE.x, y: GHOST.lo + 36, 'font-size': 7.5,
+        text: 'THIS PRACTICE DOES NOT PUBLISH THE LIMITS, SO NEITHER DOES THIS DRAWING.'
+      }));
+
+      if (opts.onChange) opts.onChange(sp, ra, state);
+    }
+
+    d.mount(mount, root);
+    var tick = d.ticker(root, function (dt) {
+      phase += dt / 1800;
+      render();
+    });
+    tick.start();
+    render();
+
+    return {
+      speeds: SPEEDS, ratios: RATIOS,
+      setSpeed: function (i) { state.speed = i; render(); },
+      setRatio: function (i) { state.ratio = i; render(); },
+      get state() { return state; }
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Figure B — the line verification frame's round trip
+   * ------------------------------------------------------------------ */
+
+  var CASES = {
+    ok: {
+      btn: 'VERIFIED', bad: null,
+      text: 'Dial a number in, get the same number back out. The number group sent the ' +
+            'marker to an equipment location, the line link frame agreed about the class ' +
+            'of service, and the translator turned that location back into the number we ' +
+            'started with. Three fields of hand-placed wire, all saying the same thing.'
+    },
+    ng: {
+      btn: 'NUM GROUP', bad: 'ng',
+      text: 'A cross-connection in the number group frame goes to the wrong line. ' +
+            'Everything downstream is consistent with itself and the round trip still ' +
+            'fails, because the number that comes back is the number of whichever line ' +
+            'the wire actually reaches.'
+    },
+    tr: {
+      btn: 'TRANSLATOR', bad: 'tr',
+      text: 'The number group is right and the translator is wrong. The call would ' +
+            'complete perfectly and the bill would carry somebody else\u2019s number. ' +
+            'This is the failure that is invisible from the customer\u2019s side, which ' +
+            'is exactly why there is a frame whose job is to look for it.'
+    }
+  };
+
+  var LEGS = [
+    { key: 'dn', label: 'DIRECTORY NUMBER', value: '634-1517', sub: 'dialled into the test' },
+    { key: 'ng', label: 'NUMBER GROUP FRAME', value: 'LLF 1  VG 04  VF 3  HG 7',
+      sub: 'number to location' },
+    { key: 'cos', label: 'LINE LINK FRAME', value: 'CLASS OF SERVICE',
+      sub: 'cross-connections at the line' },
+    { key: 'tr', label: 'LAMA / ANI TRANSLATOR', value: '634-1517',
+      sub: 'location back to number' }
+  ];
+
+  function verifyView(mount, opts) {
+    opts = opts || {};
+    var VW = 960, VH = 250;
+    var BW = 196, BH = 72, GAP = 28;
+    var X0 = 30, Y = 64;
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + VW + ' ' + VH, role: 'img',
+      'aria-label': 'A directory number translated out and back to check the wiring'
+    });
+
+    var layer = svg('g', null);
+    root.appendChild(layer);
+
+    var caseKey = 'ok';
+
+    function render() {
+      d.clear(layer);
+      var c = CASES[caseKey];
+
+      LEGS.forEach(function (leg, i) {
+        var x = X0 + i * (BW + GAP);
+        var broken = c.bad === leg.key;
+        var value = leg.value;
+        if (broken && leg.key === 'ng') value = 'LLF 3  VG 01  VF 2  HG 4';
+        if (broken && leg.key === 'tr') value = '634-2208';
+
+        layer.appendChild(svg('rect', {
+          x: x, y: Y, width: BW, height: BH, rx: 2,
+          fill: broken ? 'var(--signal-wash)' : 'var(--paper-2)',
+          stroke: broken ? 'var(--signal)' : 'var(--rule)',
+          'stroke-width': broken ? 2.2 : 1.2
+        }));
+        layer.appendChild(svg('text', {
+          x: x + BW / 2, y: Y + 22, 'text-anchor': 'middle',
+          class: 'lbl-b', 'font-size': 9, text: leg.label
+        }));
+        layer.appendChild(svg('text', {
+          x: x + BW / 2, y: Y + 42, 'text-anchor': 'middle',
+          'font-size': 8.5, text: value
+        }));
+        layer.appendChild(svg('text', {
+          x: x + BW / 2, y: Y + 58, 'text-anchor': 'middle',
+          'font-size': 7.5, text: broken ? 'MIS-STRAPPED' : leg.sub
+        }));
+
+        if (i < LEGS.length - 1) {
+          layer.appendChild(svg('path', {
+            d: 'M' + (x + BW) + ' ' + (Y + BH / 2) + ' h' + (GAP - 7),
+            stroke: 'var(--rule)', 'stroke-width': 1.6, fill: 'none'
+          }));
+          layer.appendChild(svg('path', {
+            d: 'M' + (x + BW + GAP - 7) + ' ' + (Y + BH / 2) + ' l-6 -4 l0 8 Z',
+            fill: 'var(--rule)', stroke: 'none'
+          }));
+        }
+      });
+
+      // the return leg, closing the loop back to where it started
+      var lastX = X0 + (LEGS.length - 1) * (BW + GAP) + BW / 2;
+      var agree = !c.bad;
+      layer.appendChild(svg('path', {
+        d: 'M' + lastX + ' ' + (Y + BH) + ' V' + (Y + BH + 44) +
+           ' H' + (X0 + BW / 2) + ' V' + (Y + BH),
+        fill: 'none', stroke: agree ? 'var(--rule)' : 'var(--signal)',
+        'stroke-width': agree ? 1.8 : 2.4
+      }));
+      layer.appendChild(svg('path', {
+        d: 'M' + (X0 + BW / 2) + ' ' + (Y + BH) + ' l-4 8 l8 0 Z',
+        fill: agree ? 'var(--rule)' : 'var(--signal)', stroke: 'none'
+      }));
+
+      var lampY = Y + BH + 44;
+      var lamp = svg('text', {
+        x: VW / 2 - 44, y: lampY + 34, 'text-anchor': 'start', class: 'lbl-b',
+        'font-size': 13, text: agree ? 'VERIFIED' : 'MISMATCH'
+      });
+      lamp.style.fill = agree ? 'var(--ink)' : 'var(--signal)';
+      layer.appendChild(lamp);
+      layer.appendChild(svg('circle', {
+        cx: VW / 2 - 58, cy: lampY + 29, r: 7,
+        fill: agree ? 'var(--rule)' : 'var(--signal)'
+      }));
+      layer.appendChild(svg('text', {
+        x: VW / 2, y: lampY + 50, 'text-anchor': 'middle', 'font-size': 7.5,
+        text: agree ? 'THE NUMBER THAT CAME BACK IS THE NUMBER THAT WENT IN'
+                    : 'THE NUMBER THAT CAME BACK IS NOT THE NUMBER THAT WENT IN'
+      }));
+
+      if (opts.onCase) opts.onCase(c, caseKey);
+    }
+
+    d.mount(mount, root);
+    render();
+
+    return {
+      cases: CASES,
+      show: function (k) { caseKey = k; render(); },
+      get caseKey() { return caseKey; }
+    };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.pulseGenerator = pulseGenerator;
+  XB.ui.verifyView = verifyView;
+})(window.XB = window.XB || {});
+
 /* ===== src/ui/app.js ===== */
 /*
  * Page wiring. Each sheet gets its own office so that loading one to
@@ -10460,6 +10875,86 @@ text.hot   { fill: var(--signal); }
     });
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 13 — the master test frame
+   * ------------------------------------------------------------------ */
+
+  function initPulseGen() {
+    var mount = d.$('#pulse-gen');
+    if (!mount) return;
+    var caption = d.$('#pulse-caption');
+    // built before the view, which renders (and calls back) on creation
+    var speedBtns = [], ratioBtns = [];
+
+    var view = XB.ui.pulseGenerator(mount, {
+      onChange: function (sp, ra, st) {
+        var art = 'aeiou'.indexOf(ra.btn.charAt(0).toLowerCase()) >= 0 ? 'an' : 'a';
+        caption.innerHTML = '<b>' + sp.btn + ' at ' + art + ' ' +
+          ra.btn.toLowerCase() + ' ratio.</b> ' + sp.note.charAt(0).toUpperCase() + sp.note.slice(1) +
+          ', and ' + ra.note + '. A dial gives you one point on this chart and no ' +
+          'choice about it; the generator gives you the whole range, which is what ' +
+          'makes finding the edge possible at all.';
+        speedBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.speed ? 'true' : 'false');
+        });
+        ratioBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.ratio ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.speeds.forEach(function (s, i) {
+      speedBtns.push(el('button', {
+        type: 'button', class: 'step', text: s.btn,
+        onclick: function () { view.setSpeed(i); }
+      }));
+    });
+    view.ratios.forEach(function (r, i) {
+      ratioBtns.push(el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { view.setRatio(i); }
+      }));
+    });
+
+    d.mount(d.$('#pulse-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'SPEED' })].concat(speedBtns)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'RATIO' })].concat(ratioBtns))
+    ]);
+    view.setSpeed(1);
+  }
+
+  function initVerify() {
+    var mount = d.$('#verify-view');
+    if (!mount) return;
+    var caption = d.$('#verify-caption');
+    var buttons = [];
+
+    var view = XB.ui.verifyView(mount, {
+      onCase: function (c, key) {
+        caption.innerHTML = '<b>' + (c.bad ? 'Mismatch' : 'Verified') + '.</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.cases).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#verify-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'MIS-STRAP' })].concat(buttons))
+    ]);
+    view.show('ok');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -11214,6 +11709,86 @@ text.hot   { fill: var(--signal); }
       });
       return v;
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 13 — the master test frame
+   * ------------------------------------------------------------------ */
+
+  function initPulseGen() {
+    var mount = d.$('#pulse-gen');
+    if (!mount) return;
+    var caption = d.$('#pulse-caption');
+    // built before the view, which renders (and calls back) on creation
+    var speedBtns = [], ratioBtns = [];
+
+    var view = XB.ui.pulseGenerator(mount, {
+      onChange: function (sp, ra, st) {
+        var art = 'aeiou'.indexOf(ra.btn.charAt(0).toLowerCase()) >= 0 ? 'an' : 'a';
+        caption.innerHTML = '<b>' + sp.btn + ' at ' + art + ' ' +
+          ra.btn.toLowerCase() + ' ratio.</b> ' + sp.note.charAt(0).toUpperCase() + sp.note.slice(1) +
+          ', and ' + ra.note + '. A dial gives you one point on this chart and no ' +
+          'choice about it; the generator gives you the whole range, which is what ' +
+          'makes finding the edge possible at all.';
+        speedBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.speed ? 'true' : 'false');
+        });
+        ratioBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.ratio ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.speeds.forEach(function (s, i) {
+      speedBtns.push(el('button', {
+        type: 'button', class: 'step', text: s.btn,
+        onclick: function () { view.setSpeed(i); }
+      }));
+    });
+    view.ratios.forEach(function (r, i) {
+      ratioBtns.push(el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { view.setRatio(i); }
+      }));
+    });
+
+    d.mount(d.$('#pulse-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'SPEED' })].concat(speedBtns)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'RATIO' })].concat(ratioBtns))
+    ]);
+    view.setSpeed(1);
+  }
+
+  function initVerify() {
+    var mount = d.$('#verify-view');
+    if (!mount) return;
+    var caption = d.$('#verify-caption');
+    var buttons = [];
+
+    var view = XB.ui.verifyView(mount, {
+      onCase: function (c, key) {
+        caption.innerHTML = '<b>' + (c.bad ? 'Mismatch' : 'Verified') + '.</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.cases).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#verify-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'MIS-STRAP' })].concat(buttons))
+    ]);
+    view.show('ok');
   }
 
   function initSwitch() {
@@ -12009,6 +12584,8 @@ text.hot   { fill: var(--signal); }
     initJunctor();
     initTroubleChain();
     initAlarmPlan();
+    initPulseGen();
+    initVerify();
     initHunt();
     initCall();
     initBulletin();

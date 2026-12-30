@@ -837,6 +837,86 @@
     });
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 13 — the master test frame
+   * ------------------------------------------------------------------ */
+
+  function initPulseGen() {
+    var mount = d.$('#pulse-gen');
+    if (!mount) return;
+    var caption = d.$('#pulse-caption');
+    // built before the view, which renders (and calls back) on creation
+    var speedBtns = [], ratioBtns = [];
+
+    var view = XB.ui.pulseGenerator(mount, {
+      onChange: function (sp, ra, st) {
+        var art = 'aeiou'.indexOf(ra.btn.charAt(0).toLowerCase()) >= 0 ? 'an' : 'a';
+        caption.innerHTML = '<b>' + sp.btn + ' at ' + art + ' ' +
+          ra.btn.toLowerCase() + ' ratio.</b> ' + sp.note.charAt(0).toUpperCase() + sp.note.slice(1) +
+          ', and ' + ra.note + '. A dial gives you one point on this chart and no ' +
+          'choice about it; the generator gives you the whole range, which is what ' +
+          'makes finding the edge possible at all.';
+        speedBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.speed ? 'true' : 'false');
+        });
+        ratioBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.ratio ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.speeds.forEach(function (s, i) {
+      speedBtns.push(el('button', {
+        type: 'button', class: 'step', text: s.btn,
+        onclick: function () { view.setSpeed(i); }
+      }));
+    });
+    view.ratios.forEach(function (r, i) {
+      ratioBtns.push(el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { view.setRatio(i); }
+      }));
+    });
+
+    d.mount(d.$('#pulse-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'SPEED' })].concat(speedBtns)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'RATIO' })].concat(ratioBtns))
+    ]);
+    view.setSpeed(1);
+  }
+
+  function initVerify() {
+    var mount = d.$('#verify-view');
+    if (!mount) return;
+    var caption = d.$('#verify-caption');
+    var buttons = [];
+
+    var view = XB.ui.verifyView(mount, {
+      onCase: function (c, key) {
+        caption.innerHTML = '<b>' + (c.bad ? 'Mismatch' : 'Verified') + '.</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.cases).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#verify-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'MIS-STRAP' })].concat(buttons))
+    ]);
+    view.show('ok');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1591,6 +1671,86 @@
       });
       return v;
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 13 — the master test frame
+   * ------------------------------------------------------------------ */
+
+  function initPulseGen() {
+    var mount = d.$('#pulse-gen');
+    if (!mount) return;
+    var caption = d.$('#pulse-caption');
+    // built before the view, which renders (and calls back) on creation
+    var speedBtns = [], ratioBtns = [];
+
+    var view = XB.ui.pulseGenerator(mount, {
+      onChange: function (sp, ra, st) {
+        var art = 'aeiou'.indexOf(ra.btn.charAt(0).toLowerCase()) >= 0 ? 'an' : 'a';
+        caption.innerHTML = '<b>' + sp.btn + ' at ' + art + ' ' +
+          ra.btn.toLowerCase() + ' ratio.</b> ' + sp.note.charAt(0).toUpperCase() + sp.note.slice(1) +
+          ', and ' + ra.note + '. A dial gives you one point on this chart and no ' +
+          'choice about it; the generator gives you the whole range, which is what ' +
+          'makes finding the edge possible at all.';
+        speedBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.speed ? 'true' : 'false');
+        });
+        ratioBtns.forEach(function (b, i) {
+          b.setAttribute('aria-pressed', i === st.ratio ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.speeds.forEach(function (s, i) {
+      speedBtns.push(el('button', {
+        type: 'button', class: 'step', text: s.btn,
+        onclick: function () { view.setSpeed(i); }
+      }));
+    });
+    view.ratios.forEach(function (r, i) {
+      ratioBtns.push(el('button', {
+        type: 'button', class: 'step', text: r.btn,
+        onclick: function () { view.setRatio(i); }
+      }));
+    });
+
+    d.mount(d.$('#pulse-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'SPEED' })].concat(speedBtns)),
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'RATIO' })].concat(ratioBtns))
+    ]);
+    view.setSpeed(1);
+  }
+
+  function initVerify() {
+    var mount = d.$('#verify-view');
+    if (!mount) return;
+    var caption = d.$('#verify-caption');
+    var buttons = [];
+
+    var view = XB.ui.verifyView(mount, {
+      onCase: function (c, key) {
+        caption.innerHTML = '<b>' + (c.bad ? 'Mismatch' : 'Verified') + '.</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    Object.keys(view.cases).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: view.cases[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$('#verify-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('span', { class: 'note mono', text: 'MIS-STRAP' })].concat(buttons))
+    ]);
+    view.show('ok');
   }
 
   function initSwitch() {
@@ -2386,6 +2546,8 @@
     initJunctor();
     initTroubleChain();
     initAlarmPlan();
+    initPulseGen();
+    initVerify();
     initHunt();
     initCall();
     initBulletin();

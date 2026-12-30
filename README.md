@@ -33,6 +33,7 @@ src/ui/trunkview.js     trunk appearances and the reverting call (BSP 3.46, 4.54
 src/ui/billing.js       the AMA tape and the two translators (BSP 3.51-3.57, 4.97)
 src/ui/coinview.js      the coin's journey and the coin junctor (BSP 3.47-3.50, 4.85)
 src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.26)
+src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 6.32)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -286,6 +287,47 @@ telephones as the alarm bells.
 The same recorder does routine work: the automatic line insulation test scans
 about 12,000 lines an hour and punches the line link equipment number of every
 line that fails (6.31).
+
+## The master test frame
+
+Sheet 13, from BSP 6.01-6.11, 6.22-6.25 and 6.32-6.33.
+
+6.01 states the maintenance philosophy in three clauses: testing equipment;
+"arrangements for providing notice of, and information about, failures occurring
+on service and test calls"; and "means for removing equipment from service".
+Test it, hear about it, take it out.
+
+**Marginal testing.** The permanently installed test equipment produces digits
+"using pulses which are precise in speed (ratio of open to closed intervals)"
+(6.07a), and the portable electronic pulse generator will pulse "at any desired
+speed and ratio of closed to open periods over a reasonably large range" (6.22).
+The question is not whether a register reads the digit but how far the signal
+can drift before it stops, because the gap between nominal and failure is what
+says how much life is left. The practice does not publish where those limits
+are, so the figure does not either: it shows what can be varied, and says so.
+
+**The test frame uses the office rather than simulating it.** Connector bays
+reach up to eight completing markers with a separate bay for dial tone markers
+(6.05), so a test call seizes a marker through a connector exactly as a customer
+does. The ringer test (6.23-6.25) is the nicest case: dial a special code and
+the station's number, hang up, and the phone rings with *that station's* ringing
+combination, because the marker sets the ringing selection switch as it would
+for a real call. And the recorder punches cards for "both failures on service
+calls and the results of certain test calls" (6.04) -- real and synthetic, same
+card.
+
+**The round trip.** Sheet 8 goes number to location, Sheet 10 goes location to
+number, both are hand-placed cross-connections, and nothing in normal operation
+makes them meet. The line verification frame introduces them: it checks the
+number group cross-connections, the class-of-service cross-connections on the
+line link frame, and the LAMA/ANI translator cross-connections, combined into
+one test, and "lamps light to indicate verification or mismatches" (6.32). The
+figure lets you mis-strap either field. The translator case is the interesting
+one -- the call completes perfectly and the bill carries the wrong number, which
+is a fault invisible from the customer's side.
+
+It is a single bay shared by two marker groups, and 6.33 gives the reason it
+exists at all: it frees the master test frame for clearing actual troubles.
 
 ## The model
 

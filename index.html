@@ -682,7 +682,7 @@
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 15 runs the office in real time with sensible holding times.
+        than a clock. Sheet 16 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -1405,12 +1405,133 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 13 — THE CALL                                                -->
+<!-- SHEET 13 — THE MASTER TEST FRAME                                  -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 13</span>
+      <span>The master test frame</span>
+      <span>BSP 6.01&#8211;6.11, 6.22&#8211;6.25, 6.32</span>
+    </div>
+    <h2>Not whether it works. How much abuse it takes first.</h2>
+    <p class="lede">
+      The maintenance philosophy fits in one sentence of the practice: testing
+      equipment, notice of failures on service <em>and test</em> calls, and means
+      for removing equipment from service. Test it, hear about it, take it out.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="pulse-gen"></div>
+    <div class="figure__bar" id="pulse-bar"></div>
+    <figcaption id="pulse-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Dialling worse than any human can</h3>
+      <p>
+        A subscriber dial sends one speed and one ratio, whatever the spring and the
+        governor happen to give it that morning. The test equipment is not so limited.
+        The permanently installed sort produces digits with pulses precise in speed and
+        in the ratio of open to closed intervals, and includes registering devices to
+        catch what the senders send back.
+      </p>
+      <p>
+        The portable version is the electronic pulse generator: a box that will open and
+        close a circuit at any desired speed and any ratio of closed to open periods
+        across a reasonably large range. It exists so that an office can make the
+        occasional marginal test without buying a full set of pulse generating equipment
+        for the master test frame.
+      </p>
+      <p>
+        The word doing the work there is <em>marginal</em>. The test is not asking
+        whether the register reads the digit. It is asking how far the signal can drift
+        before it stops, because the gap between nominal and the point of failure is the
+        only thing that tells you how much life is left in the circuit.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Testing the real path</h3>
+      <p>
+        The test frame does not simulate the office. It uses it. The connector bays
+        reach up to eight completing markers, with a separate bay for dial tone markers,
+        and the practice notes they need not be anywhere near the maintenance centre.
+        A test call seizes a marker through a connector exactly as a customer does.
+      </p>
+      <p>
+        The ringer test is the loveliest version of this. A lineman dials a special code
+        followed by the number of the station being tested, hangs up, and the phone
+        rings. Picking it up again stops it. And it rings with <em>that station&#8217;s</em>
+        ringing combination, because the marker sets the ringing selection switch just
+        as it would for a real call.
+      </p>
+      <p class="note">
+        The recorder punches cards for failures on service calls and the results of
+        certain test calls alike. Real and synthetic, same machine, same card, same
+        stack in the maintenance centre.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="verify-view"></div>
+    <div class="figure__bar" id="verify-bar"></div>
+    <figcaption id="verify-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>Checking that the wire agrees with itself</h3>
+      <p>
+        Sheet 8 translates a directory number into an equipment location. Sheet 10
+        translates an equipment location back into a directory number. Both are fields
+        of cross-connections placed by hand, pointing opposite ways, and nothing in
+        normal operation ever makes them meet.
+      </p>
+      <p>
+        So there is a frame whose entire job is to introduce them. The line verification
+        frame checks the cross-connections for line numbers in the number group frame,
+        the class-of-service cross-connections on the line link frame, and the
+        cross-connections for line numbers in the LAMA and ANI translators. The tests
+        can be made independently, or combined into one: number group and line link
+        first, then the translator. Lamps light to indicate verification or mismatch.
+      </p>
+      <p>
+        It is a round trip. Put a number in, see whether the same number comes back.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>The error you would never notice</h3>
+      <p>
+        Try the translator case. The number group is correct, so the call completes
+        normally; the customer dials, the phone rings, everything works. The only thing
+        wrong is that the AMA tape now carries somebody else&#8217;s number, and nobody
+        finds out until a stranger disputes a bill.
+      </p>
+      <p>
+        That is the class of fault this frame exists for. A mis-strapped number group
+        announces itself the first time anyone dials that number. A mis-strapped
+        translator is silent, and stays silent, and quietly charges the wrong person for
+        weeks.
+      </p>
+      <p class="note">
+        The line verification frame is a single bay and can be shared by two marker
+        groups. The practice gives the reason plainly: it frees the master test frame up
+        for clearing actual troubles.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 14 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 14</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -1500,12 +1621,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 14 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 15 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 14</span>
+      <span class="sheetno">Sheet 15</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -1586,12 +1707,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 15 — TRAFFIC                                                 -->
+<!-- SHEET 16 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
 <section class="sheet">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 15</span>
+      <span class="sheetno">Sheet 16</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -1658,7 +1779,7 @@
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 14. A register and
+      Which is the best argument there is for the call-back on Sheet 15. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -1700,11 +1821,11 @@
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 15 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 16 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 14 are named and sequenced as the documents give
+        The connector frames on Sheet 15 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -1796,6 +1917,7 @@
 <script src="src/ui/billing.js"></script>
 <script src="src/ui/coinview.js"></script>
 <script src="src/ui/troubleview.js"></script>
+<script src="src/ui/testframe.js"></script>
 <script src="src/ui/app.js"></script>
 </body>
 </html>
