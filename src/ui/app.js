@@ -246,6 +246,66 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Sheet 4 — line link distribution
+   * ------------------------------------------------------------------ */
+
+  function initLinkView() {
+    var mount = d.$('#link-view');
+    if (!mount) return;
+    var caption = d.$('#link-caption');
+    var barEl = d.$('#link-bar');
+    // Declared before the view, because linkView renders once on creation and
+    // that first render calls straight back into onSelect.
+    var buttons = [];
+
+    var view = XB.ui.linkView(mount, {
+      onSelect: function (side, index) {
+        if (side === 'top') {
+          caption.innerHTML = '<b>Line switch ' + index + '.</b> Its ten line links go ' +
+            'to ten different junctor switches, and every one of them arrives at the ' +
+            'same port: horizontal ' + index + '. The link to junctor switch 7, for ' +
+            'instance, leaves line switch ' + index + ' on horizontal 7 and lands on ' +
+            'junctor switch 7 at horizontal ' + index + '.';
+        } else {
+          caption.innerHTML = '<b>Junctor switch ' + index + '.</b> Ten line links arrive ' +
+            'here, one from each line switch, and every one of them left its line switch ' +
+            'on the same horizontal: number ' + index + '. Which is the same rule read ' +
+            'backwards.';
+        }
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed',
+            (b.dataset.side === side && +b.dataset.index === index) ? 'true' : 'false');
+        });
+      }
+    });
+
+    function row(side, label) {
+      var wrap = el('span', { class: 'legend__item', style: 'gap:.3rem' },
+        [el('span', { class: 'note mono', text: label })]);
+      for (var i = 0; i < 10; i++) {
+        (function (idx) {
+          var b = el('button', {
+            type: 'button', class: 'pip', text: String(idx),
+            'aria-label': label + ' ' + idx,
+            onclick: function () { view.select(side, idx); }
+          });
+          b.dataset.side = side;
+          b.dataset.index = String(idx);
+          buttons.push(b);
+          wrap.appendChild(b);
+        })(i);
+      }
+      return wrap;
+    }
+
+    d.mount(barEl, [
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('top', 'LINE SWITCH')]),
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('bot', 'JUNCTOR SWITCH')])
+    ]);
+    view.select('top', 3);
+  }
+
+  /* ------------------------------------------------------------------ *
    * Sheet 4 — the path hunt
    * ------------------------------------------------------------------ */
 
@@ -936,6 +996,7 @@
     initMechanism();
     initSwitch();
     initSchematic();
+    initLinkView();
     initHunt();
     initCall();
     initBulletin();

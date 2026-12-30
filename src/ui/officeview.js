@@ -116,6 +116,7 @@
      * movement is which of these pre-wired junctors it lights up.
      */
     var groupSize = cfg.derived.junctorsPerGroup;
+    var perSwitch = cfg.derived.junctorsPerGroupPerSwitch;
     var bundles = [];
 
     for (var lf = 0; lf < llfCount; lf++) {
@@ -129,16 +130,60 @@
         var path = 'M' + x1 + ' ' + y1 + ' C' + (mx - 30) + ' ' + y1 +
                    ' ' + (mx + 30) + ' ' + y2 + ' ' + x2 + ' ' + y2;
 
+        var group = svg('g', null);
         var band = svg('path', {
           d: path, fill: 'none',
-          stroke: 'var(--rule-soft)', 'stroke-width': 7, opacity: 0.55
+          stroke: 'var(--rule-soft)', 'stroke-width': 9, opacity: 0.55
         });
-        var hair = svg('path', { d: path, class: 'svg-rule' });
-        root.appendChild(band);
-        root.appendChild(hair);
-        bundles.push({ llf: lf, tlf: tf, band: band, hair: hair, path: path });
+        // Each bundle is drawn as its subgroups, so the count is visible in
+        // the cable rather than only in the caption.
+        var strands = svg('g', null);
+        for (var sgi = 0; sgi < perSwitch; sgi++) {
+          var off = (sgi - (perSwitch - 1) / 2) * 2.2;
+          strands.appendChild(svg('path', {
+            d: 'M' + x1 + ' ' + (y1 + off) + ' C' + (mx - 30) + ' ' + (y1 + off) +
+               ' ' + (mx + 30) + ' ' + (y2 + off) + ' ' + x2 + ' ' + (y2 + off),
+            fill: 'none', stroke: 'var(--rule)', 'stroke-width': 0.7
+          }));
+        }
+        group.appendChild(band);
+        group.appendChild(strands);
+        group.style.cursor = 'pointer';
+        root.appendChild(group);
+        bundles.push({
+          llf: lf, tlf: tf, band: band, strands: strands, group: group, path: path
+        });
       }
     }
+
+    /* Hovering a cable says what is in it. */
+    var bundleNote = svg('text', { x: 300, y: H - 10, class: 'lbl', text: '' });
+    root.appendChild(bundleNote);
+    bundles.forEach(function (bundle) {
+      function on() {
+        bundles.forEach(function (o) {
+          var hot = o === bundle;
+          o.band.style.stroke = hot ? 'var(--signal-wash)' : 'var(--rule-soft)';
+          o.strands.querySelectorAll('path').forEach(function (p2) {
+            p2.style.stroke = hot ? 'var(--signal)' : 'var(--rule)';
+          });
+        });
+        bundleNote.textContent = 'LLF ' + bundle.llf + ' TO TLF ' + bundle.tlf + ': ' +
+          groupSize + ' JUNCTORS IN ' + perSwitch + ' SUBGROUPS OF TEN, ' +
+          'ONE PER JUNCTOR SWITCH';
+      }
+      function off() {
+        bundles.forEach(function (o) {
+          o.band.style.stroke = 'var(--rule-soft)';
+          o.strands.querySelectorAll('path').forEach(function (p2) { p2.style.stroke = 'var(--rule)'; });
+        });
+        bundleNote.textContent = '';
+      }
+      bundle.group.addEventListener('mouseenter', on);
+      bundle.group.addEventListener('focus', on);
+      bundle.group.addEventListener('mouseleave', off);
+      bundle.group.addEventListener('blur', off);
+    });
 
     root.appendChild(svg('rect', {
       x: 300, y: 8, width: 300, height: 30, class: 'svg-fill svg-rule'
@@ -149,7 +194,8 @@
     }));
     root.appendChild(svg('text', {
       x: 450, y: 33, 'text-anchor': 'middle',
-      text: cfg.derived.totalJunctors + ' JUNCTORS · ' + groupSize + ' PER GROUP · NOT SWITCHED'
+      text: cfg.derived.totalJunctors + ' JUNCTORS · ' + groupSize +
+            ' PER GROUP · ' + perSwitch + ' SUBGROUPS · NOT SWITCHED'
     }));
 
     // --- live path overlay ------------------------------------------------

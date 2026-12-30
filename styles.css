@@ -399,7 +399,8 @@ input[type="range"] { accent-color: var(--signal); width: min(220px, 45vw); }
 
 .pips .pip:hover { border-color: var(--ink-2); color: var(--ink); }
 
-.pips .pip[aria-current="true"] {
+.pips .pip[aria-current="true"],
+.pips .pip[aria-pressed="true"] {
   background: var(--signal);
   border-color: var(--signal);
   color: #fff;

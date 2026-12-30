@@ -402,7 +402,8 @@ input[type="range"] { accent-color: var(--signal); width: min(220px, 45vw); }
 
 .pips .pip:hover { border-color: var(--ink-2); color: var(--ink); }
 
-.pips .pip[aria-current="true"] {
+.pips .pip[aria-current="true"],
+.pips .pip[aria-pressed="true"] {
   background: var(--signal);
   border-color: var(--signal);
   color: #fff;
@@ -930,80 +931,111 @@ text.hot   { fill: var(--signal); }
     <div class="titleblock">
       <span class="sheetno">Sheet 4</span>
       <span>The office</span>
-      <span>Junctor grouping</span>
+      <span>BSP Figs. 5 and 6</span>
     </div>
     <h2>Three links, and a cable rack that decides where they can go.</h2>
+    <p class="lede">
+      A talking path crosses four crossbar switches and uses three links. Where
+      those links can go was settled by an installer with a soldering iron.
+    </p>
   </div>
 
   <figure class="figure">
+    <div class="figure__stage" id="link-view"></div>
+    <div class="figure__bar" id="link-bar"></div>
+    <figcaption id="link-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The line link frame, inside</h3>
+      <p>
+        Ten line switches, ten junctor switches, and a hundred line links joining
+        them. Every line switch reaches every junctor switch exactly once, so any
+        of the 290 customers on the frame can be got to any of its 100 junctors.
+      </p>
+      <p>
+        That is the concentration the frame exists for. Nearly three hundred lines
+        share a hundred ways out, on the reasonable assumption that most telephones
+        are on the hook most of the time.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>The numbers trade places</h3>
+      <p>
+        The wiring follows one rule, and the practice is pleased enough with it to
+        say so: a line link can be traced because the line switch horizontal number
+        is the junctor switch number, and the junctor switch horizontal number is
+        the line switch number.
+      </p>
+      <p>
+        Pick line switch 3 in the drawing. Its ten links fan out to ten different
+        junctor switches, and every one of them lands on the <em>same</em> port,
+        the third. Pick junctor switch 3 instead and the pattern turns inside out.
+      </p>
+      <p class="note">
+        This is also where the channel number on Sheet 6 comes from. The horizontal
+        a line link uses and the junctor switch it reaches are the same number, so
+        naming one names the other.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
     <div class="figure__stage" id="office-schematic"></div>
     <figcaption>
       Four line link frames and two trunk link frames, which is the office the
-      practice happens to draw in its Fig. 6. The numbers come out even: 4 × 100
-      junctors leaving the line link frames exactly fill 2 × 200 terminations on the
-      trunk link frames, with none left over.
+      practice draws in its Fig. 6. The numbers come out even: 4 × 100 junctors
+      leaving the line link frames exactly fill 2 × 200 terminations on the trunk
+      link frames, with none left over. Hover a cable to see what is in it.
     </figcaption>
   </figure>
 
   <div class="cols cols--split" style="margin-top:2rem">
     <div class="prose">
       <h3>The path</h3>
-      <p>
-        A talking path crosses four crossbar switches and occupies three links:
-      </p>
       <p class="mono note" style="line-height:1.9">
         line → <b>[line switch]</b> → LINE LINK → <b>[junctor switch]</b> →
         JUNCTOR → <b>[junctor switch]</b> → TRUNK LINK → <b>[trunk switch]</b> →
         trunk
       </p>
       <p>
-        The first two switches are on the <em class="term">line link frame</em>,
-        which concentrates. Two bays of ten 200-point switches get 290 lines down
-        onto 100 junctors, on the fair assumption that most lines are on hook most of
-        the time. The last two are on the <em class="term">trunk link frame</em>,
-        which does the opposite: 200 junctors in, 160 outlets out to trunks.
+        The first two switches are on the line link frame, which concentrates. The
+        last two are on the trunk link frame, which does the opposite: 200 junctors
+        in, 160 outlets out to trunks. The trunk link frame is wired on the same
+        principle, with its own hundred-and-something links and the same
+        trading-places rule, except that its switches are split into left and right
+        halves and left only ever wires to left.
       </p>
       <p>
-        In between is the <em class="term">junctor grouping frame</em>, which despite
-        the name does not switch anything. It is a rack of cable. Every junctor is a
-        fixed wire between one vertical on a line link frame junctor switch and one
-        vertical on a trunk link frame junctor switch, soldered in place when the
-        office was installed and left alone afterwards.
+        In between is the junctor grouping frame, which despite the name does not
+        switch anything. It is a rack of cable. Every junctor is a fixed wire
+        between one vertical on a line link frame junctor switch and one vertical on
+        a trunk link frame junctor switch, soldered in place when the office was
+        installed and left alone afterwards.
       </p>
     </div>
     <div class="prose">
-      <h3>What a channel actually is</h3>
+      <h3>Groups, and subgroups</h3>
       <p>
-        The grouping keeps the junctor switch number the same at both ends. A junctor
-        leaving junctor switch 6 on a line link frame arrives on junctor switch 6 at
-        the trunk link frame. That number is the
-        <em class="term">channel number</em>, and the practice sets out what it means
-        in capital letters, which it does not do often.
+        The hundred junctors leaving a line link frame are divided into roughly
+        equal groups, one group to each trunk link frame. With two trunk link frames
+        that is fifty each, and those fifty spread over the ten junctor switches,
+        five to a switch.
       </p>
-      <p class="claim">
-        One number names all three links at once.
+      <p>
+        Those five are what the practice calls <em class="term">junctor
+        subgroups</em>. Each subgroup contains one junctor on every junctor switch,
+        so each subgroup offers a complete set of channels numbered 0 to 9. Five
+        subgroups, ten channel numbers, fifty channels between any line here and any
+        trunk there.
       </p>
       <p class="note">
-        "THE CHANNEL NUMBER ALWAYS CORRESPONDS TO THE LINE SWITCH HORIZONTAL NUMBER OF
-        THE LINE LINK, THE TRUNK SWITCH VERTICAL NUMBER OF THE TRUNK LINK, AND THE
-        JUNCTOR SWITCH NUMBER." — Fig. 12
-      </p>
-      <p>
-        So picking a junctor is not picking the middle link. It is picking the whole
-        path. Name a junctor and you have named the line link it uses on the calling
-        line's switch and the trunk link it uses at the far end. Even the
-        left-or-right half is settled, because left only ever wires to left.
-      </p>
-      <p>
-        That makes them easy to count. The number of channels between a line and an
-        outlet is just the size of the junctor group, which here is
-        <strong>50</strong>. What the marker does with those fifty is the next sheet.
-      </p>
-      <p class="note">
-        Bigger offices worked the same way, running 10 × 20, then 20 × 40, then 30 × 60
-        trunk link frames to line link frames. In a 20 × 10 office the group is down to
-        ten junctors, which is where the familiar "ten channels" figure comes from. Ten
-        was the floor: the practice says no group could have fewer.
+        Bigger offices have smaller groups. At 20 line link frames to 10 trunk link
+        frames the group is down to ten junctors, one subgroup, and the familiar ten
+        channels. Ten was the floor: the practice says no group could have fewer, so
+        offices past that size multipled each junctor to two or three trunk link
+        frames to keep the groups up.
       </p>
     </div>
   </div>
@@ -5344,6 +5376,7 @@ text.hot   { fill: var(--signal); }
      * movement is which of these pre-wired junctors it lights up.
      */
     var groupSize = cfg.derived.junctorsPerGroup;
+    var perSwitch = cfg.derived.junctorsPerGroupPerSwitch;
     var bundles = [];
 
     for (var lf = 0; lf < llfCount; lf++) {
@@ -5357,16 +5390,60 @@ text.hot   { fill: var(--signal); }
         var path = 'M' + x1 + ' ' + y1 + ' C' + (mx - 30) + ' ' + y1 +
                    ' ' + (mx + 30) + ' ' + y2 + ' ' + x2 + ' ' + y2;
 
+        var group = svg('g', null);
         var band = svg('path', {
           d: path, fill: 'none',
-          stroke: 'var(--rule-soft)', 'stroke-width': 7, opacity: 0.55
+          stroke: 'var(--rule-soft)', 'stroke-width': 9, opacity: 0.55
         });
-        var hair = svg('path', { d: path, class: 'svg-rule' });
-        root.appendChild(band);
-        root.appendChild(hair);
-        bundles.push({ llf: lf, tlf: tf, band: band, hair: hair, path: path });
+        // Each bundle is drawn as its subgroups, so the count is visible in
+        // the cable rather than only in the caption.
+        var strands = svg('g', null);
+        for (var sgi = 0; sgi < perSwitch; sgi++) {
+          var off = (sgi - (perSwitch - 1) / 2) * 2.2;
+          strands.appendChild(svg('path', {
+            d: 'M' + x1 + ' ' + (y1 + off) + ' C' + (mx - 30) + ' ' + (y1 + off) +
+               ' ' + (mx + 30) + ' ' + (y2 + off) + ' ' + x2 + ' ' + (y2 + off),
+            fill: 'none', stroke: 'var(--rule)', 'stroke-width': 0.7
+          }));
+        }
+        group.appendChild(band);
+        group.appendChild(strands);
+        group.style.cursor = 'pointer';
+        root.appendChild(group);
+        bundles.push({
+          llf: lf, tlf: tf, band: band, strands: strands, group: group, path: path
+        });
       }
     }
+
+    /* Hovering a cable says what is in it. */
+    var bundleNote = svg('text', { x: 300, y: H - 10, class: 'lbl', text: '' });
+    root.appendChild(bundleNote);
+    bundles.forEach(function (bundle) {
+      function on() {
+        bundles.forEach(function (o) {
+          var hot = o === bundle;
+          o.band.style.stroke = hot ? 'var(--signal-wash)' : 'var(--rule-soft)';
+          o.strands.querySelectorAll('path').forEach(function (p2) {
+            p2.style.stroke = hot ? 'var(--signal)' : 'var(--rule)';
+          });
+        });
+        bundleNote.textContent = 'LLF ' + bundle.llf + ' TO TLF ' + bundle.tlf + ': ' +
+          groupSize + ' JUNCTORS IN ' + perSwitch + ' SUBGROUPS OF TEN, ' +
+          'ONE PER JUNCTOR SWITCH';
+      }
+      function off() {
+        bundles.forEach(function (o) {
+          o.band.style.stroke = 'var(--rule-soft)';
+          o.strands.querySelectorAll('path').forEach(function (p2) { p2.style.stroke = 'var(--rule)'; });
+        });
+        bundleNote.textContent = '';
+      }
+      bundle.group.addEventListener('mouseenter', on);
+      bundle.group.addEventListener('focus', on);
+      bundle.group.addEventListener('mouseleave', off);
+      bundle.group.addEventListener('blur', off);
+    });
 
     root.appendChild(svg('rect', {
       x: 300, y: 8, width: 300, height: 30, class: 'svg-fill svg-rule'
@@ -5377,7 +5454,8 @@ text.hot   { fill: var(--signal); }
     }));
     root.appendChild(svg('text', {
       x: 450, y: 33, 'text-anchor': 'middle',
-      text: cfg.derived.totalJunctors + ' JUNCTORS · ' + groupSize + ' PER GROUP · NOT SWITCHED'
+      text: cfg.derived.totalJunctors + ' JUNCTORS · ' + groupSize +
+            ' PER GROUP · ' + perSwitch + ' SUBGROUPS · NOT SWITCHED'
     }));
 
     // --- live path overlay ------------------------------------------------
@@ -5596,6 +5674,203 @@ text.hot   { fill: var(--signal); }
   XB.ui = XB.ui || {};
   XB.ui.officeSchematic = officeSchematic;
   XB.ui.occupancyBoards = occupancyBoards;
+})(window.XB = window.XB || {});
+
+/* ===== src/ui/linkview.js ===== */
+/*
+ * Line link distribution, after BSP 958-110-100 Fig. 5.
+ *
+ * Ten line switches along the top, ten junctor switches along the bottom, and
+ * the hundred line links between them. Each switch shows its ten horizontals
+ * as ten ports.
+ *
+ * The wiring rule is the thing worth seeing, and the practice states it flatly:
+ *
+ *   "Any particular line link can be readily traced because the line switch
+ *    horizontal number of each line link is the same as the junctor switch
+ *    number and the junctor switch horizontal number of each line link is the
+ *    same as the line switch number."                              (BSP 2.15)
+ *
+ * So a link from line switch i, horizontal j lands on junctor switch j at
+ * horizontal i. The two numbers trade places. Pick a line switch and all ten
+ * of its links arrive at the SAME port on ten different junctor switches,
+ * which is what makes the rule obvious rather than merely stated.
+ *
+ * The same module draws the trunk link frame (Fig. 10), where the rule is the
+ * same but the switches are split into left and right halves.
+ */
+(function (XB) {
+  'use strict';
+
+  var d = XB.dom;
+  var svg = d.svg;
+
+  var N = 10;
+  var COL = 84, BX = 36, BW = 66, BH = 88;
+  var TOP_Y = 76, BOT_Y = 362;
+  var W = BX + N * COL + 24, H = 524;
+
+  function portX(block, k) { return block + 5 + k * ((BW - 10) / (N - 1)); }
+
+  function linkView(mount, opts) {
+    opts = opts || {};
+    var topName = opts.topName || 'LINE SWITCH';
+    var botName = opts.botName || 'JUNCTOR SWITCH';
+    var inLabel = opts.inLabel || '290 CUSTOMER LINES, 29 TO A SWITCH';
+    var outLabel = opts.outLabel || '100 JUNCTORS, TEN TO A SWITCH, OUT TO THE TRUNK LINK FRAMES';
+    var linkName = opts.linkName || 'LINE LINK';
+
+    var root = svg('svg', {
+      viewBox: '0 0 ' + W + ' ' + H,
+      role: 'img',
+      'aria-label': 'Line link distribution: ten line switches, ten junctor switches, one hundred line links'
+    });
+
+    // ---- the hundred links, drawn first so the blocks sit on top ----------
+    var links = {};
+    var faint = svg('g', { opacity: 0.3 });
+    var lit = svg('g', null);
+    root.appendChild(faint);
+
+    for (var i = 0; i < N; i++) {
+      for (var j = 0; j < N; j++) {
+        var x1 = portX(BX + i * COL, j), y1 = TOP_Y + BH;
+        var x2 = portX(BX + j * COL, i), y2 = BOT_Y;
+        var mid = (y1 + y2) / 2;
+        var dstr = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + mid + ' ' + x2 + ' ' + mid + ' ' + x2 + ' ' + y2;
+        faint.appendChild(svg('path', {
+          d: dstr, fill: 'none', stroke: 'var(--rule-soft)', 'stroke-width': 0.6
+        }));
+        links[i + ':' + j] = dstr;
+      }
+    }
+    root.appendChild(lit);
+
+    // ---- switch blocks ---------------------------------------------------
+    function blocks(y, name, cls) {
+      var out = [];
+      for (var s = 0; s < N; s++) {
+        var bx = BX + s * COL;
+        var g = svg('g', null);
+        g.appendChild(svg('rect', {
+          x: bx, y: y, width: BW, height: BH, rx: 2,
+          fill: 'var(--paper-2)', stroke: 'var(--rule)', 'stroke-width': 1
+        }));
+        // the ten horizontals, shown as ruled lines inside the block
+        for (var hh = 0; hh < N; hh++) {
+          var hy = y + 10 + hh * ((BH - 20) / (N - 1));
+          g.appendChild(svg('path', {
+            d: 'M' + (bx + 4) + ' ' + hy + ' H' + (bx + BW - 4),
+            stroke: 'var(--rule-soft)', 'stroke-width': 0.6, fill: 'none'
+          }));
+        }
+        g.appendChild(svg('text', {
+          x: bx + BW / 2, y: y + BH / 2 + 4, 'text-anchor': 'middle',
+          class: 'lbl-b', 'font-size': 13, text: String(s)
+        }));
+        // ports: one per horizontal, on the edge the links leave from
+        var py = cls === 'top' ? y + BH : y;
+        for (var k = 0; k < N; k++) {
+          g.appendChild(svg('circle', {
+            cx: portX(bx, k), cy: py, r: 1.4, fill: 'var(--rule)'
+          }));
+        }
+        g.style.cursor = 'pointer';
+        root.appendChild(g);
+        out.push({ node: g, index: s, x: bx });
+      }
+      return out;
+    }
+
+    var topBlocks = blocks(TOP_Y, topName, 'top');
+    var botBlocks = blocks(BOT_Y, botName, 'bot');
+
+    // ---- framing labels ---------------------------------------------------
+    root.appendChild(svg('text', { x: BX, y: 24, class: 'lbl', text: inLabel }));
+    root.appendChild(svg('text', { x: BX, y: 38, text: topName + 'ES 0 TO 9' }));
+    for (var a = 0; a < N; a++) {
+      var ax = BX + a * COL + BW / 2;
+      root.appendChild(svg('path', {
+        d: 'M' + ax + ' 48 V' + (TOP_Y - 2), stroke: 'var(--rule-soft)',
+        'stroke-width': 1, fill: 'none'
+      }));
+      root.appendChild(svg('path', {
+        d: 'M' + ax + ' ' + (BOT_Y + BH + 20) + ' V' + (BOT_Y + BH + 42),
+        stroke: 'var(--rule-soft)', 'stroke-width': 1, fill: 'none'
+      }));
+    }
+    root.appendChild(svg('text', {
+      x: BX, y: BOT_Y + BH + 16, text: botName + 'ES 0 TO 9'
+    }));
+    root.appendChild(svg('text', {
+      x: BX, y: BOT_Y + BH + 58, class: 'lbl', text: outLabel
+    }));
+    root.appendChild(svg('text', {
+      x: W - 24, y: (TOP_Y + BH + BOT_Y) / 2, 'text-anchor': 'end',
+      class: 'lbl', text: '100 ' + linkName + 'S'
+    }));
+
+    // ---- selection ---------------------------------------------------------
+    var selected = { side: 'top', index: 0 };
+
+    function render() {
+      d.clear(lit);
+      var side = selected.side, s = selected.index;
+
+      for (var k = 0; k < N; k++) {
+        var key = side === 'top' ? (s + ':' + k) : (k + ':' + s);
+        lit.appendChild(svg('path', {
+          d: links[key], fill: 'none', stroke: 'var(--signal)',
+          'stroke-width': 1.8, 'stroke-linecap': 'round'
+        }));
+      }
+
+      // mark the ports this selection uses, at both ends
+      for (var m = 0; m < N; m++) {
+        var fromBlock = side === 'top' ? BX + s * COL : BX + m * COL;
+        var fromPort = side === 'top' ? m : s;
+        var toBlock = side === 'top' ? BX + m * COL : BX + s * COL;
+        var toPort = side === 'top' ? s : m;
+        lit.appendChild(svg('circle', {
+          cx: portX(fromBlock, fromPort), cy: TOP_Y + BH, r: 2.8, fill: 'var(--signal)'
+        }));
+        lit.appendChild(svg('circle', {
+          cx: portX(toBlock, toPort), cy: BOT_Y, r: 2.8, fill: 'var(--signal)'
+        }));
+      }
+
+      topBlocks.concat(botBlocks).forEach(function (b) {
+        var on = (side === 'top' && b === topBlocks[s]) || (side === 'bot' && b === botBlocks[s]);
+        b.node.querySelector('rect').style.stroke = on ? 'var(--signal)' : 'var(--rule)';
+        b.node.querySelector('rect').style.strokeWidth = on ? 2 : 1;
+        b.node.querySelector('rect').style.fill = on ? 'var(--signal-wash)' : 'var(--paper-2)';
+      });
+
+      if (opts.onSelect) opts.onSelect(side, s);
+    }
+
+    topBlocks.forEach(function (b) {
+      b.node.addEventListener('click', function () {
+        selected = { side: 'top', index: b.index }; render();
+      });
+    });
+    botBlocks.forEach(function (b) {
+      b.node.addEventListener('click', function () {
+        selected = { side: 'bot', index: b.index }; render();
+      });
+    });
+
+    d.mount(mount, root);
+    render();
+
+    return {
+      select: function (side, index) { selected = { side: side, index: index }; render(); },
+      get selection() { return selected; }
+    };
+  }
+
+  XB.ui = XB.ui || {};
+  XB.ui.linkView = linkView;
 })(window.XB = window.XB || {});
 
 /* ===== src/ui/app.js ===== */
@@ -5844,6 +6119,66 @@ text.hot   { fill: var(--signal); }
     var mount = d.$('#office-schematic');
     if (!mount) return;
     XB.ui.officeSchematic(mount, XB.Office.create(demoConfig()));
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 4 — line link distribution
+   * ------------------------------------------------------------------ */
+
+  function initLinkView() {
+    var mount = d.$('#link-view');
+    if (!mount) return;
+    var caption = d.$('#link-caption');
+    var barEl = d.$('#link-bar');
+    // Declared before the view, because linkView renders once on creation and
+    // that first render calls straight back into onSelect.
+    var buttons = [];
+
+    var view = XB.ui.linkView(mount, {
+      onSelect: function (side, index) {
+        if (side === 'top') {
+          caption.innerHTML = '<b>Line switch ' + index + '.</b> Its ten line links go ' +
+            'to ten different junctor switches, and every one of them arrives at the ' +
+            'same port: horizontal ' + index + '. The link to junctor switch 7, for ' +
+            'instance, leaves line switch ' + index + ' on horizontal 7 and lands on ' +
+            'junctor switch 7 at horizontal ' + index + '.';
+        } else {
+          caption.innerHTML = '<b>Junctor switch ' + index + '.</b> Ten line links arrive ' +
+            'here, one from each line switch, and every one of them left its line switch ' +
+            'on the same horizontal: number ' + index + '. Which is the same rule read ' +
+            'backwards.';
+        }
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed',
+            (b.dataset.side === side && +b.dataset.index === index) ? 'true' : 'false');
+        });
+      }
+    });
+
+    function row(side, label) {
+      var wrap = el('span', { class: 'legend__item', style: 'gap:.3rem' },
+        [el('span', { class: 'note mono', text: label })]);
+      for (var i = 0; i < 10; i++) {
+        (function (idx) {
+          var b = el('button', {
+            type: 'button', class: 'pip', text: String(idx),
+            'aria-label': label + ' ' + idx,
+            onclick: function () { view.select(side, idx); }
+          });
+          b.dataset.side = side;
+          b.dataset.index = String(idx);
+          buttons.push(b);
+          wrap.appendChild(b);
+        })(i);
+      }
+      return wrap;
+    }
+
+    d.mount(barEl, [
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('top', 'LINE SWITCH')]),
+      el('div', { class: 'pips', style: 'align-items:center' }, [row('bot', 'JUNCTOR SWITCH')])
+    ]);
+    view.select('top', 3);
   }
 
   /* ------------------------------------------------------------------ *
@@ -6537,6 +6872,7 @@ text.hot   { fill: var(--signal); }
     initMechanism();
     initSwitch();
     initSchematic();
+    initLinkView();
     initHunt();
     initCall();
     initBulletin();

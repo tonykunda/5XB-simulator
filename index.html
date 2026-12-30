@@ -294,80 +294,111 @@
     <div class="titleblock">
       <span class="sheetno">Sheet 4</span>
       <span>The office</span>
-      <span>Junctor grouping</span>
+      <span>BSP Figs. 5 and 6</span>
     </div>
     <h2>Three links, and a cable rack that decides where they can go.</h2>
+    <p class="lede">
+      A talking path crosses four crossbar switches and uses three links. Where
+      those links can go was settled by an installer with a soldering iron.
+    </p>
   </div>
 
   <figure class="figure">
+    <div class="figure__stage" id="link-view"></div>
+    <div class="figure__bar" id="link-bar"></div>
+    <figcaption id="link-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>The line link frame, inside</h3>
+      <p>
+        Ten line switches, ten junctor switches, and a hundred line links joining
+        them. Every line switch reaches every junctor switch exactly once, so any
+        of the 290 customers on the frame can be got to any of its 100 junctors.
+      </p>
+      <p>
+        That is the concentration the frame exists for. Nearly three hundred lines
+        share a hundred ways out, on the reasonable assumption that most telephones
+        are on the hook most of the time.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>The numbers trade places</h3>
+      <p>
+        The wiring follows one rule, and the practice is pleased enough with it to
+        say so: a line link can be traced because the line switch horizontal number
+        is the junctor switch number, and the junctor switch horizontal number is
+        the line switch number.
+      </p>
+      <p>
+        Pick line switch 3 in the drawing. Its ten links fan out to ten different
+        junctor switches, and every one of them lands on the <em>same</em> port,
+        the third. Pick junctor switch 3 instead and the pattern turns inside out.
+      </p>
+      <p class="note">
+        This is also where the channel number on Sheet 6 comes from. The horizontal
+        a line link uses and the junctor switch it reaches are the same number, so
+        naming one names the other.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
     <div class="figure__stage" id="office-schematic"></div>
     <figcaption>
       Four line link frames and two trunk link frames, which is the office the
-      practice happens to draw in its Fig. 6. The numbers come out even: 4 × 100
-      junctors leaving the line link frames exactly fill 2 × 200 terminations on the
-      trunk link frames, with none left over.
+      practice draws in its Fig. 6. The numbers come out even: 4 × 100 junctors
+      leaving the line link frames exactly fill 2 × 200 terminations on the trunk
+      link frames, with none left over. Hover a cable to see what is in it.
     </figcaption>
   </figure>
 
   <div class="cols cols--split" style="margin-top:2rem">
     <div class="prose">
       <h3>The path</h3>
-      <p>
-        A talking path crosses four crossbar switches and occupies three links:
-      </p>
       <p class="mono note" style="line-height:1.9">
         line → <b>[line switch]</b> → LINE LINK → <b>[junctor switch]</b> →
         JUNCTOR → <b>[junctor switch]</b> → TRUNK LINK → <b>[trunk switch]</b> →
         trunk
       </p>
       <p>
-        The first two switches are on the <em class="term">line link frame</em>,
-        which concentrates. Two bays of ten 200-point switches get 290 lines down
-        onto 100 junctors, on the fair assumption that most lines are on hook most of
-        the time. The last two are on the <em class="term">trunk link frame</em>,
-        which does the opposite: 200 junctors in, 160 outlets out to trunks.
+        The first two switches are on the line link frame, which concentrates. The
+        last two are on the trunk link frame, which does the opposite: 200 junctors
+        in, 160 outlets out to trunks. The trunk link frame is wired on the same
+        principle, with its own hundred-and-something links and the same
+        trading-places rule, except that its switches are split into left and right
+        halves and left only ever wires to left.
       </p>
       <p>
-        In between is the <em class="term">junctor grouping frame</em>, which despite
-        the name does not switch anything. It is a rack of cable. Every junctor is a
-        fixed wire between one vertical on a line link frame junctor switch and one
-        vertical on a trunk link frame junctor switch, soldered in place when the
-        office was installed and left alone afterwards.
+        In between is the junctor grouping frame, which despite the name does not
+        switch anything. It is a rack of cable. Every junctor is a fixed wire
+        between one vertical on a line link frame junctor switch and one vertical on
+        a trunk link frame junctor switch, soldered in place when the office was
+        installed and left alone afterwards.
       </p>
     </div>
     <div class="prose">
-      <h3>What a channel actually is</h3>
+      <h3>Groups, and subgroups</h3>
       <p>
-        The grouping keeps the junctor switch number the same at both ends. A junctor
-        leaving junctor switch 6 on a line link frame arrives on junctor switch 6 at
-        the trunk link frame. That number is the
-        <em class="term">channel number</em>, and the practice sets out what it means
-        in capital letters, which it does not do often.
+        The hundred junctors leaving a line link frame are divided into roughly
+        equal groups, one group to each trunk link frame. With two trunk link frames
+        that is fifty each, and those fifty spread over the ten junctor switches,
+        five to a switch.
       </p>
-      <p class="claim">
-        One number names all three links at once.
+      <p>
+        Those five are what the practice calls <em class="term">junctor
+        subgroups</em>. Each subgroup contains one junctor on every junctor switch,
+        so each subgroup offers a complete set of channels numbered 0 to 9. Five
+        subgroups, ten channel numbers, fifty channels between any line here and any
+        trunk there.
       </p>
       <p class="note">
-        "THE CHANNEL NUMBER ALWAYS CORRESPONDS TO THE LINE SWITCH HORIZONTAL NUMBER OF
-        THE LINE LINK, THE TRUNK SWITCH VERTICAL NUMBER OF THE TRUNK LINK, AND THE
-        JUNCTOR SWITCH NUMBER." — Fig. 12
-      </p>
-      <p>
-        So picking a junctor is not picking the middle link. It is picking the whole
-        path. Name a junctor and you have named the line link it uses on the calling
-        line's switch and the trunk link it uses at the far end. Even the
-        left-or-right half is settled, because left only ever wires to left.
-      </p>
-      <p>
-        That makes them easy to count. The number of channels between a line and an
-        outlet is just the size of the junctor group, which here is
-        <strong>50</strong>. What the marker does with those fifty is the next sheet.
-      </p>
-      <p class="note">
-        Bigger offices worked the same way, running 10 × 20, then 20 × 40, then 30 × 60
-        trunk link frames to line link frames. In a 20 × 10 office the group is down to
-        ten junctors, which is where the familiar "ten channels" figure comes from. Ten
-        was the floor: the practice says no group could have fewer.
+        Bigger offices have smaller groups. At 20 line link frames to 10 trunk link
+        frames the group is down to ten junctors, one subgroup, and the familiar ten
+        channels. Ten was the floor: the practice says no group could have fewer, so
+        offices past that size multipled each junctor to two or three trunk link
+        frames to keep the groups up.
       </p>
     </div>
   </div>
@@ -853,6 +884,7 @@
 <script src="src/ui/hunt.js"></script>
 <script src="src/ui/bulletin.js"></script>
 <script src="src/ui/officeview.js"></script>
+<script src="src/ui/linkview.js"></script>
 <script src="src/ui/app.js"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ src/engine/office.js    call processing, the call-back, traffic
 src/ui/                 diagrams and page wiring
 src/ui/switchview.js    the whole switch, axonometric (BSP Fig. 1)
 src/ui/mechanism.js     the selection elements, animated (BSP Fig. 2)
+src/ui/linkview.js      line link distribution, interactive (BSP Fig. 5)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -86,15 +87,28 @@ are vertical file 0 of vertical group 02.
 A line's equipment location is its **vertical group** (00–05), **vertical file**
 (0–4) and **horizontal group** (0–9, which is its line switch).
 
-**Line links** (BSP 2.33). One line link joins each line switch to each junctor
-switch: 100 to a frame, laid out as a clean 10 × 10 grid. There is no multipling
-between line switches. The contention is between the 29 lines sharing a line
-switch's ten line links.
+**Line links** (BSP 2.33, 2.15). One line link joins each line switch to each
+junctor switch: 100 to a frame, laid out as a clean 10 × 10 grid. There is no
+multipling between line switches; the contention is between the 29 lines sharing
+a line switch's ten line links.
+
+The wiring follows one rule, which Sheet 4 draws after the practice's Fig. 5: the
+line switch horizontal number of a line link is the junctor switch number, and the
+junctor switch horizontal number is the line switch number. The two numbers trade
+places, which is why a line switch's ten links all arrive at the same port on ten
+different junctor switches.
 
 **Trunk link frame** (BSP 2.26–2.30). Ten junctor switches whose horizontal
 multiple is split into left and right halves, terminating 200 junctors and giving
 200 trunk links. Ten 6-wire trunk switches with 16 trunk appearances apiece on 8
 levels — **160 outlets** per frame, shared by trunks and registers.
+
+**Junctor groups and subgroups.** The 100 junctors from a line link frame divide
+into roughly equal groups, one per trunk link frame (50 each here), and each group
+spreads over the ten junctor switches, five to a switch. Those five are *junctor
+subgroups* (BSP Fig. 12): each subgroup holds one junctor on every junctor switch,
+so each offers a complete set of channels 0–9. Five subgroups × ten channel numbers
+= the fifty channels.
 
 **Channels** (BSP 2.33–2.35). The junctor switch number is the same at both ends of
 a junctor, and that number is the *channel number*:
