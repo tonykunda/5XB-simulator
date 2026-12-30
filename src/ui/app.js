@@ -785,6 +785,58 @@
     view.go(0);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 12 — trouble
+   * ------------------------------------------------------------------ */
+
+  // Both of these views render once on creation and that render calls back,
+  // so the pip array has to exist before the view is made.
+  function stepper(mountId, barId, captionId, make) {
+    var mount = d.$(mountId);
+    if (!mount) return;
+    var caption = d.$(captionId);
+    var pips = [];
+
+    var view = make(mount, {
+      onStep: function (step, i) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+      }
+    });
+
+    var items = view.steps || view.tiers;
+    items.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1),
+        'aria-label': s.name || s.lamp,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    d.mount(d.$(barId), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % items.length); }
+        })].concat(pips))
+    ]);
+    view.go(0);
+  }
+
+  function initTroubleChain() {
+    stepper('#trouble-chain', '#trouble-bar', '#trouble-caption', XB.ui.troubleChain);
+  }
+
+  function initAlarmPlan() {
+    stepper('#alarm-plan', '#alarm-bar', '#alarm-caption', function (m, o) {
+      var v = XB.ui.alarmPlan(m, {
+        onStep: function (t, i, n) { o.onStep({ name: t.lamp, text: t.text }, i, n); }
+      });
+      return v;
+    });
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1487,6 +1539,58 @@
         })].concat(pips))
     ]);
     view.go(0);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Sheet 12 — trouble
+   * ------------------------------------------------------------------ */
+
+  // Both of these views render once on creation and that render calls back,
+  // so the pip array has to exist before the view is made.
+  function stepper(mountId, barId, captionId, make) {
+    var mount = d.$(mountId);
+    if (!mount) return;
+    var caption = d.$(captionId);
+    var pips = [];
+
+    var view = make(mount, {
+      onStep: function (step, i) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+      }
+    });
+
+    var items = view.steps || view.tiers;
+    items.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1),
+        'aria-label': s.name || s.lamp,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    d.mount(d.$(barId), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % items.length); }
+        })].concat(pips))
+    ]);
+    view.go(0);
+  }
+
+  function initTroubleChain() {
+    stepper('#trouble-chain', '#trouble-bar', '#trouble-caption', XB.ui.troubleChain);
+  }
+
+  function initAlarmPlan() {
+    stepper('#alarm-plan', '#alarm-bar', '#alarm-caption', function (m, o) {
+      var v = XB.ui.alarmPlan(m, {
+        onStep: function (t, i, n) { o.onStep({ name: t.lamp, text: t.text }, i, n); }
+      });
+      return v;
+    });
   }
 
   function initSwitch() {
@@ -2280,6 +2384,8 @@
     initTranslation();
     initCoin();
     initJunctor();
+    initTroubleChain();
+    initAlarmPlan();
     initHunt();
     initCall();
     initBulletin();

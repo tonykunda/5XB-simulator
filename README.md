@@ -32,6 +32,7 @@ src/ui/numbergroup.js   number translation and terminal hunting (BSP 3.24, 4.27)
 src/ui/trunkview.js     trunk appearances and the reverting call (BSP 3.46, 4.54)
 src/ui/billing.js       the AMA tape and the two translators (BSP 3.51-3.57, 4.97)
 src/ui/coinview.js      the coin's journey and the coin junctor (BSP 3.47-3.50, 4.85)
+src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.26)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -247,6 +248,44 @@ internal trick.
 With coin overtime (4.89) the trunk collects half a minute *before* the end of
 the period, puts a half-second tone on the line to ask for the next coin, and
 refunds that coin if the call ends before the interval it paid for elapses.
+
+## Trouble
+
+Sheet 12, from BSP 3.13(g), 4.205-4.206 and 6.03-6.31.
+
+**Retry with failover, fully audited.** A dial tone marker that hits trouble
+"signals its associated marker connector to select another marker. If the second
+marker encounters trouble, the process is repeated. In this way, as long as
+there is an off-hook condition on the line, markers continue to be selected
+until the call is completed" (4.205). The retry loop is bounded by the
+customer's patience, not a counter. And 4.206: "Before it releases, each marker
+which encounters trouble causes the trouble recorder to make a trouble record."
+
+One card per failed attempt, not one per incident, and each card carries the
+conditions found and the circuit units that were on the call (6.09). So the
+stack describes the *shape* of the failure: three cards naming three markers all
+reaching for one frame is a different fault from three cards naming one marker.
+
+Marker function (g) adds that the recorder is started on "abnormally delayed
+operation" as well as on trouble conditions. A marker that merely takes too long
+has failed, and gets written up -- which means the office logs calls that
+completed, because they completed late.
+
+Smaller offices had an office test frame instead, with no trouble recorder at
+all, indicating trouble on lamps (6.03).
+
+**The building is the stack trace.** The alarm system locates a fault by
+lighting pilot lamps coarse to fine: floor, main aisle, cross aisle, aisle, then
+"an individual lamp indicating the equipment causing the alarm" (6.26-6.28).
+Each aisle carries a red pilot for major alarms and a green one for minor, so
+the colour reaches you before the location does. The audible signals are graded
+the same way (6.29): a tone bar for major alarms, a loud ringing bell for power
+failures, and for minor alarms an ordinary customer telephone set -- they used
+telephones as the alarm bells.
+
+The same recorder does routine work: the automatic line insulation test scans
+about 12,000 lines an hour and punches the line link equipment number of every
+line that fails (6.31).
 
 ## The model
 
