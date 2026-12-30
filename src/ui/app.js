@@ -1270,6 +1270,53 @@
     });
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 22 — selection preference
+   * ------------------------------------------------------------------ */
+
+  function initPreference() {
+    var mount = d.$('#pref-view');
+    if (!mount) return;
+    var caption = d.$('#pref-caption');
+
+    var view = XB.ui.preferenceRing(mount, {
+      onTick: function (st) {
+        if (st.served < 0) {
+          caption.innerHTML = '<b>Waiting.</b> Several lines want dial tone at once. ' +
+            'The marker will take them one at a time, starting from the entry point.';
+          return;
+        }
+        caption.innerHTML = st.emerg
+          ? '<b>Vertical group 02, out of turn.</b> There was a call waiting in the ' +
+            'group that carries the coin, police, fire and emergency lines, so the ' +
+            'marker served it without consulting the preference chain at all.'
+          : '<b>Vertical group 0' + st.served + '.</b> The marker read the fixed chain ' +
+            'from the entry point and took the first group with a line waiting. The ' +
+            'entry point has now moved on one step, so the next call starts its search ' +
+            'somewhere else.';
+      }
+    });
+
+    d.mount(d.$('#pref-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' }, [
+        el('button', {
+          type: 'button', class: 'step', text: 'NEXT MARKER USE',
+          onclick: function () { view.advance(); }
+        }),
+        el('button', {
+          type: 'button', class: 'step', text: 'NEW CALLS',
+          onclick: function () { view.refill(); }
+        })
+      ])
+    ]);
+  }
+
+  function initFrameAddress() {
+    stepper('#addr-view', '#addr-bar', '#addr-caption', function (m, o) {
+      return XB.ui.frameAddress(m, { onStep: o.onStep });
+    });
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2134,6 +2181,8 @@
     initRouteLadder();
     initXlate();
     initFaTranslator();
+    initPreference();
+    initFrameAddress();
     initHunt();
     initCall();
     initBulletin();

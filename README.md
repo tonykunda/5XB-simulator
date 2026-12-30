@@ -42,6 +42,7 @@ src/ui/tandemview.js    the two tandem flows and the number group's two question
 src/ui/multiview.js     the hundreds-block number plan and the dual-role sender
 src/ui/routeview.js     route width in trunk link frames, and the alternate-route ladder
 src/ui/xlateview.js     the three translation stages, and the translator's short life
+src/ui/prefview.js      the rotating preference chain, and what an equipment location means
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -449,6 +450,48 @@ three reasons this is economical, and the third is the real one: "The
 switchboard sender for converting pulses to the proper type is eliminated."
 Senders are expensive and the crossbar office is already full of them, so point
 the switchboard at the machine next door and let it convert.
+
+## Selection preference
+
+Sheet 22, from BSP 4.10-4.11 and 4.187-4.192. Fairness, built out of relays.
+
+**The rotating entry point** (4.187): "a circuit arrangement is provided which
+rotates the order of the marker preference for serving calling lines, one step
+for each call or connection. The preference chain is fixed, but the point of
+entry is different each time." Round robin, in iron, advanced after every
+marker use (4.190). 4.188 states the problem it solves: "giving an equal grade
+of service to all lines when simultaneous demands for dial tone occur."
+
+**The one exception** (4.188): "The only exception to this chain of preference
+is vertical group 02, which is always served first. Coin, police, fire, and
+emergency lines appear on this vertical group." 4.189: the marker "immediately
+looks at vertical group 02" before considering anything else. The single place
+in the machine where fairness is deliberately switched off, and it is switched
+off for the fire brigade.
+
+The glossary adds that the same group holds the maintenance back door:
+"Vertical file 0 in vertical group 02 of each line link frame contains ten
+no-test verticals" -- Sheet 14's no-test verticals. One group on every frame
+carries both the emergency calls and the keys to the building.
+
+**The same circuit, three times** (4.189-4.191). The marker narrows by vertical
+group, then horizontal group, then vertical file, and the same preference
+circuit decides at each level; it is used again to pick an originating register
+or trunk on a trunk link frame. The second figure draws the geometry from 4.11:
+a vertical group is 5 verticals wide and 10 switches high (50 lines), a
+horizontal group is one switch high across the whole frame (always 10 of them),
+a vertical file is one vertical wide and 10 high (10 lines). Those three plus
+the frame number are what every equipment-location readout on this site means.
+
+**And where they ran out of budget** (4.192): "the marker does not have a means
+of rotating the selection of frames. A frame memory circuit records the number
+of the frame used on the last marker usage. On the next marker use, the marker
+will select a higher numbered frame." One register standing in for the whole
+preference mechanism, for most of the benefit at almost none of the cost.
+
+Also from 4.191: originating registers on a trunk link frame are grouped on one
+trunk block relay, trunk block 0; at most 10 originating registers and 160
+trunks per trunk link frame (the 160 matching Sheet 15's trunk switch count).
 
 ## Foreign area translation
 

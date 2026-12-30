@@ -682,7 +682,7 @@
       <p class="note">
         Calls added here hang around indefinitely so the load builds up as you press.
         This sheet is a bench for looking at the fabric at a given occupancy rather
-        than a clock. Sheet 24 runs the office in real time with sensible holding times.
+        than a clock. Sheet 25 runs the office in real time with sensible holding times.
       </p>
     </div>
   </div>
@@ -2448,12 +2448,125 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 22 — THE CALL                                                -->
+<!-- SHEET 22 — SELECTION PREFERENCE                                   -->
 <!-- ================================================================= -->
 <section class="sheet" id="sheet-22">
   <div class="sheet__head">
     <div class="titleblock">
       <span class="sheetno">Sheet 22</span>
+      <span>Selection preference</span>
+      <span>BSP 4.10&#8211;4.11, 4.187&#8211;4.192</span>
+    </div>
+    <h2>Fairness, built out of relays.</h2>
+    <p class="lede">
+      When several people lift their receivers at the same instant, somebody has
+      to go first. The office decides by rotating the order, one step per call,
+      so that nobody ever waits behind the same lines twice.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <div class="figure__stage" id="pref-view"></div>
+    <div class="figure__bar" id="pref-bar"></div>
+    <figcaption id="pref-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>A fixed chain and a moving door</h3>
+      <p>
+        The sentence in the practice is better than any paraphrase. The preference chain
+        is fixed, but the point of entry is different each time. The order never changes;
+        where you start reading it does, and it moves one step after every marker use.
+      </p>
+      <p>
+        That is round-robin scheduling, built in 1948 out of a relay chain and a stepping
+        circuit, to solve a problem the practice states plainly: giving an equal grade of
+        service to all lines when simultaneous demands for dial tone occur. The marker
+        serves one call at a time, and any other call has to wait its turn.
+      </p>
+      <p>
+        It is worth noticing that nothing here is about speed. The machine is not trying
+        to serve more calls. It is making sure that the line at the awkward end of the
+        frame is not permanently the last one considered.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>Except for one group</h3>
+      <p>
+        There is exactly one place where the office abandons all of this, and the practice
+        gives it a single sentence. Vertical group 02 is always served first. Coin,
+        police, fire and emergency lines appear on this vertical group.
+      </p>
+      <p>
+        When a marker takes a dial tone job it looks at vertical group 02 immediately,
+        before it considers anything else at all. If there is a call there it serves it.
+        Only if there is not does the whole careful apparatus of rotating preference come
+        into play.
+      </p>
+      <p class="note">
+        Vertical group 02 is also where the maintenance back door lives. Vertical file 0
+        of that group holds the ten no-test verticals from Sheet 14, the ones that let the
+        test desk reach a busy line. One group on every frame carries both the emergency
+        calls and the keys to the building.
+      </p>
+    </div>
+  </div>
+
+  <figure class="figure" style="margin-top:2.5rem">
+    <div class="figure__stage" id="addr-view"></div>
+    <div class="figure__bar" id="addr-bar"></div>
+    <figcaption id="addr-caption"></figcaption>
+  </figure>
+
+  <div class="cols cols--split" style="margin-top:2rem">
+    <div class="prose">
+      <h3>What the address means</h3>
+      <p>
+        Every readout on this site names a line the way the office does: frame, vertical
+        group, horizontal group, vertical file. Those are not labels, they are
+        measurements of the ironwork. A vertical group is five verticals wide and ten
+        switches high, so fifty lines. A horizontal group is one switch high and runs
+        right across the frame, and there are always ten. A vertical file is one vertical
+        wide and ten high, so ten lines.
+      </p>
+      <p>
+        The marker narrows through all three in order, and the same preference circuit
+        makes the choice at each level. It finds which vertical groups have lines waiting,
+        picks one, then does the same for horizontal groups and vertical files until one
+        line out of three hundred is identified.
+      </p>
+    </div>
+    <div class="prose">
+      <h3>And where they ran out of budget</h3>
+      <p>
+        The same circuit gets used again on the trunk side. When the marker needs an
+        originating register or a trunk it seizes a trunk link frame with at least one
+        idle circuit, and if several are idle the same rotating preference picks one, to
+        distribute the traffic uniformly.
+      </p>
+      <p>
+        But choosing <em>which frame</em> was apparently a rotation too far. The practice
+        is candid: the marker does not have a means of rotating the selection of frames.
+        Instead a frame memory circuit records the number of the frame used last time, and
+        on the next marker use the marker picks a higher numbered one.
+      </p>
+      <p>
+        That is a single register standing in for the whole preference mechanism, and it
+        gets most of the benefit for almost none of the equipment. Somebody decided the
+        third rotation was not worth what it cost, and wrote down what they did instead.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================= -->
+<!-- SHEET 23 — THE CALL                                                -->
+<!-- ================================================================= -->
+<section class="sheet" id="sheet-23">
+  <div class="sheet__head">
+    <div class="titleblock">
+      <span class="sheetno">Sheet 23</span>
       <span>An intraoffice call</span>
       <span>End to end</span>
     </div>
@@ -2543,12 +2656,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 23 — COMPLETION OF A CALL                                    -->
+<!-- SHEET 24 — COMPLETION OF A CALL                                    -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-23">
+<section class="sheet" id="sheet-24">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 23</span>
+      <span class="sheetno">Sheet 24</span>
       <span>Completion of a call</span>
       <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
@@ -2629,12 +2742,12 @@
 </section>
 
 <!-- ================================================================= -->
-<!-- SHEET 24 — TRAFFIC                                                 -->
+<!-- SHEET 25 — TRAFFIC                                                 -->
 <!-- ================================================================= -->
-<section class="sheet" id="sheet-24">
+<section class="sheet" id="sheet-25">
   <div class="sheet__head">
     <div class="titleblock">
-      <span class="sheetno">Sheet 24</span>
+      <span class="sheetno">Sheet 25</span>
       <span>Traffic</span>
       <span>Grade of service</span>
     </div>
@@ -2701,7 +2814,7 @@
       dialling at once.
     </p>
     <p>
-      Which is the best argument there is for the call-back on Sheet 23. A register and
+      Which is the best argument there is for the call-back on Sheet 24. A register and
       its dialing connection are tied up for the whole ten seconds somebody takes to
       dial seven digits, against well under a second of marker time, and the office
       grabs all of it back the moment the digits are in.
@@ -2743,11 +2856,11 @@
         Modelled at the link level: the fabric, the junctor grouping, the path hunt
         and its recycle, marker seizure and holding times, number group translation,
         the call-back, and all three call flows with their senders and registers.
-        Calls compete for real equipment, so the blocking on Sheet 24 comes out of that
+        Calls compete for real equipment, so the blocking on Sheet 25 comes out of that
         competition rather than being written in.
       </p>
       <p class="note">
-        The connector frames on Sheet 23 are named and sequenced as the documents give
+        The connector frames on Sheet 24 are named and sequenced as the documents give
         them, but how many of each there are is not modelled, so they never cause
         congestion here. The documents do not give the quantities. Same for the sender
         links and incoming register links: the circuits at either end compete for each
@@ -2848,6 +2961,7 @@
 <script src="src/ui/multiview.js"></script>
 <script src="src/ui/routeview.js"></script>
 <script src="src/ui/xlateview.js"></script>
+<script src="src/ui/prefview.js"></script>
 <script src="src/ui/nav.js"></script>
 <script src="src/ui/app.js"></script>
 </body>
