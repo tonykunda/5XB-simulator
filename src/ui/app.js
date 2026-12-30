@@ -1027,6 +1027,68 @@
     view.go(0);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 16 — toll and DSA
+   * ------------------------------------------------------------------ */
+
+  function initSwitchboard() {
+    stepper('#board-view', '#board-bar', '#board-caption', function (m, o) {
+      var v = XB.ui.switchboardView(m, {
+        onPick: function (L, i, n) {
+          o.onStep({ name: L.label, text: L.text }, i, n);
+        }
+      });
+      v.steps = v.lamps.map(function (L) { return { name: L.label }; });
+      return v;
+    });
+  }
+
+  function initPulseConv() {
+    var mount = d.$('#conv-view');
+    if (!mount) return;
+    var caption = d.$('#conv-caption');
+    // built before the view, which renders and calls back on creation
+    var pips = [], farBtns = [];
+
+    var view = XB.ui.pulseConvView(mount, {
+      onStep: function (step, i, n, far) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        farBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.far === far ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['dp', 'rp'].forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: k === 'dp' ? 'DIAL' : 'REVERTIVE',
+        'aria-label': k === 'dp' ? 'Dial pulse' : 'Revertive pulse',
+        onclick: function () { view.setFar(k); }
+      });
+      b.dataset.far = k;
+      farBtns.push(b);
+    });
+
+    d.mount(d.$('#conv-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'FAR OFFICE' })]).concat(farBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1973,6 +2035,68 @@
     view.go(0);
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 16 — toll and DSA
+   * ------------------------------------------------------------------ */
+
+  function initSwitchboard() {
+    stepper('#board-view', '#board-bar', '#board-caption', function (m, o) {
+      var v = XB.ui.switchboardView(m, {
+        onPick: function (L, i, n) {
+          o.onStep({ name: L.label, text: L.text }, i, n);
+        }
+      });
+      v.steps = v.lamps.map(function (L) { return { name: L.label }; });
+      return v;
+    });
+  }
+
+  function initPulseConv() {
+    var mount = d.$('#conv-view');
+    if (!mount) return;
+    var caption = d.$('#conv-caption');
+    // built before the view, which renders and calls back on creation
+    var pips = [], farBtns = [];
+
+    var view = XB.ui.pulseConvView(mount, {
+      onStep: function (step, i, n, far) {
+        caption.innerHTML = '<b>' + step.name + '.</b> ' + step.text;
+        pips.forEach(function (b, j) {
+          b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+        });
+        farBtns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.far === far ? 'true' : 'false');
+        });
+      }
+    });
+
+    view.steps.forEach(function (s, i) {
+      pips.push(el('button', {
+        type: 'button', class: 'pip', text: String(i + 1), 'aria-label': s.name,
+        onclick: function () { view.go(i); }
+      }));
+    });
+    ['dp', 'rp'].forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: k === 'dp' ? 'DIAL' : 'REVERTIVE',
+        'aria-label': k === 'dp' ? 'Dial pulse' : 'Revertive pulse',
+        onclick: function () { view.setFar(k); }
+      });
+      b.dataset.far = k;
+      farBtns.push(b);
+    });
+
+    d.mount(d.$('#conv-bar'), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        [el('button', {
+          type: 'button', class: 'step', text: 'STEP',
+          onclick: function () { view.go((view.idx + 1) % view.steps.length); }
+        })].concat(pips).concat(
+          [el('span', { class: 'note mono', text: 'FAR OFFICE' })]).concat(farBtns))
+    ]);
+    view.go(0);
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2773,6 +2897,8 @@
     initNoTest();
     initMirror();
     initTrunkSwitch();
+    initSwitchboard();
+    initPulseConv();
     initHunt();
     initCall();
     initBulletin();

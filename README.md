@@ -36,6 +36,7 @@ src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.
 src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 6.32)
 src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.16)
 src/ui/tlframe.js       the axis mirror and the directing levels (BSP 2.25, 2.31)
+src/ui/tollview.js      the switchboard lamp field and pulse conversion (BSP 4.112, 4.124)
 src/ui/nav.js           the floating title block and the sheet index
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
@@ -405,6 +406,44 @@ Growth is expensive. Past ten trunk link frames each junctor must be multipled
 to two frames to keep groups at ten or more, which "reduces the junctor capacity
 of the basic trunk link frames by 50 percent"; an extension frame of ten more
 junctor switches restores it to 400, and two extensions give 600 (2.28-2.29).
+
+## Toll and DSA
+
+Sheet 16, from BSP 4.65-4.76 and 4.110-4.125 (Figs 28-31). Two directions
+across the same boundary.
+
+**Inward, the machine's last resort is a person.** Beside the ordinary operator
+work -- assistance, long distance, coin and person-to-person calls, calls
+requiring a ticket, and complaints about numbers "continuously busy or
+unanswered" (4.116) -- the switchboard also catches the switch's own failures.
+4.112: "Permanent signal, partial dial, and vacant code calls may appear at the
+switchboard according to the practice in individual offices." A permanent
+signal "may result from faulty handling of the station equipment or from trouble
+conditions in the telephone plant" (4.65) and the office cannot tell those
+apart. A partial dial is referred to a marker when no digit arrives in time, and
+the marker may send it to a tone trunk or "to an outgoing trunk which terminates
+before an announcement or an operator" (4.69-ish). A vacant code is a code not
+in current use (4.75).
+
+The complaint duty is the one no part of the machine can do: somebody has been
+ringing a number for days and wants to know whether the phone is broken or the
+person is avoiding them. There is no signal for that.
+
+**Outward, the office is used as a protocol converter.** 4.124: "Pulse
+conversion is the action of converting MF pulsing, received from a switchboard
+position, to the type of pulsing required by the office to which the call is
+completed ... either dial or revertive pulses, whichever are required by the
+connecting office." The trunk "first operates as an incoming trunk by seizing an
+MF incoming register" (4.125) -- a call originating in the building is handled
+as one arriving from outside it -- and the marker reads the trunk class mark,
+sees a pulse conversion job, and passes the digits to a sender of the right
+type.
+
+The operator keys MF and only MF, whatever the far office speaks. 4.124 gives
+three reasons this is economical, and the third is the real one: "The
+switchboard sender for converting pulses to the proper type is eliminated."
+Senders are expensive and the crossbar office is already full of them, so point
+the switchboard at the machine next door and let it convert.
 
 ## Getting around
 
