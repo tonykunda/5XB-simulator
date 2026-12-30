@@ -34,6 +34,7 @@ src/ui/billing.js       the AMA tape and the two translators (BSP 3.51-3.57, 4.9
 src/ui/coinview.js      the coin's journey and the coin junctor (BSP 3.47-3.50, 4.85)
 src/ui/troubleview.js   the marker retry chain and the alarm plan (BSP 4.205, 6.26)
 src/ui/testframe.js     the pulse generator and the round-trip check (BSP 6.22, 6.32)
+src/ui/llframe.js       frame arithmetic and the no-test vertical (BSP 2.13, 2.16)
 src/ui/bulletin.js      the fifteen-sketch call sequence (Ed. Bulletin 2.5-B-1)
 test/engine.test.js     engine tests
 tools/build.js          single-file bundler for publishing
@@ -328,6 +329,43 @@ is a fault invisible from the customer's side.
 
 It is a single bay shared by two marker groups, and 6.33 gives the reason it
 exists at all: it frees the master test frame for clearing actual troubles.
+
+## The line link frame
+
+Sheet 14, from BSP 2.12-2.22 (Figs 4, 19, 20).
+
+**290 is a subtraction, and the practice shows its working.** 2.13: "One and
+one-half switches on each level are used as line switches. Each vertical on a
+line switch is used for a customer line ... except one which is used for no-test
+access to the remaining 29." 2.16: the frame "has a capacity of 300 line switch
+verticals (30 on each level) and 100 line links. However, the actual number ...
+is 290 because ten line switch verticals (one on each level) are required for
+no-test operation, such as obtaining access to busy lines from the local test
+desk or verification of busy lines by DSA operators."
+
+A 200-point switch is twenty verticals, so one and a half is thirty; thirty a
+level over ten levels is three hundred. The leftover half switch gives ten
+junctor verticals a level, hence the hundred junctors. The first figure lays the
+frame out as ten levels of forty cells so that arithmetic is visible rather than
+asserted.
+
+**The no-test vertical** is the second figure and the reason the sheet exists.
+An ordinary vertical tests the line and gives up if it is busy. The no-test
+vertical does not test, which is how the local test desk gets onto a busy line
+and how a DSA operator verifies one. Ten verticals per frame -- ten customers'
+worth of capacity -- spent in advance on a human being able to reach a line the
+fabric would otherwise refuse them.
+
+Other things from these paragraphs: putting a line on a *vertical* means "the
+off-normal springs of the holding magnet can be used as a cutoff relay" (2.13),
+so the relay is free. Line relays sit at the top of the frame. How many lines a
+frame carries is a traffic question, decided by "calling rate times holding
+time" (2.17), and supplementary bays take it from 290 to between 340 and 590 in
+steps of 50, 100 or 200. One frame mixes classes of service -- coin, flat rate
+and message rate together -- up to 30, 60 or 100 classes depending on relay type
+(2.18). Each line link frame has 100 junctor terminations and each trunk link
+frame 200, so the ratio runs about 2:1 and "there are no half frames": 13 line
+link frames usually means 7 trunk link frames (2.19).
 
 ## The model
 

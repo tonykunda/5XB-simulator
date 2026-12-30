@@ -917,6 +917,59 @@
     view.show('ok');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 14 — the line link frame
+   * ------------------------------------------------------------------ */
+
+  // Shared by both figures here: a row of buttons choosing one of a set of
+  // named cases. The buttons are built before the view, which renders (and
+  // calls back) as soon as it is made.
+  function caseBar(mountId, barId, captionId, make, label, titleOf, first) {
+    var mount = d.$(mountId);
+    if (!mount) return;
+    var caption = d.$(captionId);
+    var buttons = [];
+
+    var view = make(mount, {
+      onPick: function (c, key) {
+        caption.innerHTML = '<b>' + titleOf(c) + '</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    var set = view.callers || view.views;
+    Object.keys(set).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: set[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$(barId), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        (label ? [el('span', { class: 'note mono', text: label })] : []).concat(buttons))
+    ]);
+    view.show(first);
+  }
+
+  function initFrameAnatomy() {
+    caseBar('#llf-anatomy', '#llf-bar', '#llf-caption',
+      function (m, o) {
+        return XB.ui.frameAnatomy(m, { onView: o.onPick });
+      },
+      '', function (c) { return c.sum + '.'; }, 'capacity');
+  }
+
+  function initNoTest() {
+    caseBar('#notest-view', '#notest-bar', '#notest-caption',
+      XB.ui.noTestView, '',
+      function (c) { return c.who.charAt(0) + c.who.slice(1).toLowerCase() + ', ' +
+        c.result.toLowerCase() + '.'; }, 'ordinary');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -1753,6 +1806,59 @@
     view.show('ok');
   }
 
+  /* ------------------------------------------------------------------ *
+   * Sheet 14 — the line link frame
+   * ------------------------------------------------------------------ */
+
+  // Shared by both figures here: a row of buttons choosing one of a set of
+  // named cases. The buttons are built before the view, which renders (and
+  // calls back) as soon as it is made.
+  function caseBar(mountId, barId, captionId, make, label, titleOf, first) {
+    var mount = d.$(mountId);
+    if (!mount) return;
+    var caption = d.$(captionId);
+    var buttons = [];
+
+    var view = make(mount, {
+      onPick: function (c, key) {
+        caption.innerHTML = '<b>' + titleOf(c) + '</b> ' + c.text;
+        buttons.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.key === key ? 'true' : 'false');
+        });
+      }
+    });
+
+    var set = view.callers || view.views;
+    Object.keys(set).forEach(function (k) {
+      var b = el('button', {
+        type: 'button', class: 'step', text: set[k].btn,
+        onclick: function () { view.show(k); }
+      });
+      b.dataset.key = k;
+      buttons.push(b);
+    });
+    d.mount(d.$(barId), [
+      el('div', { class: 'pips', style: 'align-items:center' },
+        (label ? [el('span', { class: 'note mono', text: label })] : []).concat(buttons))
+    ]);
+    view.show(first);
+  }
+
+  function initFrameAnatomy() {
+    caseBar('#llf-anatomy', '#llf-bar', '#llf-caption',
+      function (m, o) {
+        return XB.ui.frameAnatomy(m, { onView: o.onPick });
+      },
+      '', function (c) { return c.sum + '.'; }, 'capacity');
+  }
+
+  function initNoTest() {
+    caseBar('#notest-view', '#notest-bar', '#notest-caption',
+      XB.ui.noTestView, '',
+      function (c) { return c.who.charAt(0) + c.who.slice(1).toLowerCase() + ', ' +
+        c.result.toLowerCase() + '.'; }, 'ordinary');
+  }
+
   function initSwitch() {
     var mount = d.$('#switch-board');
     if (!mount) return;
@@ -2548,6 +2654,8 @@
     initAlarmPlan();
     initPulseGen();
     initVerify();
+    initFrameAnatomy();
+    initNoTest();
     initHunt();
     initCall();
     initBulletin();
