@@ -1108,32 +1108,35 @@ text.hot   { fill: var(--signal); }
     <div class="titleblock">
       <span class="sheetno">Sheet 6</span>
       <span>Completion of a call</span>
-      <span>Ed. Bulletin 2.5-B-1</span>
+      <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
-    <h2>Fifteen sketches, and every frame the call touches.</h2>
+    <h2>Three kinds of call, and what each one costs.</h2>
     <p class="lede">
-      Western Electric's own training bulletin walked one intraoffice call across
-      fifteen sketches, lighting up the frames involved at each stage. This is
-      that sequence, with a real call from the engine underneath it.
+      An office carries calls that start here, calls that leave, and calls that
+      arrive. Western Electric drew all three. These are those sequences, with a
+      real call from the engine underneath each one.
     </p>
   </div>
 
   <figure class="figure">
     <div class="figure__stage" id="bulletin-diagram"></div>
     <div class="figure__bar">
+      <div class="pips" id="bulletin-kind" role="group" aria-label="Kind of call"></div>
+    </div>
+    <div class="figure__bar">
       <button type="button" class="primary" id="bulletin-play" aria-pressed="false">Play sequence</button>
       <button type="button" id="bulletin-prev">Back</button>
       <button type="button" id="bulletin-next">Next</button>
-      <div class="pips" id="bulletin-rail" role="group" aria-label="Jump to a sketch"></div>
+      <div class="pips" id="bulletin-rail" role="group" aria-label="Jump to a step"></div>
     </div>
     <figcaption>
       <span class="legend" style="margin-bottom:.5rem">
         <span class="legend__item"><span class="swatch swatch--signal"></span>Talking path</span>
         <span class="legend__item"><span class="swatch swatch--control"></span>Control leads</span>
       </span>
-      Frames not yet involved are left as blank outlines, the way the bulletin
-      draws them. The equipment named below each sketch is what the marker
-      actually selected on this call, not an illustration.
+      Frames not yet involved are left as blank outlines, the way both documents
+      draw them. The equipment named below each step is what the marker actually
+      selected on this call, not an illustration.
     </figcaption>
   </figure>
 
@@ -1146,26 +1149,40 @@ text.hot   { fill: var(--signal); }
     </div>
 
     <aside class="prose">
-      <h3>What the sequence gets right that a summary would not</h3>
+      <h3>The cost of a call</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>&nbsp;</th><th>Intra</th><th>Out</th><th>In</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Channels</td><td>2</td><td>1</td><td>1</td></tr>
+            <tr><td>Trunk outlets</td><td>2</td><td>1</td><td>1</td></tr>
+            <tr><td>Originating register</td><td>yes</td><td>yes</td><td>no</td></tr>
+            <tr><td>Dialing connection</td><td>yes</td><td>yes</td><td>no</td></tr>
+            <tr><td>Marker seizures</td><td>2</td><td>2</td><td>1</td></tr>
+            <tr><td>Sender / inc. register</td><td>—</td><td>sender</td><td>register</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="note">
-        <b>The connector frames are real frames.</b> A marker does not touch a line
-        link frame directly — it goes through a line link connector frame, and the
-        line link frame reaches the marker through a <em>different</em> frame again,
-        the line link marker connector. Four connector frames appear in this call,
-        each seized and released within the second the marker is working.
+        <b>An intraoffice call is the expensive one.</b> The fabric only runs one
+        way, line link frame to trunk link frame, so a call between two customers
+        here has to cross it twice and turn around at an intra-office trunk — two
+        channels, two outlets on the trunk switches.
       </p>
       <p class="note">
-        <b>The terminating channel is built first.</b> Sketch 11 closes the path from
-        the intra-office trunk to the called line; only in sketch 12 does the marker
-        go back for the calling line. Doing it the other way round would still
-        produce a working call, which is exactly why it is worth being precise.
+        <b>An incoming call is the cheapest.</b> Nobody dialled in this building,
+        so it needs no originating register and no dialing connection at all; the
+        digits arrive from the distant office already dialled. One marker seizure,
+        one channel.
       </p>
       <p class="note">
-        <b>The dialing channel is released between selecting and closing.</b> In
-        sketch 12 the marker picks the originating channel while the caller is still
-        connected to the register, then drops that connection, then closes through.
-        And the line link it was using may be reused as part of the new channel —
-        which is why the register was told to remember it back in sketch 5.
+        <b>But the incoming call is the one the marker cannot help.</b> On the other
+        two it may recycle — drop the trunk it was holding and take another — and
+        reroute to a tone trunk if that fails. On an incoming call the trunk was
+        chosen by the distant office, so there is nothing to swap. If no channel is
+        idle, the marker sets reorder on the ringing selection switch and lets go.
       </p>
     </aside>
   </div>
@@ -1183,8 +1200,8 @@ text.hot   { fill: var(--signal); }
     </div>
     <h2>Load it until it breaks.</h2>
     <p class="lede">
-      Every link in the building, one cell each. Run the office and watch which
-      part gives out first.
+      Every link in the building, one cell each, carrying all three kinds of call
+      at once. Run the office and watch which part gives out first.
     </p>
   </div>
 
@@ -1201,9 +1218,10 @@ text.hot   { fill: var(--signal); }
     </div>
     <figcaption>
       Calls per line per hour. A quiet evening is around 1; this office is
-      engineered for a busy hour near 2.5, where 100 intraoffice trunks carry about
-      86 erlangs at a one-percent grade of service. Past that you are watching a
-      real exchange fail in the order a real one would.
+      engineered for a busy hour near 2.5, where it blocks well under one percent.
+      Customers originate intraoffice and outgoing calls; incoming calls arrive
+      from the connecting offices on their own, whatever this office's customers
+      happen to be doing.
     </figcaption>
   </figure>
 
@@ -1228,33 +1246,57 @@ text.hot   { fill: var(--signal); }
   <div class="prose" style="margin-top:2.5rem">
     <h3>The failure moves earlier in the call as the load climbs</h3>
     <p>
-      Past the busy hour, the first thing to give is the
+      Past the busy hour the first thing to give is the
       <em class="term">intraoffice trunk</em> group, and it gives while the junctor
-      field is still visibly idle — around 230 of 400 junctors held. That is not a
-      modelling artefact, it falls out of the frame dimensions. A trunk link frame
-      terminates 200 junctors but has only 160 outlets on its trunk switches, and an
-      intraoffice call eats two of those outlets against two junctors. For
-      intraoffice traffic the trunk switches are simply the tighter resource.
+      field is still visibly idle. That is not a modelling artefact, it falls out
+      of the frame dimensions: a trunk link frame terminates 200 junctors but has
+      only 160 outlets on its trunk switches, and an intraoffice call eats two of
+      those outlets against two junctors. For intraoffice traffic the trunk
+      switches are simply the tighter resource.
     </p>
     <p>
       Keep pushing and the failure moves <em>backwards through the call</em>. The
       office stops being able to hear what number you wanted: callers cannot get
       dial tone, because there are only <strong>twenty originating registers</strong>
       for 1160 lines. That is not a frugal choice on our part — the practice puts a
-      hard maximum of ten registers on a trunk link frame. Ten registers a frame is
-      plenty when a register is held for a few seconds, and nowhere near enough when
-      everyone is dialling at once.
+      hard maximum of ten registers on a trunk link frame. Ten a frame is plenty
+      when a register is held for a few seconds, and nowhere near enough when
+      everybody is dialling at once.
     </p>
     <p class="claim">
       Dialling is ten seconds. The marker's whole job is under one.
     </p>
     <p>
-      Which is the clearest possible argument for the call-back principle on Sheet 5.
-      A register and its dialing channel are held for the entire ten seconds a human
-      takes to turn a dial seven times — an eternity next to the marker — and the
-      instant the digits are in, the office takes all of it back. Watch the register
-      meter while you run the office hot: that scarce little group of twenty is doing
-      the most thankless work in the building.
+      Which is the clearest argument for the call-back on Sheet 6. A register and
+      its dialing connection are held for the entire ten seconds a human takes to
+      turn a dial seven times, and the instant the digits are in, the office takes
+      all of it back.
+    </p>
+    <h3 style="margin-top:1.5rem">The three kinds fail differently</h3>
+    <p>
+      Watch the failure table and you will see them separate. <b>Outgoing</b> calls
+      are the sturdiest: they need one channel, and if the marker cannot reach the
+      trunk it picked, it recycles — drops that trunk, takes another, usually on
+      another frame — and only then gives up to a tone trunk. They have a second
+      failure mode nothing else has, though: no idle sender of the right type. An
+      office that speaks dial pulse is no use to a call that needs multifrequency,
+      and a sender sitting idle in the wrong group might as well not exist.
+    </p>
+    <p>
+      <b>Incoming</b> calls are the fragile ones, and it is worth seeing why. They
+      cost the least — one channel, one outlet, no originating register, no dialing
+      connection, a single marker seizure — but the marker has no room to
+      manoeuvre. The trunk was chosen by the distant office before this office
+      heard anything about the call, so there is nothing to swap and no recycle to
+      make. If no channel to that one trunk is idle, the marker sets reorder on the
+      ringing selection switch and lets go.
+    </p>
+    <p class="note">
+      So the cheapest call in the building is also the one most likely to be turned
+      away by a congested fabric. At heavy load you will see
+      <i>all incoming trunks busy</i> climb fastest of the trunk failures — the
+      connecting offices keep offering calls regardless of how this office is
+      doing, which is exactly what makes incoming traffic hard to engineer for.
     </p>
   </div>
 </section>
@@ -1267,23 +1309,29 @@ text.hot   { fill: var(--signal); }
     <div class="prose">
       <h3>What is modelled, and what is not</h3>
       <p class="note">
-        The fabric, the junctor grouping, the path hunt, marker seizure and holding
-        times, number group translation, the call-back, and intraoffice call
-        processing are all modelled at the link level. Calls really contend for real
-        resources, and the blocking on Sheet 6 emerges from that contention rather
+        The fabric, the junctor grouping, the path hunt and its recycle, marker
+        seizure and holding times, number group translation, the call-back, and all
+        three call flows — intraoffice, outgoing with its senders, incoming with its
+        registers — are modelled at the link level. Calls really contend for real
+        resources, and the blocking on Sheet 7 emerges from that contention rather
         than from a script.
       </p>
       <p class="note">
-        The connector frames on Sheet 6 are named and sequenced as the bulletin
-        gives them, but their capacity is not modelled — they are never a source of
+        The connector frames on Sheet 6 are named and sequenced as the documents
+        give them, but their capacity is not modelled — they are never a source of
         congestion here, and the sources consulted do not give their quantities.
+        The same goes for the sender links and incoming register links: the
+        circuits at each end contend, the links between them do not.
       </p>
       <p class="note">
-        Not modelled: relay-by-relay marker internals, sender and incoming register
-        MF signalling, AMA recording, ringing selection and party-line frequency
-        coding, coin control, PBX line hunting, tone trunks, and the outgoing and
-        incoming trunk call flows — those trunk groups exist on the frames and
-        occupy terminals, but only intraoffice calls are processed end to end.
+        Not modelled: relay-by-relay marker internals, the actual MF and dial pulse
+        signalling a sender or incoming register performs, AMA recording, ringing
+        selection and party-line frequency coding, coin control and coin
+        supervisory circuits, ANI, terminal and PBX line hunting, the timed-release
+        feature, reverting calls, foreign area translation, alternate routing,
+        intermarker group operation, and the tandem and toll centre switching
+        features. Senders and incoming registers are modelled as typed, countable
+        circuits that are seized and released — not as pulse generators.
       </p>
     </div>
     <div class="prose">
@@ -1436,6 +1484,11 @@ text.hot   { fill: var(--signal); }
       markerDialToneJob: 400,
       markerCompletingJob: 700,
       numberGroupLookup: 120,
+      // An outgoing sender outpulses the called number to the connecting
+      // office, then drops itself and the sender link (BSP 4.40).
+      senderOutpulsing: 3500,
+      // An incoming register takes the numericals off the incoming trunk.
+      incomingPulsing: 2000,
       // Dialling seven digits on a rotary dial really does take this long,
       // and the dialing channel is held for every bit of it. This number is
       // the entire reason the call-back principle exists.
@@ -1456,12 +1509,52 @@ text.hot   { fill: var(--signal); }
     //
     // 2 frames x 160 outlets = 320, spent exactly:
     //     20 registers + 110 intraoffice (220) + 50 outgoing + 30 incoming
+    // 2 frames x 160 outlets = 320, spent exactly:
+    //   20 registers + 90 intraoffice (180) + 55 outgoing + 50 incoming + 15 tone
     terminals: {
       originatingRegistersPerFrame: 10,
-      intraofficeTrunks: 110,        // consumes 220 outlets (A and B appearances)
-      outgoingTrunks: 50,
-      incomingTrunks: 30
+      intraofficeTrunks: 90,         // consumes 180 outlets (A and B appearances)
+      outgoingTrunks: 55,
+      incomingTrunks: 50,
+      // "Tone trunks are used to give line-busy on intraoffice calls, overflow
+      // (paths-busy), partial dial, and vacant code tones." (BSP trunks list g)
+      toneTrunks: 15
     },
+
+    // --- Senders and incoming registers -----------------------------------
+    // "five different types of outgoing senders are provided... (a) Dial pulse
+    // (b) Multifrequency (c) Revertive pulse (d) Panel call indicator
+    // (e) Frequency shift pulsing" (BSP 3.26), and "The outgoing sender frame
+    // mounts four senders of one type" (BSP 3.27).
+    //
+    // An outgoing sender is needed on every call that must pulse to a
+    // connecting office; the marker picks the type the distant office wants.
+    outgoingSenders: [
+      { type: 'MF', frames: 2 },     // four to a frame
+      { type: 'DP', frames: 1 }
+    ],
+    // "The eight crossbar switches on this frame provide 160 nonbylink trunks
+    // with access to a maximum of ten incoming registers. ... A separate
+    // incoming register link group is required for each incoming register with
+    // the same type of pulsing." (BSP 3.35)
+    incomingRegisters: [
+      { type: 'MF', count: 10 },
+      { type: 'DP', count: 10 }
+    ],
+    sendersPerFrame: 4,
+
+    // --- Routing ----------------------------------------------------------
+    // The marker reads the office code and decides from it whether the call
+    // stays in the building or needs an outgoing trunk and a sender (BSP 4.37).
+    connectingOffices: [
+      { code: '635', name: 'SWARTHMORE', pulsing: 'MF' },
+      { code: '544', name: 'WALLINGFORD', pulsing: 'MF' },
+      { code: '874', name: 'CHESTER', pulsing: 'DP' }
+    ],
+    // Share of calls customers originate that leave the office.
+    outgoingShare: 0.4,
+    // Calls arriving from connecting offices, as a share of originated traffic.
+    incomingShare: 0.35,
 
     // --- Numbering --------------------------------------------------------
     firstStationNumber: 1000,
@@ -1507,6 +1600,12 @@ text.hot   { fill: var(--signal); }
       trunkLinksPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch, // 200
       junctorsPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch,   // 200
       registersTotal: c.terminals.originatingRegistersPerFrame * c.trunkLinkFrames,
+      sendersTotal: c.outgoingSenders.reduce(function (n, g) {
+        return n + g.frames * c.sendersPerFrame;
+      }, 0),
+      incomingRegistersTotal: c.incomingRegisters.reduce(function (n, g) {
+        return n + g.count;
+      }, 0),
 
       // A channel is one complete path: one junctor, with the line link and
       // trunk link its wiring implies. The number of channels available
@@ -1697,10 +1796,20 @@ text.hot   { fill: var(--signal); }
     var slots = [];
     var t, sw, lv, ap;
 
+    /*
+     * Outlets are handed out striped ACROSS the trunk switches rather than
+     * filling one switch at a time, so each trunk group spreads over all ten.
+     *
+     * This is ordinary trunk frame engineering and it matters here: a trunk
+     * switch has 16 trunks but only 20 trunk links, so a switch packed with
+     * one busy group runs its own trunk links down and starts blocking paths
+     * to its remaining idle trunks. Spreading the group keeps any one switch
+     * from carrying the whole of a busy hour.
+     */
     for (t = 0; t < cfg.trunkLinkFrames; t++) {
-      for (sw = 0; sw < cfg.trunkSwitchesPerTLF; sw++) {
-        for (lv = 0; lv < cfg.trunkLevelsPerTrunkSwitch; lv++) {
-          for (ap = 0; ap < cfg.appearancesPerTrunkLevel; ap++) {
+      for (lv = 0; lv < cfg.trunkLevelsPerTrunkSwitch; lv++) {
+        for (ap = 0; ap < cfg.appearancesPerTrunkLevel; ap++) {
+          for (sw = 0; sw < cfg.trunkSwitchesPerTLF; sw++) {
             slots.push({ tlf: t, trunkSwitch: sw, level: lv, appearance: ap });
           }
         }
@@ -1715,7 +1824,20 @@ text.hot   { fill: var(--signal); }
     var cursor = byFrame.map(function () { return 0; });
 
     function take(frame, kind, group) {
-      if (cursor[frame] >= byFrame[frame].length) return null;
+      // Prefer the frame asked for, but fall back to whichever still has
+      // outlets: strict alternation can overfill one frame and strand the
+      // last few circuits on the other.
+      if (cursor[frame] >= byFrame[frame].length) {
+        frame = -1;
+        for (var f = 0; f < byFrame.length; f++) {
+          if (cursor[f] < byFrame[f].length) {
+            if (frame < 0 || (byFrame[f].length - cursor[f]) > (byFrame[frame].length - cursor[frame])) {
+              frame = f;
+            }
+          }
+        }
+        if (frame < 0) return null;
+      }
       var s = byFrame[frame][cursor[frame]++];
       var term = {
         id: terminals.length,
@@ -1751,16 +1873,74 @@ text.hot   { fill: var(--signal); }
       if (a && b) { a.mate = b.id; b.mate = a.id; a.side = 'A'; b.side = 'B'; }
     }
     for (i = 0; i < cfg.terminals.outgoingTrunks; i++) {
-      take(i % cfg.trunkLinkFrames, 'outgoing', 'OG');
+      take(i % cfg.trunkLinkFrames, 'outgoing', 'OG ' + i);
     }
     for (i = 0; i < cfg.terminals.incomingTrunks; i++) {
-      take(i % cfg.trunkLinkFrames, 'incoming', 'IC');
+      take(i % cfg.trunkLinkFrames, 'incoming', 'IC ' + i);
+    }
+    for (i = 0; i < cfg.terminals.toneTrunks; i++) {
+      take(i % cfg.trunkLinkFrames, 'tone', 'TONE ' + i);
     }
     for (frame = 0; frame < cfg.trunkLinkFrames; frame++) {
       while (cursor[frame] < byFrame[frame].length) take(frame, 'spare', null);
     }
 
     return terminals;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Senders and incoming registers
+   * ------------------------------------------------------------------ */
+
+  /*
+   * An outgoing sender pulses the called number to the connecting office, in
+   * whatever language that office speaks (BSP 3.26). Senders come four to a
+   * frame, all of one type, and reach the outgoing trunk over a sender link.
+   */
+  function buildSenders(cfg) {
+    var senders = [];
+    cfg.outgoingSenders.forEach(function (group) {
+      for (var f = 0; f < group.frames; f++) {
+        for (var i = 0; i < cfg.sendersPerFrame; i++) {
+          senders.push({
+            id: senders.length,
+            type: group.type,
+            label: group.type + ' SND ' + f + '-' + i,
+            state: IDLE,
+            call: null
+          });
+        }
+      }
+    });
+    return senders;
+  }
+
+  /*
+   * Incoming registers take the digits off an incoming trunk, over an incoming
+   * register link. A separate link group serves each pulsing type, and a group
+   * reaches at most ten registers (BSP 3.32, 3.35).
+   */
+  function buildIncomingRegisters(cfg) {
+    var regs = [];
+    cfg.incomingRegisters.forEach(function (group) {
+      for (var i = 0; i < group.count; i++) {
+        regs.push({
+          id: regs.length,
+          type: group.type,
+          label: group.type + ' IR ' + i,
+          state: IDLE,
+          call: null
+        });
+      }
+    });
+    return regs;
+  }
+
+  function seizeIdle(pool, type) {
+    for (var i = 0; i < pool.length; i++) {
+      if (!pool[i].state && (!type || pool[i].type === type)) return pool[i];
+    }
+    return null;
   }
 
   /* ------------------------------------------------------------------ *
@@ -1843,7 +2023,7 @@ text.hot   { fill: var(--signal); }
       // last marker usage. On the next marker use, the marker will select a
       // higher numbered frame." (BSP 4.192)
       frameMemory: 0,
-      stats: { attempts: 0, completed: 0, blocked: 0, busy: 0, markerQueued: 0, reasons: {} }
+      stats: { attempts: 0, completed: 0, blocked: 0, busy: 0, markerQueued: 0, reasons: {}, byKind: {} }
     };
 
     var f, t;
@@ -1857,6 +2037,8 @@ text.hot   { fill: var(--signal); }
     office.lines = buildLines(office, cfg, rnd);
     office.junctors = buildJunctors(office, cfg);
     office.terminals = buildTerminals(office, cfg);
+    office.senders = buildSenders(cfg);
+    office.incomingRegisters = buildIncomingRegisters(cfg);
 
     office.markers = cfg.markers.map(function (m, i) {
       return {
@@ -1900,6 +2082,11 @@ text.hot   { fill: var(--signal); }
       trunkLinksBusy: 0, trunkLinksTotal: 0,
       registersBusy: 0, registersTotal: 0,
       intraofficeBusy: 0, intraofficeTotal: 0,
+      outgoingBusy: 0, outgoingTotal: 0,
+      incomingBusy: 0, incomingTotal: 0,
+      toneBusy: 0, toneTotal: 0,
+      sendersBusy: 0, sendersTotal: office.senders.length,
+      incomingRegistersBusy: 0, incomingRegistersTotal: office.incomingRegisters.length,
       linesBusy: 0, linesTotal: office.lines.length,
       markersBusy: 0, markersTotal: office.markers.length
     };
@@ -1928,6 +2115,15 @@ text.hot   { fill: var(--signal); }
       } else if (term.kind === 'intraoffice') {
         out.intraofficeTotal++;
         if (term.state) out.intraofficeBusy++;
+      } else if (term.kind === 'outgoing') {
+        out.outgoingTotal++;
+        if (term.state) out.outgoingBusy++;
+      } else if (term.kind === 'incoming') {
+        out.incomingTotal++;
+        if (term.state) out.incomingBusy++;
+      } else if (term.kind === 'tone') {
+        out.toneTotal++;
+        if (term.state) out.toneBusy++;
       }
     }
     for (i = 0; i < office.lines.length; i++) {
@@ -1935,6 +2131,12 @@ text.hot   { fill: var(--signal); }
     }
     for (i = 0; i < office.markers.length; i++) {
       if (office.markers[i].state) out.markersBusy++;
+    }
+    for (i = 0; i < office.senders.length; i++) {
+      if (office.senders[i].state) out.sendersBusy++;
+    }
+    for (i = 0; i < office.incomingRegisters.length; i++) {
+      if (office.incomingRegisters[i].state) out.incomingRegistersBusy++;
     }
     return out;
   }
@@ -1952,7 +2154,8 @@ text.hot   { fill: var(--signal); }
     isTrunkLinkIdle: isTrunkLinkIdle,
     holdTrunkLink: holdTrunkLink,
     releaseTrunkLink: releaseTrunkLink,
-    census: census
+    census: census,
+    seizeIdle: seizeIdle
   };
 })(window.XB = window.XB || {});
 
@@ -2121,6 +2324,42 @@ text.hot   { fill: var(--signal); }
     return result;
   }
 
+  /*
+   * Hunt with one recycle, which is what the marker actually does:
+   *
+   *   "If there is no idle channel available, the marker recycles by releasing
+   *    the intraoffice trunk it was holding and selecting another one (usually
+   *    on another frame). If there is no idle channel on this recycle, the
+   *    marker reroutes the call to a tone trunk."              (BSP 4.29)
+   *
+   * So it gets two attempts at an outlet, not an exhaustive search of every
+   * idle circuit in the office. The second attempt deliberately prefers a
+   * different trunk link frame, because a frame whose channels are congested
+   * for one outlet is likely congested for its neighbours too.
+   */
+  function huntWithRecycle(office, line, filter, rotation, exemptLineLink) {
+    var first = huntToGroup(office, line, filter, rotation, exemptLineLink);
+    if (first.found || first.failure === 'no-idle-terminal') {
+      first.recycled = false;
+      return first;
+    }
+
+    var blockedFrame = first.channels.length
+      ? office.terminals[first.channels[0].terminalId].tlf : -1;
+
+    var second = huntToGroup(office, line, function (t) {
+      return filter(t) && t.tlf !== blockedFrame;
+    }, rotation + 1, exemptLineLink);
+
+    if (!second.found && second.failure === 'no-idle-terminal') {
+      // Nothing on another frame; give the same frame one more go.
+      second = huntToGroup(office, line, filter, rotation + 1, exemptLineLink);
+    }
+    second.recycled = true;
+    if (!second.channels.length) second.channels = first.channels;
+    return second;
+  }
+
   /* Hunt from a line to one named outlet — a called line's own path. */
   function huntToTerminal(office, line, terminal, rotation, exemptLineLink) {
     var channels = enumerateChannels(office, line, terminal, exemptLineLink);
@@ -2266,6 +2505,7 @@ text.hot   { fill: var(--signal); }
     enumerateChannels: enumerateChannels,
     selectChannel: selectChannel,
     huntToGroup: huntToGroup,
+    huntWithRecycle: huntWithRecycle,
     huntToTerminal: huntToTerminal,
     closePath: closePath,
     releasePath: releasePath,
@@ -2319,8 +2559,9 @@ text.hot   { fill: var(--signal); }
    * Originating a call
    * ------------------------------------------------------------------ */
 
-  function originate(office, callingLine, calledStation) {
+  function originate(office, callingLine, calledStation, opts) {
     if (callingLine.state !== 'idle') return null;
+    opts = opts || {};
 
     var call = {
       id: office.nextCallId++,
@@ -2337,6 +2578,12 @@ text.hot   { fill: var(--signal); }
       originatingChannel: null,  // calling line -> intraoffice trunk, side A
       terminatingChannel: null,  // intraoffice trunk side B -> called line
       intraofficeTrunkId: null,
+      outgoingTrunkId: null,
+      incomingTrunkId: null,
+      senderId: null,
+      incomingRegisterId: null,
+      calledOffice: null,
+      pulsing: null,
       lastHunt: null,
       translation: null,
       digits: '',
@@ -2344,14 +2591,82 @@ text.hot   { fill: var(--signal); }
       log: []
     };
 
+    // A call to a connecting office is decided here only so the demo can ask
+    // for one; the marker does not learn of it until it reads the office code.
+    if (opts.outgoing) {
+      var offices = office.cfg.connectingOffices;
+      call.kind = 'outgoing';
+      call.calledOffice = opts.office ||
+        offices[Math.floor((opts.rnd || Math.random)() * offices.length)];
+    }
+
     callingLine.state = 'originating';
     callingLine.call = call.id;
     office.calls.push(call);
     office.stats.attempts++;
+    office.stats.byKind[call.kind] = (office.stats.byKind[call.kind] || 0) + 1;
 
     log(office, call,
       'Receiver off hook at ' + callingLine.dn +
       ' — line relay operates, line link frame asks for a marker', 'origin');
+    return call;
+  }
+
+  /*
+   * A call arriving from a connecting office. It starts at the trunk, not at a
+   * line: "An incoming call is the continuation and completion in a called
+   * office of an outgoing call from a connecting office." (BSP 4.41)
+   */
+  function arrive(office, calledStation, pulsing, rnd) {
+    rnd = rnd || Math.random;
+    var call = {
+      id: office.nextCallId++,
+      kind: 'incoming',
+      callingLineId: null,
+      calledStation: calledStation,
+      calledLineId: null,
+      state: 'incoming-seize',
+      stateSince: office.clock,
+      nextAt: office.clock,
+      markerId: null,
+      dialingChannel: null,
+      originatingChannel: null,
+      terminatingChannel: null,
+      intraofficeTrunkId: null,
+      outgoingTrunkId: null,
+      incomingTrunkId: null,
+      senderId: null,
+      incomingRegisterId: null,
+      calledOffice: null,
+      pulsing: pulsing || 'MF',
+      lastHunt: null,
+      translation: null,
+      outcome: null,
+      log: []
+    };
+
+    office.calls.push(call);
+    office.stats.attempts++;
+    office.stats.byKind.incoming = (office.stats.byKind.incoming || 0) + 1;
+
+    var trunk = null;
+    for (var i = 0; i < office.terminals.length; i++) {
+      if (office.terminals[i].kind === 'incoming' && !office.terminals[i].state) {
+        trunk = office.terminals[i];
+        break;
+      }
+    }
+    if (!trunk) {
+      fail(office, call, 'All incoming trunks busy — the connecting office ' +
+        'gets no answer', 'incoming-trunks-busy');
+      return call;
+    }
+    trunk.state = Fabric.BUSY;
+    trunk.call = call.id;
+    call.incomingTrunkId = trunk.id;
+
+    log(office, call, 'Seizure on ' + trunk.group + ' from a connecting office, ' +
+      'calling ' + calledStation, 'origin');
     return call;
   }
 
@@ -2362,7 +2677,7 @@ text.hot   { fill: var(--signal); }
   function advance(office, call, rnd) {
     var cfg = office.cfg;
     var T = cfg.timing;
-    var callingLine = office.lines[call.callingLineId];
+    var callingLine = call.callingLineId === null ? null : office.lines[call.callingLineId];
 
     switch (call.state) {
 
@@ -2426,7 +2741,10 @@ text.hot   { fill: var(--signal); }
           call.calledStation = pickCalledStation(office, call, rnd);
         }
         setState(office, call, 'dialing', T.dialingPeriod);
-        log(office, call, 'Subscriber dials ' + call.calledStation +
+        log(office, call, 'Subscriber dials ' +
+          (call.kind === 'outgoing'
+            ? call.calledOffice.code + '-' + call.calledStation
+            : call.calledStation) +
           ' — originating register stores the digits', 'dial');
         break;
       }
@@ -2449,7 +2767,24 @@ text.hot   { fill: var(--signal); }
       }
 
       /* ---- Completing marker -------------------------------------- */
+      /*
+       * "From the office code, the marker determines... that the call is to be
+       * completed to a connecting office and requires a marker outgoing trunk
+       * job, [and the] type of pulsing the office requires." (BSP 4.37)
+       *
+       * This is the fork in the road: the office code decides whether the call
+       * stays in the building or needs an outgoing trunk and a sender.
+       */
       case 'cm-working': {
+        if (call.kind === 'outgoing') {
+          log(office, call, 'Office code ' + call.calledOffice.code + ' is ' +
+            call.calledOffice.name + ' — a connecting office, so this is an ' +
+            'outgoing trunk job needing a ' + call.calledOffice.pulsing +
+            ' sender', 'translate');
+          setState(office, call, 'cm-outgoing', 60);
+          break;
+        }
+
         var translation = Marker.translate(office, call.calledStation);
         call.translation = translation;
 
@@ -2483,6 +2818,198 @@ text.hot   { fill: var(--signal); }
         }
 
         setState(office, call, 'cm-completing', 60);
+        break;
+      }
+
+      /*
+       * Outgoing: BSP 4.36 to 4.40.
+       *
+       * The marker needs three things at once — a sender of the right pulsing
+       * type, an outgoing trunk, and a channel from the calling line to that
+       * trunk. It gets one recycle if the channel hunt fails, and a tone trunk
+       * if the recycle fails too.
+       */
+      case 'cm-outgoing': {
+        var dialingOut = call.dialingChannel;
+        var reuseOut = dialingOut ? {
+          llf: dialingOut.lineLink.llf,
+          lineSwitch: dialingOut.lineLink.lineSwitch,
+          channel: dialingOut.channel
+        } : null;
+
+        var sender = Fabric.seizeIdle(office.senders, call.calledOffice.pulsing);
+        if (!sender) {
+          releaseMarkerFor(office, call);
+          fail(office, call, 'All ' + call.calledOffice.pulsing +
+            ' outgoing senders busy', 'senders-busy');
+          return;
+        }
+
+        var outHunt = Marker.huntWithRecycle(office, callingLine, function (t) {
+          return t.kind === 'outgoing';
+        }, office.rotation++, reuseOut);
+        call.lastHunt = outHunt;
+
+        if (!outHunt.found) {
+          sender.state = Fabric.IDLE;
+          releaseMarkerFor(office, call);
+          routeToTone(office, call, callingLine,
+            outHunt.failure === 'no-idle-terminal'
+              ? 'All outgoing trunks to ' + call.calledOffice.name + ' busy'
+              : 'No idle channel to an outgoing trunk, even after recycling',
+            outHunt.failure === 'no-idle-terminal' ? 'outgoing-trunks-busy' : 'no-path-outgoing');
+          return;
+        }
+
+        sender.state = Fabric.BUSY;
+        sender.call = call.id;
+        call.senderId = sender.id;
+        log(office, call, sender.label + ' seized through the outgoing sender ' +
+          'connector and given the called number; sender link joins it to ' +
+          outHunt.found.terminal.group, 'marker');
+
+        // The dialing connection goes back only once a channel is in hand, and
+        // its line link may be reused (BSP 4.39).
+        var reusedOut = reuseOut &&
+          outHunt.found.path.channel === reuseOut.channel &&
+          outHunt.found.path.lineLink.lineSwitch === reuseOut.lineSwitch;
+
+        if (dialingOut) {
+          Marker.releasePath(office, dialingOut);
+          log(office, call, 'Dialing connection and originating register released' +
+            (reusedOut ? ', its line link reused for the outgoing connection' : ''),
+            'callback');
+          call.dialingChannel = null;
+        }
+
+        call.originatingChannel = Marker.closePath(
+          office, callingLine, outHunt.found.path, outHunt.found.terminal
+        );
+        outHunt.found.terminal.call = call.id;
+        office.junctors[outHunt.found.path.junctorId].call = call.id;
+        call.outgoingTrunkId = outHunt.found.terminal.id;
+
+        log(office, call, 'Outgoing connection closed on channel ' +
+          outHunt.found.path.channel + ' to ' + outHunt.found.terminal.group +
+          (outHunt.recycled ? ' (after one recycle)' : ''), 'path');
+
+        callingLine.state = 'talking';
+        releaseMarkerFor(office, call);
+        setState(office, call, 'outpulsing', office.cfg.timing.senderOutpulsing);
+        break;
+      }
+
+      case 'outpulsing': {
+        var snd = office.senders[call.senderId];
+        if (snd) { snd.state = Fabric.IDLE; snd.call = null; }
+        call.senderId = null;
+        log(office, call, 'Sender has outpulsed ' + call.calledStation + ' to ' +
+          call.calledOffice.name + ' and released itself and the sender link; ' +
+          'the outgoing trunk holds supervision', 'answer');
+        setState(office, call, 'talking',
+          rand(rnd, office.cfg.timing.conversationMin, office.cfg.timing.conversationMax));
+        break;
+      }
+
+      /*
+       * Incoming: BSP 4.42 to 4.47. Note what this call does NOT need — no
+       * originating register, no dialing connection, and only ONE channel.
+       * The digits arrive from the connecting office, already dialled.
+       */
+      case 'incoming-seize': {
+        var inReg = Fabric.seizeIdle(office.incomingRegisters, call.pulsing);
+        if (!inReg) {
+          releaseIncomingTrunk(office, call);
+          fail(office, call, 'All ' + call.pulsing + ' incoming registers busy',
+            'incoming-registers-busy');
+          return;
+        }
+        inReg.state = Fabric.BUSY;
+        inReg.call = call.id;
+        call.incomingRegisterId = inReg.id;
+        log(office, call, inReg.label + ' seized through an incoming register ' +
+          'link; it records that the trunk is on TLF ' +
+          office.terminals[call.incomingTrunkId].tlf, 'marker');
+        setState(office, call, 'incoming-digits', office.cfg.timing.incomingPulsing);
+        break;
+      }
+
+      case 'incoming-digits': {
+        var icm = Marker.seizeMarker(office, 'completing');
+        if (!icm) {
+          office.stats.markerQueued++;
+          call.nextAt = office.clock + 80;
+          return;
+        }
+        Marker.holdMarker(office, icm, call.id, T.markerCompletingJob);
+        call.markerId = icm.index;
+        log(office, call, icm.id + ' seized through the incoming register ' +
+          'marker connector — called digits and trunk link frame number passed over',
+          'marker');
+        setState(office, call, 'incoming-completing', T.numberGroupLookup);
+        break;
+      }
+
+      case 'incoming-completing': {
+        var inTrunk = office.terminals[call.incomingTrunkId];
+        var tr = Marker.translate(office, call.calledStation);
+        call.translation = tr;
+
+        if (!tr.ok) {
+          releaseIncomingRegister(office, call);
+          releaseMarkerFor(office, call);
+          releaseIncomingTrunk(office, call);
+          fail(office, call, 'Vacant number — intercept', 'vacant');
+          return;
+        }
+
+        var inCalled = office.lines[tr.lineId];
+        log(office, call, 'Number group frame ' + tr.group + ' translates ' +
+          call.calledStation + ' to ' + Fabric.len(inCalled), 'translate');
+
+        if (inCalled.state !== 'idle') {
+          releaseIncomingRegister(office, call);
+          releaseMarkerFor(office, call);
+          releaseIncomingTrunk(office, call);
+          fail(office, call, 'Called line ' + inCalled.dn +
+            ' is busy — busy signal set on the ringing selection switch',
+            'called-busy');
+          return;
+        }
+
+        // One channel, trunk to called line. No recycle is described here:
+        // failing, the marker sets reorder and lets go (BSP 4.45).
+        var inHunt = Marker.huntToTerminal(office, inCalled, inTrunk, office.rotation++);
+        call.lastHunt = inHunt;
+
+        if (!inHunt.found) {
+          releaseIncomingRegister(office, call);
+          releaseMarkerFor(office, call);
+          releaseIncomingTrunk(office, call);
+          fail(office, call, 'No idle channel from ' + inTrunk.group + ' to ' +
+            inCalled.dn + ' — reorder set on the ringing selection switch',
+            'no-path-incoming');
+          return;
+        }
+
+        call.calledLineId = inCalled.id;
+        call.terminatingChannel = Marker.closePath(office, inCalled, inHunt.found.path, inTrunk);
+        inTrunk.call = call.id;
+        office.junctors[inHunt.found.path.junctorId].call = call.id;
+
+        log(office, call, 'Incoming connection closed on channel ' +
+          inHunt.found.path.channel + ' from ' + inTrunk.group + ' to ' +
+          inCalled.dn, 'path');
+
+        inCalled.state = 'ringing';
+        inCalled.call = call.id;
+        releaseIncomingRegister(office, call);
+        releaseMarkerFor(office, call);
+        log(office, call, 'Marker, incoming register and register link all ' +
+          'released. The trunk controls ringing from here.', 'marker');
+
+        setState(office, call, 'ringing',
+          rand(rnd, office.cfg.timing.answerDelayMin, office.cfg.timing.answerDelayMax));
         break;
       }
 
@@ -2529,7 +3056,10 @@ text.hot   { fill: var(--signal); }
         var choice = null, lastTerminating = null, lastOriginating = null;
         var offset = office.rotation % pool.length;
 
-        for (var i = 0; i < pool.length && !choice; i++) {
+        // The marker gets the trunk it picked, plus one recycle (BSP 4.29) --
+        // not an exhaustive walk of every idle intraoffice trunk in the office.
+        var attempts = Math.min(pool.length, 2);
+        for (var i = 0; i < attempts && !choice; i++) {
           var candidateA = pool[(i + offset) % pool.length];
           var candidateB = office.terminals[candidateA.mate];
 
@@ -2553,9 +3083,9 @@ text.hot   { fill: var(--signal); }
         if (!choice) {
           call.lastHunt = lastTerminating || lastOriginating;
           releaseMarkerFor(office, call);
-          fail(office, call,
-            'No idle path through any intraoffice trunk to ' + called.dn,
-            'no-path-trunk');
+          routeToTone(office, call, callingLine,
+            'No idle channel through an intraoffice trunk to ' + called.dn +
+            ', even after recycling', 'no-path-trunk');
           return;
         }
 
@@ -2616,7 +3146,7 @@ text.hot   { fill: var(--signal); }
       case 'ringing': {
         var answeredLine = office.lines[call.calledLineId];
         answeredLine.state = 'talking';
-        callingLine.state = 'talking';
+        if (callingLine) callingLine.state = 'talking';
         log(office, call, answeredLine.dn + ' answers — the intraoffice trunk ' +
           'cuts through, ringing trips', 'answer');
         setState(office, call, 'talking',
@@ -2637,6 +3167,41 @@ text.hot   { fill: var(--signal); }
         break;
       }
     }
+  }
+
+  function releaseIncomingTrunk(office, call) {
+    if (call.incomingTrunkId === null || call.incomingTrunkId === undefined) return;
+    var trunk = office.terminals[call.incomingTrunkId];
+    if (trunk && trunk.call === call.id) { trunk.state = Fabric.IDLE; trunk.call = null; }
+    call.incomingTrunkId = null;
+  }
+
+  function releaseIncomingRegister(office, call) {
+    if (call.incomingRegisterId === null || call.incomingRegisterId === undefined) return;
+    var reg = office.incomingRegisters[call.incomingRegisterId];
+    if (reg && reg.call === call.id) { reg.state = Fabric.IDLE; reg.call = null; }
+    call.incomingRegisterId = null;
+  }
+
+  /*
+   * "the marker reroutes the call to a tone trunk" (BSP 4.29, 4.39). A tone
+   * trunk is a real outlet on a trunk link frame and needs a real channel of
+   * its own, so routing to tone is itself something that can fail.
+   */
+  function routeToTone(office, call, line, reason, key) {
+    var hunt = Marker.huntToGroup(office, line, function (t) {
+      return t.kind === 'tone';
+    }, office.rotation++);
+
+    if (hunt.found) {
+      call.toneChannel = Marker.closePath(office, line, hunt.found.path, hunt.found.terminal);
+      hunt.found.terminal.call = call.id;
+      log(office, call, reason + ' — rerouted to ' + hunt.found.terminal.group +
+        ' for overflow tone', 'blocked');
+    } else {
+      log(office, call, reason + ' — and no tone trunk reachable either', 'blocked');
+    }
+    fail(office, call, reason, key);
   }
 
   function setState(office, call, state, delayMs) {
@@ -2687,9 +3252,24 @@ text.hot   { fill: var(--signal); }
     Marker.releasePath(office, call.dialingChannel);
     Marker.releasePath(office, call.originatingChannel);
     Marker.releasePath(office, call.terminatingChannel);
+    Marker.releasePath(office, call.toneChannel);
     call.dialingChannel = call.originatingChannel = call.terminatingChannel = null;
+    call.toneChannel = null;
 
-    var calling = office.lines[call.callingLineId];
+    if (call.senderId !== null && call.senderId !== undefined) {
+      var snd = office.senders[call.senderId];
+      if (snd && snd.call === call.id) { snd.state = Fabric.IDLE; snd.call = null; }
+      call.senderId = null;
+    }
+    releaseIncomingRegister(office, call);
+    releaseIncomingTrunk(office, call);
+    if (call.outgoingTrunkId !== null && call.outgoingTrunkId !== undefined) {
+      var og = office.terminals[call.outgoingTrunkId];
+      if (og && og.call === call.id) { og.state = Fabric.IDLE; og.call = null; }
+      call.outgoingTrunkId = null;
+    }
+
+    var calling = call.callingLineId === null ? null : office.lines[call.callingLineId];
     if (calling && calling.call === call.id) { calling.state = 'idle'; calling.call = null; }
     if (call.calledLineId !== null) {
       var called = office.lines[call.calledLineId];
@@ -2750,16 +3330,24 @@ text.hot   { fill: var(--signal); }
   }
 
   /*
-   * Background traffic. offeredLoad is calls per line per hour; 3 is a quiet
-   * residential office, 8 is a busy hour, 20 is the afternoon a hurricane
-   * makes landfall and everyone calls their mother at once.
+   * Background traffic. offeredLoad is calls per line per hour: 1 is a quiet
+   * evening, 2.5 the busy hour this office is engineered for, 10 is a day
+   * nobody wants.
+   *
+   * Three kinds of call, because the office carries three kinds. Customers
+   * originate intraoffice and outgoing calls; incoming calls arrive from the
+   * connecting offices on their own, whatever this office's customers are
+   * doing.
    */
   function generateTraffic(office, dtMs, offeredLoad, rnd) {
     rnd = rnd || Math.random;
+    var cfg = office.cfg;
+
     var idle = 0;
     for (var i = 0; i < office.lines.length; i++) {
       if (office.lines[i].state === 'idle') idle++;
     }
+
     var expected = (idle * offeredLoad * dtMs) / 3600000;
     var attempts = Math.floor(expected);
     if (rnd() < expected - attempts) attempts++;
@@ -2767,8 +3355,23 @@ text.hot   { fill: var(--signal); }
     for (var a = 0; a < attempts; a++) {
       for (var tries = 0; tries < 20; tries++) {
         var line = office.lines[Math.floor(rnd() * office.lines.length)];
-        if (line.state === 'idle') { originate(office, line, null); break; }
+        if (line.state !== 'idle') continue;
+        var outgoing = rnd() < cfg.outgoingShare;
+        originate(office, line, null, { outgoing: outgoing, rnd: rnd });
+        break;
       }
+    }
+
+    // Incoming arrivals are proportional to the office's own traffic but do
+    // not consume a calling line here -- they start at a trunk.
+    var inExpected = (office.lines.length * offeredLoad * cfg.incomingShare * dtMs) / 3600000;
+    var inAttempts = Math.floor(inExpected);
+    if (rnd() < inExpected - inAttempts) inAttempts++;
+
+    for (var b = 0; b < inAttempts; b++) {
+      var target = office.lines[Math.floor(rnd() * office.lines.length)];
+      var pulsing = cfg.incomingRegisters[Math.floor(rnd() * cfg.incomingRegisters.length)].type;
+      arrive(office, target.station, pulsing, rnd);
     }
   }
 
@@ -2783,6 +3386,7 @@ text.hot   { fill: var(--signal); }
   XB.Office = {
     create: create,
     originate: originate,
+    arrive: arrive,
     step: step,
     advance: advance,
     generateTraffic: generateTraffic,
@@ -3531,62 +4135,66 @@ text.hot   { fill: var(--signal); }
 
 /* ===== src/ui/bulletin.js ===== */
 /*
- * Sheet 7 — Completion of a call.
+ * Completion of a call — three of them.
  *
- * A working version of the frame diagram from Western Electric Educational
- * Bulletin 2.5-B-1, "Crossbar No. 5 Dial Telephone System — Completion of a
- * Call". The bulletin walks one intraoffice call across fifteen sketches,
- * lighting up the frames involved at each stage; this does the same thing with
- * a real call from the engine underneath it, so the equipment designations in
- * the captions are the ones the marker actually chose.
+ * The intraoffice board follows Western Electric Educational Bulletin 2.5-B-1
+ * and its fifteen sketches. The outgoing and incoming boards follow BSP
+ * 958-110-100 Fig. 22 and Fig. 23, and their numbered connections.
  *
- * Two conventions, carried over from the bulletin and from the rest of this
- * page: a solid amber line is the talking path, a dashed teal line is a
- * control lead. Frames not yet involved are drawn as empty outlines, exactly
- * as the bulletin draws them.
+ * Conventions, carried over from both documents: a solid amber line is the
+ * talking path, a dashed teal line is a control lead, and frames not yet
+ * involved are drawn as empty outlines.
+ *
+ * Reading the three together is the point. An intraoffice call crosses the
+ * fabric twice and burns two channels and two trunk outlets. An outgoing call
+ * crosses it once. An incoming call crosses it once and needs no originating
+ * register and no dialing connection at all, because the digits arrive already
+ * dialled. The cheapest call this office carries is the one it did not start.
  */
 (function (XB) {
   'use strict';
 
   var d = XB.dom;
   var svg = d.svg;
-
   var BOX_W = 96, BOX_H = 48;
 
-  // Frame positions, laid out as the bulletin lays them out: the talking path
-  // straight across the top, the control apparatus stacked underneath it.
-  var NODES = {
-    phoneA: { x: 12,  y: 64,  w: 88, h: 48, label: 'CALLING\nTELEPHONE', plain: true },
-    llfA:   { x: 120, y: 64,  label: 'LINE LINK\nFRAME' },
-    tlf:    { x: 285, y: 64,  label: 'TRUNK LINK\nFRAME' },
-    iot:    { x: 450, y: 58,  h: 60, label: 'INTRA-OFFICE\nTRUNK', strip: 'RNG SEL SW' },
-    llfB:   { x: 640, y: 64,  label: 'LINE LINK\nFRAME' },
-    phoneB: { x: 790, y: 64,  w: 88, h: 48, label: 'CALLED\nTELEPHONE', plain: true },
+  function n(x, y, label, extra) {
+    return Object.assign({ x: x, y: y, label: label }, extra || {});
+  }
 
-    llcA:   { x: 120, y: 170, label: 'LINE LINK\nCONNECTOR\nFRAME' },
-    tlc:    { x: 285, y: 170, label: 'TRUNK LINK\nCONNECTOR\nFRAME' },
-    orf:    { x: 450, y: 170, label: 'ORIGINATING\nREGISTER\nFRAME' },
-    llcB:   { x: 640, y: 170, label: 'LINE LINK\nCONNECTOR\nFRAME' },
+  /* ------------------------------------------------------------------ *
+   * Board 1 — intraoffice (Ed. Bulletin 2.5-B-1)
+   * ------------------------------------------------------------------ */
 
-    llmc:   { x: 200, y: 268, label: 'LINE LINK\nMARKER\nCONN. FRAME' },
-    ormc:   { x: 450, y: 268, label: 'ORIGINATING\nREGISTER MARKER\nCONN. FRAME' },
+  var INTRA_NODES = {
+    phoneA: n(12, 64, 'CALLING\nTELEPHONE', { w: 88, plain: true }),
+    llfA:   n(120, 64, 'LINE LINK\nFRAME'),
+    tlf:    n(285, 64, 'TRUNK LINK\nFRAME'),
+    iot:    n(450, 58, 'INTRA-OFFICE\nTRUNK', { h: 60, strip: 'RNG SEL SW' }),
+    llfB:   n(640, 64, 'LINE LINK\nFRAME'),
+    phoneB: n(790, 64, 'CALLED\nTELEPHONE', { w: 88, plain: true }),
 
-    marker: { x: 285, y: 366, label: 'MARKER\nFRAME' },
-    ngc:    { x: 450, y: 366, label: 'NUMBER GROUP\nCONNECTOR\nFRAME' },
-    ng:     { x: 640, y: 366, label: 'NUMBER GROUP\nFRAME' }
+    llcA:   n(120, 170, 'LINE LINK\nCONNECTOR\nFRAME'),
+    tlc:    n(285, 170, 'TRUNK LINK\nCONNECTOR\nFRAME'),
+    orf:    n(450, 170, 'ORIGINATING\nREGISTER\nFRAME'),
+    llcB:   n(640, 170, 'LINE LINK\nCONNECTOR\nFRAME'),
+
+    llmc:   n(200, 268, 'LINE LINK\nMARKER\nCONN. FRAME'),
+    ormc:   n(450, 268, 'ORIGINATING\nREGISTER MARKER\nCONN. FRAME'),
+
+    marker: n(285, 366, 'MARKER\nFRAME'),
+    ngc:    n(450, 366, 'NUMBER GROUP\nCONNECTOR\nFRAME'),
+    ng:     n(640, 366, 'NUMBER GROUP\nFRAME')
   };
 
-  var LINKS = {
-    // Talking path
+  var INTRA_LINKS = {
     'phoneA-llfA': { kind: 'talk', d: 'M100 88 H120' },
     'llfA-tlf':    { kind: 'talk', d: 'M216 88 H285' },
     'tlf-iot':     { kind: 'talk', d: 'M381 88 H450' },
-    // The terminating channel goes back out through the trunk link frame — the
-    // fabric cannot fold back on itself, so the call crosses it twice.
     'tlf-llfB':    { kind: 'talk', d: 'M333 64 V28 H688 V64' },
     'llfB-phoneB': { kind: 'talk', d: 'M736 88 H790' },
+    'tlf-orf':     { kind: 'talk', d: 'M381 100 H415 V186 H450' },
 
-    // Control leads
     'llfA-llcA':   { kind: 'ctrl', d: 'M168 112 V170' },
     'llcA-marker': { kind: 'ctrl', d: 'M168 218 V390 H285' },
     'llfA-llmc':   { kind: 'ctrl', d: 'M200 112 V250 H248 V268' },
@@ -3594,7 +4202,6 @@ text.hot   { fill: var(--signal); }
     'tlf-tlc':     { kind: 'ctrl', d: 'M333 112 V170' },
     'tlc-marker':  { kind: 'ctrl', d: 'M333 218 V366' },
     'tlc-orf':     { kind: 'ctrl', d: 'M381 202 H450' },
-    'tlf-orf':     { kind: 'talk', d: 'M381 100 H415 V186 H450' },
     'orf-ormc':    { kind: 'ctrl', d: 'M498 218 V268' },
     'ormc-marker': { kind: 'ctrl', d: 'M450 292 H420 V390 H381' },
     'marker-ngc':  { kind: 'ctrl', d: 'M381 390 H450' },
@@ -3603,216 +4210,345 @@ text.hot   { fill: var(--signal); }
     'llcB-marker': { kind: 'ctrl', d: 'M688 218 V340 H333 V366' }
   };
 
-  /*
-   * The fifteen sketches. Titles are the bulletin's own; the descriptions are
-   * ours, and `detail` pulls the real equipment out of the traced call.
-   */
-  var SKETCHES = [
-    {
-      n: 1,
-      title: 'Calling subscriber removes handset',
-      text: 'Lifting the handset completes a path from the subset to the line ' +
-            'link frame the calling line is located on, and operates its line relay.',
-      frames: ['phoneA', 'llfA'],
-      links: ['phoneA-llfA'],
-      detail: function (t) {
-        return t.callingDn + ' — ' + t.callingLen + ', class ' + t.callingCos;
-      }
-    },
-    {
-      n: 2,
-      title: 'Line link frame selects an idle marker',
-      text: 'The line link frame seizes an idle marker through the line link ' +
-            'marker connector frame, and hands over what the marker will need ' +
-            'later to find this line again.',
-      frames: ['llfA', 'llmc', 'marker'],
-      links: ['llfA-llmc', 'llmc-marker'],
-      detail: function (t) { return t.dialToneMarker + ' seized'; }
-    },
-    {
-      n: 3,
-      title: 'Marker checks all trunk link frames for idle originating registers',
-      text: 'The marker recognises the call as coming from a line link frame, so ' +
-            'it checks every trunk link frame at once and picks one that has idle ' +
+  var INTRA_SKETCHES = [
+    { n: 1, title: 'Calling subscriber removes handset',
+      text: 'Lifting the handset completes a path from the subset to the line link ' +
+            'frame the calling line is located on, and operates its line relay.',
+      frames: ['phoneA', 'llfA'], links: ['phoneA-llfA'],
+      detail: function (t) { return t.callingDn + ' — ' + t.callingLen + ', class ' + t.callingCos; } },
+    { n: 2, title: 'Line link frame selects an idle marker',
+      text: 'The line link frame seizes an idle marker through the line link marker ' +
+            'connector frame, and hands over what the marker will need later to find ' +
+            'this line again.',
+      frames: ['llfA', 'llmc', 'marker'], links: ['llfA-llmc', 'llmc-marker'],
+      detail: function (t) { return t.dialToneMarker + ' seized'; } },
+    { n: 3, title: 'Marker checks all trunk link frames for idle originating registers',
+      text: 'The marker recognises the call as coming from a line link frame, so it ' +
+            'checks every trunk link frame at once and picks one that has idle ' +
             'originating registers on it.',
-      frames: ['marker', 'tlc', 'tlf', 'orf'],
-      links: ['tlc-marker', 'tlf-tlc', 'tlc-orf'],
-      detail: function (t) {
-        return t.registersIdle + ' of ' + t.registersTotal +
-          ' originating registers idle across both trunk link frames';
-      }
-    },
-    {
-      n: 4,
-      title: 'Marker seizes trunk link and calling line link frames',
+      frames: ['marker', 'tlc', 'tlf', 'orf'], links: ['tlc-marker', 'tlf-tlc', 'tlc-orf'],
+      detail: function (t) { return t.registersIdle + ' of ' + t.registersTotal + ' originating registers idle'; } },
+    { n: 4, title: 'Marker seizes trunk link and calling line link frames',
       text: 'The marker seizes the chosen trunk link frame through the trunk link ' +
             'connector frame and, while selecting an idle register, also seizes the ' +
-            'calling line link frame through the line link connector frame. The ' +
-            'calling line’s location and class of service pass to the marker, ' +
-            'and on to the register.',
+            'calling line link frame. The calling line’s location and class of service ' +
+            'pass to the marker, and on to the register.',
       frames: ['marker', 'tlc', 'tlf', 'llcA', 'llfA', 'orf'],
       links: ['tlc-marker', 'tlf-tlc', 'llcA-marker', 'llfA-llcA', 'tlc-orf'],
-      detail: function (t) { return 'Register ' + t.registerGroup + ' on TLF ' + t.registerTlf; }
-    },
-    {
-      n: 5,
-      title: 'Marker selects a dialing channel to the originating register',
-      text: 'The marker picks the combination of circuits through the line link and ' +
-            'trunk link frames — the dialing channel — and closes it. The register ' +
-            'returns dial tone. The marker then releases, as do all three connector ' +
-            'frames, having stored the line link portion of the dialing channel in ' +
-            'the register.',
-      frames: ['phoneA', 'llfA', 'tlf', 'orf'],
-      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
-      detail: function (t) {
-        return 'Dialing channel ' + t.dialing.channel + ' — junctor ' + t.dialing.junctorId +
-          ', ' + (t.dialing.half ? 'right' : 'left') + ' half';
-      }
-    },
-    {
-      n: 6,
-      title: 'Subscriber dials',
-      text: 'The register stores the digits in the order they are dialled. This is ' +
-            'the slow part of the call by a wide margin — and the dialing channel ' +
-            'is held for all of it.',
-      frames: ['phoneA', 'llfA', 'tlf', 'orf'],
-      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
-      detail: function (t) { return 'Dialled ' + t.calledDn; }
-    },
-    {
-      n: 7,
-      title: 'Originating register seizes an idle marker',
-      text: 'The register connects to an idle marker through the originating ' +
-            'register marker connector frame and passes over the calling line ' +
-            'location and class of service, the line link portion of the dialing ' +
-            'channel, and the called number. This need not be the same marker as before.',
-      frames: ['orf', 'ormc', 'marker'],
-      links: ['orf-ormc', 'ormc-marker'],
-      detail: function (t) {
-        return t.completingMarker + ' seized' +
-          (t.sameMarker ? ' — the same marker as before, as it happens'
-                        : ' — a different marker from the one that gave dial tone');
-      }
-    },
-    {
-      n: 8,
-      title: 'Marker checks all trunk link frames for idle intra-office trunks',
-      text: 'The marker recognises the dialled office code as belonging to this ' +
-            'office, so it checks every trunk link frame for idle intra-office trunks.',
-      frames: ['marker', 'tlc', 'tlf', 'iot'],
-      links: ['tlc-marker', 'tlf-tlc'],
-      detail: function (t) {
-        return t.trunksIdle + ' of ' + t.trunksTotal + ' intra-office trunks idle';
-      }
-    },
-    {
-      n: 9,
-      title: 'Marker seizes the trunk link frame and an idle intra-office trunk',
+      detail: function (t) { return 'Register ' + t.registerGroup + ' on TLF ' + t.registerTlf; } },
+    { n: 5, title: 'Marker selects a dialing channel to the originating register',
+      text: 'The marker picks the channel to be used and closes it. The register returns ' +
+            'dial tone. The marker then releases, as do all three connector frames, ' +
+            'having stored the line link portion of the dialing channel in the register.',
+      frames: ['phoneA', 'llfA', 'tlf', 'orf'], links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
+      detail: function (t) { return 'Dialing channel ' + t.dialing.channel + ' — junctor ' +
+        t.dialing.junctorId + ', ' + (t.dialing.half ? 'right' : 'left') + ' half'; } },
+    { n: 6, title: 'Subscriber dials',
+      text: 'The register stores the digits in the order they are dialled. Ten seconds of ' +
+            'it, and the dialing channel is held for every one of them.',
+      frames: ['phoneA', 'llfA', 'tlf', 'orf'], links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf'],
+      detail: function (t) { return 'Dialled ' + t.calledDn; } },
+    { n: 7, title: 'Originating register seizes an idle marker',
+      text: 'The register connects to an idle marker through the originating register ' +
+            'marker connector frame and passes over the calling line location and class ' +
+            'of service, the line link portion of the dialing channel, and the called ' +
+            'number. This need not be the same marker as before.',
+      frames: ['orf', 'ormc', 'marker'], links: ['orf-ormc', 'ormc-marker'],
+      detail: function (t) { return t.completingMarker + ' seized' +
+        (t.sameMarker ? ' — the same marker as before, as it happens'
+                      : ' — a different marker from the one that gave dial tone'); } },
+    { n: 8, title: 'Marker checks all trunk link frames for idle intra-office trunks',
+      text: 'The marker recognises the dialled office code as belonging to this office, ' +
+            'so it checks every trunk link frame for idle intra-office trunks.',
+      frames: ['marker', 'tlc', 'tlf', 'iot'], links: ['tlc-marker', 'tlf-tlc'],
+      detail: function (t) { return t.trunksIdle + ' of ' + t.trunksTotal + ' intra-office trunks idle'; } },
+    { n: 9, title: 'Marker seizes the trunk link frame and an idle intra-office trunk',
       text: 'The marker seizes the selected trunk link frame through the trunk link ' +
             'connector frame, then selects an idle intra-office trunk.',
-      frames: ['marker', 'tlc', 'tlf', 'iot'],
-      links: ['tlc-marker', 'tlf-tlc', 'tlf-iot'],
-      detail: function (t) { return t.trunkGroup + ' selected, appearances A and B'; }
-    },
-    {
-      n: 10,
-      title: 'Marker seizes the called line number group frame',
-      text: 'While the trunk selection is still proceeding, the marker seizes the ' +
-            'number group frame carrying the called line, through the number group ' +
-            'connector frame. It returns the line link frame number, the location on ' +
-            'that frame, and the ringing current to apply. Both frames then release.',
-      frames: ['marker', 'ngc', 'ng'],
-      links: ['marker-ngc', 'ngc-ng'],
-      detail: function (t) {
-        return 'Number group frame ' + t.numberGroup + ' translates ' + t.calledDn +
-          ' to ' + t.calledLen;
-      }
-    },
-    {
-      n: 11,
-      title: 'Marker seizes the called line link frame',
-      text: 'The marker seizes the called line link frame, tests the called line for ' +
-            'busy, and — finding it idle — selects and closes the terminating channel ' +
-            'from the intra-office trunk to the called line, connecting the trunk to ' +
-            'the ringing selection switch at the same time. Had the line been busy, ' +
-            'the marker would have released the trunk and taken a tone trunk instead.',
+      frames: ['marker', 'tlc', 'tlf', 'iot'], links: ['tlc-marker', 'tlf-tlc', 'tlf-iot'],
+      detail: function (t) { return t.trunkGroup + ' selected, appearances A and B'; } },
+    { n: 10, title: 'Marker seizes the called line number group frame',
+      text: 'While the trunk selection is still proceeding, the marker seizes the number ' +
+            'group frame carrying the called line. It returns the line link frame, the ' +
+            'vertical group, horizontal group and vertical file, and the ringing code. ' +
+            'Both frames then release.',
+      frames: ['marker', 'ngc', 'ng'], links: ['marker-ngc', 'ngc-ng'],
+      detail: function (t) { return 'Number group frame ' + t.numberGroup + ' translates ' +
+        t.calledDn + ' to ' + t.calledLen; } },
+    { n: 11, title: 'Marker seizes the called line link frame',
+      text: 'The terminating connection is established first, so that if the called line ' +
+            'is busy the marker can go straight to a tone trunk and save holding time on ' +
+            'everything else. Finding it idle, the marker closes the terminating channel ' +
+            'and connects the trunk to the ringing selection switch.',
       frames: ['marker', 'llcB', 'llfB', 'iot', 'tlf', 'phoneB'],
       links: ['llcB-marker', 'llfB-llcB', 'tlf-llfB', 'tlf-iot', 'llfB-phoneB'],
-      detail: function (t) {
-        return 'Terminating channel ' + t.terminating.channel + ' — junctor ' +
-          t.terminating.junctorId + ' to ' + t.trunkGroup;
-      }
-    },
-    {
-      n: 12,
-      title: 'Marker seizes the calling line link frame',
-      text: 'With the terminating channel up, the marker seizes the calling line link ' +
-            'frame and selects the originating channel from the calling line to the ' +
-            'intra-office trunk. Only then are the dialing channel and the register ' +
-            'released — freeing the marker to close through the originating channel. ' +
-            'The line link portion of the dialing channel may be reused as part of it.',
+      detail: function (t) { return 'Terminating channel ' + t.terminating.channel +
+        ' — junctor ' + t.terminating.junctorId + ' to ' + t.trunkGroup; } },
+    { n: 12, title: 'Marker seizes the calling line link frame',
+      text: 'With the terminating channel up, the marker selects the originating channel ' +
+            'from the calling line to the trunk. Only then are the dialing channel and the ' +
+            'register released — and its line link may be reused as part of the new channel.',
       frames: ['marker', 'llcA', 'llfA', 'tlf', 'iot', 'phoneA'],
       links: ['llcA-marker', 'llfA-llcA', 'phoneA-llfA', 'llfA-tlf', 'tlf-iot'],
-      detail: function (t) {
-        return 'Originating channel ' + t.originating.channel + ' — junctor ' +
-          t.originating.junctorId +
-          (t.lineLinkReused ? ', reusing the dialing channel\u2019s line link'
-                            : ', on a different line link from the dialing channel');
-      }
-    },
-    {
-      n: 13,
-      title: 'Ringing is applied to the called line',
+      detail: function (t) { return 'Originating channel ' + t.originating.channel + ' — junctor ' +
+        t.originating.junctorId + (t.lineLinkReused ? ', reusing the dialing channel\u2019s line link'
+          : ', on a different line link from the dialing channel'); } },
+    { n: 13, title: 'Ringing is applied to the called line',
       text: 'Ringing goes to the called line through the intra-office trunk, over the ' +
-            'terminating channel, from the ringing selection switch. The marker has ' +
-            'already released — nothing common-control is left on this call.',
-      frames: ['iot', 'tlf', 'llfB', 'phoneB'],
-      links: ['tlf-iot', 'tlf-llfB', 'llfB-phoneB'],
-      detail: function (t) { return 'Ringing ' + t.calledDn; }
-    },
-    {
-      n: 14,
-      title: 'Called party answers',
-      text: 'Removing the called handset stops the ringing and breaks the connection ' +
-            'to the ringing selection switch. The intra-office trunk furnishes talking ' +
-            'battery and ground to both parties.',
+            'terminating channel, from the ringing selection switch. The marker has already ' +
+            'released — nothing common-control is left on this call.',
+      frames: ['iot', 'tlf', 'llfB', 'phoneB'], links: ['tlf-iot', 'tlf-llfB', 'llfB-phoneB'],
+      detail: function (t) { return 'Ringing ' + t.calledDn; } },
+    { n: 14, title: 'Called party answers',
+      text: 'Removing the called handset stops the ringing and breaks the connection to the ' +
+            'ringing selection switch. The intra-office trunk furnishes talking battery and ' +
+            'ground to both parties.',
       frames: ['phoneA', 'llfA', 'tlf', 'iot', 'llfB', 'phoneB'],
       links: ['phoneA-llfA', 'llfA-tlf', 'tlf-iot', 'tlf-llfB', 'llfB-phoneB'],
-      detail: function (t) {
-        return 'Connected — ' + t.callingDn + ' to ' + t.calledDn +
-          ', held by hold magnets alone';
-      }
-    },
-    {
-      n: 15,
-      title: 'Frames involved in completing a call',
-      text: 'Every frame the call touched, and every connection it used. Note how ' +
-            'little of this is still standing by the time anyone speaks: the markers, ' +
-            'the register and all four connector frames were handed back during setup. ' +
-            'What remains is the talking path and the intra-office trunk.',
-      frames: Object.keys(NODES),
-      links: Object.keys(LINKS),
-      detail: function (t) {
-        return 'Marker holding time totalled ' + t.markerMs + ' ms across two seizures';
-      }
-    }
+      detail: function (t) { return 'Connected — ' + t.callingDn + ' to ' + t.calledDn +
+        ', held by hold magnets alone'; } },
+    { n: 15, title: 'Frames involved in completing a call',
+      text: 'Every frame the call touched. Note how little is still standing by the time ' +
+            'anyone speaks: both markers, the register and all four connector frames were ' +
+            'handed back during setup. Two channels and one trunk remain.',
+      frames: null, links: null,
+      detail: function (t) { return 'Two channels and two trunk outlets held for the conversation'; } }
   ];
 
-  function frameDiagram(mount) {
+  /* ------------------------------------------------------------------ *
+   * Board 2 — outgoing (BSP Fig. 22)
+   * ------------------------------------------------------------------ */
+
+  var OUT_NODES = {
+    phoneA: n(12, 64, 'CALLING\nTELEPHONE', { w: 88, plain: true }),
+    llfA:   n(120, 64, 'LINE LINK\nFRAME'),
+    tlf:    n(285, 64, 'TRUNK LINK\nFRAME'),
+    ogt:    n(450, 64, 'OUTGOING\nTRUNK'),
+    co:     n(620, 64, 'CONNECTING\nOFFICE', { w: 110 }),
+
+    llcA:   n(120, 170, 'LINE LINK\nCONNECTOR\nFRAME'),
+    tlc:    n(285, 170, 'TRUNK LINK\nCONNECTOR\nFRAME'),
+    orf:    n(450, 170, 'ORIGINATING\nREGISTER\nFRAME'),
+    osl:    n(620, 170, 'OUTGOING\nSENDER LINK', { w: 110 }),
+
+    ormc:   n(450, 268, 'ORIGINATING\nREGISTER MARKER\nCONN. FRAME'),
+    snd:    n(620, 268, 'OUTGOING\nSENDER FRAME', { w: 110 }),
+
+    marker: n(285, 366, 'MARKER\nFRAME'),
+    osc:    n(450, 366, 'OUTGOING\nSENDER\nCONNECTOR')
+  };
+
+  var OUT_LINKS = {
+    'phoneA-llfA': { kind: 'talk', d: 'M100 88 H120' },
+    'llfA-tlf':    { kind: 'talk', d: 'M216 88 H285' },
+    'tlf-ogt':     { kind: 'talk', d: 'M381 88 H450' },
+    'ogt-co':      { kind: 'talk', d: 'M546 88 H620' },
+    'tlf-orf':     { kind: 'talk', d: 'M381 100 H415 V186 H450' },
+
+    'llfA-llcA':   { kind: 'ctrl', d: 'M168 112 V170' },
+    'llcA-marker': { kind: 'ctrl', d: 'M168 218 V390 H285' },
+    'tlf-tlc':     { kind: 'ctrl', d: 'M333 112 V170' },
+    'tlc-marker':  { kind: 'ctrl', d: 'M333 218 V366' },
+    'tlc-orf':     { kind: 'ctrl', d: 'M381 202 H450' },
+    'orf-ormc':    { kind: 'ctrl', d: 'M498 218 V268' },
+    'ormc-marker': { kind: 'ctrl', d: 'M450 292 H420 V390 H381' },
+    'marker-osc':  { kind: 'ctrl', d: 'M381 390 H450' },
+    'osc-snd':     { kind: 'ctrl', d: 'M546 382 H590 V316' },
+    'snd-osl':     { kind: 'talk', d: 'M675 268 V218' },
+    'osl-ogt':     { kind: 'talk', d: 'M620 194 H510 V112' }
+  };
+
+  var OUT_SKETCHES = [
+    { n: 1, title: 'Originating register engages a marker',
+      text: 'The customer has dialled. The register passes over the calling line’s ' +
+            'equipment location and class of service, the line link used in the dialing ' +
+            'connection, and the called number.',
+      frames: ['phoneA', 'llfA', 'tlf', 'orf', 'ormc', 'marker'],
+      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-orf', 'orf-ormc', 'ormc-marker'],
+      detail: function (t) { return t.callingDn + ' dialled ' + t.calledDn; } },
+    { n: 2, title: 'The marker reads the office code',
+      text: 'From the office code the marker determines two things: that the call must be ' +
+            'completed to a connecting office and needs an outgoing trunk job, and what ' +
+            'kind of pulsing that office speaks.',
+      frames: ['marker'], links: [],
+      detail: function (t) { return 'Office code ' + t.officeCode + ' is ' + t.officeName +
+        ' — ' + t.pulsing + ' pulsing'; } },
+    { n: 3, title: 'Marker seizes an outgoing sender',
+      text: 'Through the outgoing sender connector the marker reaches an idle sender of ' +
+            'the right type, and gives it the called number. Senders come four to a frame, ' +
+            'all of one type — an office that speaks dial pulse is no use to a call that ' +
+            'needs multifrequency.',
+      frames: ['marker', 'osc', 'snd'], links: ['marker-osc', 'osc-snd'],
+      detail: function (t) { return t.senderLabel + ' seized'; } },
+    { n: 4, title: 'Marker seizes an idle outgoing trunk',
+      text: 'On an idle trunk link frame, reached through the trunk link connector. The ' +
+            'marker also joins the sender to that trunk over the outgoing sender link, so ' +
+            'the sender can pulse down it.',
+      frames: ['marker', 'tlc', 'tlf', 'ogt', 'snd', 'osl'],
+      links: ['tlc-marker', 'tlf-tlc', 'tlf-ogt', 'snd-osl', 'osl-ogt'],
+      detail: function (t) { return t.trunkGroup + ' on TLF ' + t.trunkTlf; } },
+    { n: 5, title: 'Marker seizes the calling line link frame',
+      text: 'And establishes a channel from the customer to the outgoing trunk. If no idle ' +
+            'channel can be found the marker recycles — releases that trunk and takes ' +
+            'another — and failing twice, reroutes the call to a tone trunk.',
+      frames: ['marker', 'llcA', 'llfA', 'tlf', 'ogt'],
+      links: ['llcA-marker', 'llfA-llcA', 'llfA-tlf', 'tlf-ogt'],
+      detail: function (t) { return 'Outgoing channel ' + t.originating.channel +
+        ' — junctor ' + t.originating.junctorId; } },
+    { n: 6, title: 'The dialing connection is released',
+      text: 'Only once the channel is in hand. As on an intraoffice call, the line link it ' +
+            'was using may be reused as part of the outgoing connection — which is why the ' +
+            'register was told to remember it.',
+      frames: ['phoneA', 'llfA', 'tlf', 'ogt'],
+      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt'],
+      detail: function (t) { return t.lineLinkReused
+        ? 'Line link reused from the dialing connection'
+        : 'A different line link from the dialing connection'; } },
+    { n: 7, title: 'The sender outpulses',
+      text: 'The sender transmits the called number to the connecting office in that ' +
+            'office’s own language, and makes a trunk test. A failed trunk test returns ' +
+            'overflow tone to the customer.',
+      frames: ['phoneA', 'llfA', 'tlf', 'ogt', 'co', 'snd', 'osl'],
+      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt', 'ogt-co', 'snd-osl', 'osl-ogt'],
+      detail: function (t) { return t.senderLabel + ' pulsing ' + t.calledDn + ' to ' + t.officeName; } },
+    { n: 8, title: 'Sender and sender link release',
+      text: 'The sender disconnects itself and the sender link, and the outgoing trunk is ' +
+            'left holding supervision of the call. One channel, one trunk outlet, and ' +
+            'nothing else — an outgoing call is half the cost of an intraoffice one.',
+      frames: ['phoneA', 'llfA', 'tlf', 'ogt', 'co'],
+      links: ['phoneA-llfA', 'llfA-tlf', 'tlf-ogt', 'ogt-co'],
+      detail: function (t) { return 'One channel and one trunk outlet held for the conversation'; } }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * Board 3 — incoming (BSP Fig. 23)
+   * ------------------------------------------------------------------ */
+
+  var IN_NODES = {
+    co:     n(12, 64, 'CONNECTING\nOFFICE', { w: 110 }),
+    ict:    n(170, 64, 'INCOMING\nTRUNK', { h: 60, strip: 'RNG SEL SW' }),
+    tlf:    n(330, 64, 'TRUNK LINK\nFRAME'),
+    llfB:   n(520, 64, 'LINE LINK\nFRAME'),
+    phoneB: n(680, 64, 'CALLED\nTELEPHONE', { w: 88, plain: true }),
+
+    irl:    n(170, 170, 'INCOMING\nREGISTER LINK'),
+    tlc:    n(330, 170, 'TRUNK LINK\nCONNECTOR\nFRAME'),
+    llcB:   n(520, 170, 'LINE LINK\nCONNECTOR\nFRAME'),
+
+    irf:    n(170, 268, 'INCOMING\nREGISTER\nFRAME'),
+    irmc:   n(330, 268, 'INC. REGISTER\nMARKER\nCONN. FRAME'),
+
+    marker: n(330, 366, 'MARKER\nFRAME'),
+    ngc:    n(490, 366, 'NUMBER GROUP\nCONNECTOR\nFRAME'),
+    ng:     n(650, 366, 'NUMBER GROUP\nFRAME')
+  };
+
+  var IN_LINKS = {
+    'co-ict':      { kind: 'talk', d: 'M122 88 H170' },
+    'ict-tlf':     { kind: 'talk', d: 'M266 88 H330' },
+    'tlf-llfB':    { kind: 'talk', d: 'M426 88 H520' },
+    'llfB-phoneB': { kind: 'talk', d: 'M616 88 H680' },
+
+    'ict-irl':     { kind: 'ctrl', d: 'M218 118 V170' },
+    'irl-irf':     { kind: 'ctrl', d: 'M218 218 V268' },
+    'irf-irmc':    { kind: 'ctrl', d: 'M266 292 H330' },
+    'irmc-marker': { kind: 'ctrl', d: 'M378 316 V366' },
+    'tlf-tlc':     { kind: 'ctrl', d: 'M378 112 V170' },
+    'tlc-marker':  { kind: 'ctrl', d: 'M378 218 V268' },
+    'llfB-llcB':   { kind: 'ctrl', d: 'M568 112 V170' },
+    'llcB-marker': { kind: 'ctrl', d: 'M568 218 V340 H378 V366' },
+    'marker-ngc':  { kind: 'ctrl', d: 'M426 390 H490' },
+    'ngc-ng':      { kind: 'ctrl', d: 'M586 390 H650' }
+  };
+
+  var IN_SKETCHES = [
+    { n: 1, title: 'Seizure from a connecting office',
+      text: 'An incoming call is the continuation, in this office, of an outgoing call from ' +
+            'another one. The trunk from the originating office is an incoming trunk here.',
+      frames: ['co', 'ict'], links: ['co-ict'],
+      detail: function (t) { return 'Seizure on ' + t.trunkGroup + ' calling ' + t.calledDn; } },
+    { n: 2, title: 'The trunk seizes an incoming register',
+      text: 'Through an incoming register link. Separate groups of registers are provided ' +
+            'for each kind of pulsing the office can receive, and a link group reaches at ' +
+            'most ten registers.',
+      frames: ['ict', 'irl', 'irf'], links: ['ict-irl', 'irl-irf'],
+      detail: function (t) { return t.incomingRegisterLabel + ' seized over an incoming register link'; } },
+    { n: 3, title: 'The register receives the numericals',
+      text: 'And records the number of the trunk link frame the incoming trunk appears on, ' +
+            'so the marker can find that trunk again later.',
+      frames: ['ict', 'irl', 'irf'], links: ['ict-irl', 'irl-irf'],
+      detail: function (t) { return 'Digits ' + t.calledDn + ' received; trunk is on TLF ' + t.trunkTlf; } },
+    { n: 4, title: 'The register seizes a marker',
+      text: 'Through the incoming register marker connector frame, passing over the called ' +
+            'digits and the trunk link frame number. No originating register was ever ' +
+            'involved: nobody dialled in this building.',
+      frames: ['irf', 'irmc', 'marker'], links: ['irf-irmc', 'irmc-marker'],
+      detail: function (t) { return t.completingMarker + ' seized'; } },
+    { n: 5, title: 'Marker seizes the trunk link frame',
+      text: 'The one the register named, reached through the trunk link connector frame.',
+      frames: ['marker', 'tlc', 'tlf', 'ict'], links: ['tlc-marker', 'tlf-tlc'],
+      detail: function (t) { return 'TLF ' + t.trunkTlf + ' seized'; } },
+    { n: 6, title: 'Number group translation',
+      text: 'The thousands digit picks the number group frame; it translates the hundreds, ' +
+            'tens and units into an equipment location, and supplies the ringing code.',
+      frames: ['marker', 'ngc', 'ng'], links: ['marker-ngc', 'ngc-ng'],
+      detail: function (t) { return 'Number group frame ' + t.numberGroup + ' translates ' +
+        t.calledDn + ' to ' + t.calledLen; } },
+    { n: 7, title: 'Marker seizes the line link frame and tests the called line',
+      text: 'If the line is busy the marker sets a busy signal on the ringing selection ' +
+            'switch and lets go. If it is idle, the marker goes looking for a channel.',
+      frames: ['marker', 'llcB', 'llfB'], links: ['llcB-marker', 'llfB-llcB'],
+      detail: function (t) { return t.calledDn + ' tested idle'; } },
+    { n: 8, title: 'The incoming connection is closed',
+      text: 'One channel, from the trunk to the called line, and the ringing selection ' +
+            'switch set from the ringing code. There is no recycle here: the marker cannot ' +
+            'choose a different trunk, because the distant office already chose it. Failing, ' +
+            'it sets reorder and releases.',
+      frames: ['ict', 'tlf', 'llfB', 'phoneB', 'marker', 'llcB'],
+      links: ['ict-tlf', 'tlf-llfB', 'llfB-phoneB', 'llcB-marker', 'llfB-llcB'],
+      detail: function (t) { return 'Incoming channel ' + t.terminating.channel +
+        ' — junctor ' + t.terminating.junctorId; } },
+    { n: 9, title: 'Marker and register release; the trunk takes over',
+      text: 'The marker disconnects the incoming register, the register link and itself. ' +
+            'The trunk controls ringing and supervision from here. One channel, one trunk ' +
+            'outlet — the cheapest call this office carries.',
+      frames: ['co', 'ict', 'tlf', 'llfB', 'phoneB'],
+      links: ['co-ict', 'ict-tlf', 'tlf-llfB', 'llfB-phoneB'],
+      detail: function (t) { return 'One channel and one trunk outlet held for the conversation'; } }
+  ];
+
+  var BOARDS = {
+    intraoffice: { label: 'Intraoffice', nodes: INTRA_NODES, links: INTRA_LINKS,
+                   sketches: INTRA_SKETCHES, source: 'Ed. Bulletin 2.5-B-1',
+                   width: 900, height: 440 },
+    outgoing:    { label: 'Outgoing', nodes: OUT_NODES, links: OUT_LINKS,
+                   sketches: OUT_SKETCHES, source: 'BSP 958-110-100 Fig. 22',
+                   width: 780, height: 440 },
+    incoming:    { label: 'Incoming', nodes: IN_NODES, links: IN_LINKS,
+                   sketches: IN_SKETCHES, source: 'BSP 958-110-100 Fig. 23',
+                   width: 790, height: 440 }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Renderer
+   * ------------------------------------------------------------------ */
+
+  function frameDiagram(mount, boardName) {
+    var board = BOARDS[boardName];
+    var NODES = board.nodes, LINKS = board.links;
+
     var root = svg('svg', {
-      viewBox: '0 0 900 440',
+      viewBox: '0 0 ' + board.width + ' ' + board.height,
       role: 'img',
-      'aria-label': 'Frame diagram of a No. 5 Crossbar intraoffice call'
+      'aria-label': 'Frame diagram of a No. 5 Crossbar ' + board.label.toLowerCase() + ' call'
     });
 
     var linkNodes = {}, frameNodes = {};
 
-    // Links first, so boxes sit on top of them.
     Object.keys(LINKS).forEach(function (id) {
       var link = LINKS[id];
       var path = svg('path', {
-        d: link.d, fill: 'none',
-        stroke: 'var(--rule-soft)', 'stroke-width': 1.2,
+        d: link.d, fill: 'none', stroke: 'var(--rule-soft)', 'stroke-width': 1.2,
         'stroke-dasharray': link.kind === 'ctrl' ? '4 4' : null
       });
       path.style.transition = 'stroke 260ms ease, stroke-width 260ms ease, opacity 260ms ease';
@@ -3827,26 +4563,14 @@ text.hot   { fill: var(--signal); }
       var box;
 
       if (node.plain) {
-        /*
-         * Subscriber sets are not frames, and the bulletin does not draw them
-         * as frames -- it draws telephones. Keeping them visually distinct
-         * matters on a diagram whose whole subject is which FRAMES a call
-         * touches.
-         */
         var cx = node.x + w / 2;
         box = svg('g', null, [
           svg('path', {
-            d: 'M' + (cx - 13) + ' ' + (node.y + 20) +
-               ' a 13 13 0 0 1 26 0',
-            fill: 'none', stroke: 'currentColor', 'stroke-width': 3.4,
-            'stroke-linecap': 'round'
+            d: 'M' + (cx - 13) + ' ' + (node.y + 20) + ' a 13 13 0 0 1 26 0',
+            fill: 'none', stroke: 'currentColor', 'stroke-width': 3.4, 'stroke-linecap': 'round'
           }),
-          svg('rect', {
-            x: cx - 18, y: node.y + 16, width: 8, height: 9, rx: 2, fill: 'currentColor'
-          }),
-          svg('rect', {
-            x: cx + 10, y: node.y + 16, width: 8, height: 9, rx: 2, fill: 'currentColor'
-          })
+          svg('rect', { x: cx - 18, y: node.y + 16, width: 8, height: 9, rx: 2, fill: 'currentColor' }),
+          svg('rect', { x: cx + 10, y: node.y + 16, width: 8, height: 9, rx: 2, fill: 'currentColor' })
         ]);
         box.style.color = 'var(--rule)';
         box.style.transition = 'color 260ms ease';
@@ -3872,19 +4596,15 @@ text.hot   { fill: var(--signal); }
       });
       texts.forEach(function (t) { group.appendChild(t); });
 
-      var strip = null;
       if (node.strip) {
-        strip = svg('g', null, [
-          svg('path', {
-            d: 'M' + node.x + ' ' + (node.y + h - stripH) + ' H' + (node.x + w),
-            stroke: 'var(--rule)', 'stroke-width': 1, fill: 'none'
-          }),
-          svg('text', {
-            x: node.x + w / 2, y: node.y + h - 5,
-            'text-anchor': 'middle', 'font-size': 6.6, text: node.strip
-          })
-        ]);
-        group.appendChild(strip);
+        group.appendChild(svg('path', {
+          d: 'M' + node.x + ' ' + (node.y + h - stripH) + ' H' + (node.x + w),
+          stroke: 'var(--rule)', 'stroke-width': 1, fill: 'none'
+        }));
+        group.appendChild(svg('text', {
+          x: node.x + w / 2, y: node.y + h - 5,
+          'text-anchor': 'middle', 'font-size': 6.6, text: node.strip
+        }));
       }
 
       root.appendChild(group);
@@ -3894,10 +4614,10 @@ text.hot   { fill: var(--signal); }
     d.mount(mount, root);
 
     function setStep(sketch) {
-      var active = {};
-      sketch.frames.forEach(function (id) { active[id] = true; });
-      var activeLinks = {};
-      sketch.links.forEach(function (id) { activeLinks[id] = true; });
+      // A null list means "everything", for the summary sketch.
+      var active = {}, activeLinks = {};
+      (sketch.frames || Object.keys(NODES)).forEach(function (id) { active[id] = true; });
+      (sketch.links || Object.keys(LINKS)).forEach(function (id) { activeLinks[id] = true; });
 
       Object.keys(frameNodes).forEach(function (id) {
         var node = frameNodes[id];
@@ -3909,7 +4629,6 @@ text.hot   { fill: var(--signal); }
           node.box.style.strokeWidth = on ? 2 : 1;
           node.box.style.fill = on ? 'var(--signal-wash)' : 'var(--paper-2)';
         }
-        // The bulletin leaves uninvolved frames as blank outlines.
         node.texts.forEach(function (t) {
           t.style.opacity = on ? 1 : 0.18;
           t.style.fill = on ? 'var(--ink)' : 'var(--ink-3)';
@@ -3928,12 +4647,12 @@ text.hot   { fill: var(--signal); }
       });
     }
 
-    return { setStep: setStep, sketches: SKETCHES };
+    return { setStep: setStep, sketches: board.sketches, board: board };
   }
 
   XB.ui = XB.ui || {};
   XB.ui.frameDiagram = frameDiagram;
-  XB.ui.SKETCHES = SKETCHES;
+  XB.ui.BOARDS = BOARDS;
 })(window.XB = window.XB || {});
 
 /* ===== src/ui/officeview.js ===== */
@@ -4780,62 +5499,91 @@ text.hot   { fill: var(--signal); }
   }
 
   /* ------------------------------------------------------------------ *
-   * Sheet 7 — Completion of a call (Ed Bulletin 2.5-B-1)
+   * Sheet 6 — Completion of a call, three ways
    * ------------------------------------------------------------------ */
 
   /*
-   * Run one call to the talking state and record what the marker actually
-   * chose along the way. The channels have to be snapshotted as they are
-   * built, because the dialing channel is released before the call is up --
+   * Run one call of a given kind to the talking state, recording what the
+   * marker actually chose. The channels have to be snapshotted as they are
+   * built, because the dialing connection is released before the call is up --
    * that is the whole point of the call-back, and it means the finished call
-   * object no longer knows what it used.
+   * no longer knows what it used.
    */
-  function traceCall(office, from, to) {
-    var call = XB.Office.originate(office, from, to.station);
+  function traceCall(office, kind, from, to) {
+    var call;
+    if (kind === 'incoming') {
+      call = XB.Office.arrive(office, to.station, 'MF');
+    } else if (kind === 'outgoing') {
+      call = XB.Office.originate(office, from, 5000,
+        { outgoing: true, office: XB.config.connectingOffices[0] });
+    } else {
+      call = XB.Office.originate(office, from, to.station);
+    }
     if (!call) return null;
 
+    var census = XB.Fabric.census(office);
     var trace = {
-      callingDn: from.dn,
-      calledDn: to.dn,
-      callingLen: XB.Fabric.len(from),
-      callingCos: from.cos,
-      calledLen: XB.Fabric.len(to),
-      registersIdle: 0, registersTotal: 0,
-      trunksIdle: 0, trunksTotal: 0,
+      kind: kind,
+      callingDn: from ? from.dn : null,
+      callingLen: from ? XB.Fabric.len(from) : null,
+      callingCos: from ? from.cos : null,
+      calledDn: kind === 'outgoing'
+        ? XB.config.connectingOffices[0].code + '-5000'
+        : (to ? to.dn : null),
+      calledLen: to ? XB.Fabric.len(to) : null,
+      registersIdle: census.registersTotal - census.registersBusy,
+      registersTotal: census.registersTotal,
+      trunksIdle: (census.intraofficeTotal - census.intraofficeBusy) / 2,
+      trunksTotal: census.intraofficeTotal / 2,
       lineLinkReused: false
     };
 
-    var census = XB.Fabric.census(office);
-    trace.registersIdle = census.registersTotal - census.registersBusy;
-    trace.registersTotal = census.registersTotal;
+    if (kind === 'outgoing') {
+      var co = XB.config.connectingOffices[0];
+      trace.officeCode = co.code;
+      trace.officeName = co.name;
+      trace.pulsing = co.pulsing;
+    }
 
     var elapsed = 0;
     while (call.state !== 'talking' && call.state !== 'done' &&
-           call.state !== 'failed' && elapsed < 120000) {
+           call.state !== 'failed' && elapsed < 200000) {
       var before = call.state;
       XB.Office.step(office, 25);
       elapsed += 25;
 
-      // Snapshot each channel while it exists.
       if (!trace.dialing && call.dialingChannel) {
         trace.dialing = call.dialingChannel;
         var reg = office.terminals[call.dialingChannel.terminalId];
         trace.registerGroup = reg.group;
         trace.registerTlf = reg.tlf;
         trace.dialToneMarker = markerNameFrom(call, 'dialTone');
-        var c2 = XB.Fabric.census(office);
-        trace.trunksIdle = (c2.intraofficeTotal - c2.intraofficeBusy) / 2;
-        trace.trunksTotal = c2.intraofficeTotal / 2;
       }
-      if (!trace.completingMarker && before === 'cm-working') {
+      if (!trace.completingMarker &&
+          (before === 'cm-working' || before === 'incoming-digits')) {
         trace.completingMarker = markerNameFrom(call, 'completing');
+      }
+      if (!trace.senderLabel && call.senderId !== null && call.senderId !== undefined) {
+        trace.senderLabel = office.senders[call.senderId].label;
+      }
+      if (!trace.incomingRegisterLabel &&
+          call.incomingRegisterId !== null && call.incomingRegisterId !== undefined) {
+        trace.incomingRegisterLabel = office.incomingRegisters[call.incomingRegisterId].label;
+      }
+      if (kind === 'incoming' && !trace.trunkGroup &&
+          call.incomingTrunkId !== null && call.incomingTrunkId !== undefined) {
+        var it = office.terminals[call.incomingTrunkId];
+        if (it) { trace.trunkGroup = it.group; trace.trunkTlf = it.tlf; }
       }
       if (!trace.terminating && call.terminatingChannel) {
         trace.terminating = call.terminatingChannel;
-        trace.trunkGroup = office.terminals[call.intraofficeTrunkId].group;
+        var term = office.terminals[call.terminatingChannel.terminalId];
+        if (kind !== 'incoming') { trace.trunkGroup = term.group; trace.trunkTlf = term.tlf; }
       }
       if (!trace.originating && call.originatingChannel) {
         trace.originating = call.originatingChannel;
+        var ot = office.terminals[call.originatingChannel.terminalId];
+        if (kind === 'outgoing') { trace.trunkGroup = ot.group; trace.trunkTlf = ot.tlf; }
         trace.lineLinkReused = !!(trace.dialing &&
           trace.dialing.channel === call.originatingChannel.channel &&
           trace.dialing.lineLink.lineSwitch === call.originatingChannel.lineLink.lineSwitch);
@@ -4844,11 +5592,8 @@ text.hot   { fill: var(--signal); }
 
     if (call.state !== 'talking') return null;
 
-    trace.numberGroup = call.translation ? call.translation.group : '—';
+    trace.numberGroup = call.translation ? call.translation.group : '\u2014';
     trace.sameMarker = trace.dialToneMarker === trace.completingMarker;
-    // Both marker seizures, the dial tone job and the completing job.
-    trace.markerMs = office.cfg.timing.markerDialToneJob +
-                     office.cfg.timing.markerCompletingJob;
     trace.call = call;
     return trace;
   }
@@ -4868,44 +5613,58 @@ text.hot   { fill: var(--signal); }
     var mount = d.$('#bulletin-diagram');
     if (!mount) return;
 
-    var diagram = XB.ui.frameDiagram(mount);
-    var sketches = diagram.sketches;
     var titleEl = d.$('#bulletin-title');
     var numberEl = d.$('#bulletin-number');
     var textEl = d.$('#bulletin-text');
     var detailEl = d.$('#bulletin-detail');
     var railEl = d.$('#bulletin-rail');
     var playButton = d.$('#bulletin-play');
+    var kindEl = d.$('#bulletin-kind');
+    var sourceEl = d.$('#bulletin-source');
 
     var cfg = demoConfig();
-    var trace = null;
-    for (var attempt = 0; attempt < 12 && !trace; attempt++) {
-      var office = XB.Office.create(cfg);
-      var from = office.lines[Math.floor(Math.random() * office.lines.length)];
-      var to;
-      do { to = office.lines[Math.floor(Math.random() * office.lines.length)]; }
-      while (to.id === from.id || to.llf === from.llf);
-      trace = traceCall(office, from, to);
+    var diagram = null, sketches = [], trace = null, railNodes = [];
+    var index = 0, playing = false, elapsed = 0;
+    var kind = 'intraoffice';
+
+    function traceFor(which) {
+      for (var attempt = 0; attempt < 14; attempt++) {
+        var office = XB.Office.create(cfg);
+        var from = office.lines[Math.floor(Math.random() * office.lines.length)];
+        var to;
+        do { to = office.lines[Math.floor(Math.random() * office.lines.length)]; }
+        while (to.id === from.id || to.llf === from.llf);
+        var got = traceCall(office, which, from, to);
+        if (got) return got;
+      }
+      return null;
     }
 
-    // Step markers along the top, so the whole sequence is visible at once.
-    var railNodes = sketches.map(function (sketch, i) {
-      return el('button', {
-        type: 'button', class: 'pip', 'aria-label': 'Sketch ' + sketch.n + ': ' + sketch.title,
-        text: String(sketch.n),
-        onclick: function () { pause(); show(i); }
-      });
-    });
-    d.mount(railEl, railNodes);
+    function build(which) {
+      kind = which;
+      diagram = XB.ui.frameDiagram(mount, which);
+      sketches = diagram.sketches;
+      trace = traceFor(which);
+      if (sourceEl) sourceEl.textContent = diagram.board.source;
 
-    var index = 0, playing = false, elapsed = 0;
+      railNodes = sketches.map(function (sketch, i) {
+        return el('button', {
+          type: 'button', class: 'pip', text: String(sketch.n),
+          'aria-label': 'Step ' + sketch.n + ': ' + sketch.title,
+          onclick: function () { pause(); show(i); }
+        });
+      });
+      d.mount(railEl, railNodes);
+      show(0);
+    }
 
     function show(next) {
       index = (next + sketches.length) % sketches.length;
       elapsed = 0;
       var sketch = sketches[index];
       diagram.setStep(sketch);
-      numberEl.textContent = 'Sketch ' + sketch.n + ' of 15';
+      numberEl.textContent = (kind === 'intraoffice' ? 'Sketch ' : 'Step ') +
+        sketch.n + ' of ' + sketches.length;
       titleEl.textContent = sketch.title;
       textEl.textContent = sketch.text;
       detailEl.textContent = trace ? sketch.detail(trace) : '';
@@ -4919,6 +5678,22 @@ text.hot   { fill: var(--signal); }
       playButton.textContent = 'Play sequence';
       playButton.setAttribute('aria-pressed', 'false');
     }
+
+    var kinds = [['intraoffice', 'Intraoffice'], ['outgoing', 'Outgoing'], ['incoming', 'Incoming']];
+    var kindButtons = kinds.map(function (k) {
+      return el('button', {
+        type: 'button', text: k[1],
+        'aria-pressed': k[0] === 'intraoffice' ? 'true' : 'false',
+        onclick: function () {
+          pause();
+          kindButtons.forEach(function (b, i) {
+            b.setAttribute('aria-pressed', kinds[i][0] === k[0] ? 'true' : 'false');
+          });
+          build(k[0]);
+        }
+      });
+    });
+    d.mount(kindEl, kindButtons);
 
     playButton.addEventListener('click', function () {
       playing = !playing;
@@ -4936,19 +5711,25 @@ text.hot   { fill: var(--signal); }
     });
     ticker.start();
 
-    show(0);
+    build('intraoffice');
   }
 
   /* ------------------------------------------------------------------ *
-   * Sheet 6 — traffic
+   * Sheet 7 — traffic
    * ------------------------------------------------------------------ */
 
   var FAILURE_LABELS = {
     'trunks-busy': 'All intraoffice trunks busy',
     'registers-busy': 'All originating registers busy',
     'no-path-register': 'No path to an idle register',
-    'no-path-trunk': 'No path to an idle trunk',
+    'no-path-trunk': 'No path to an intraoffice trunk',
     'no-path-called': 'No path to the called line',
+    'outgoing-trunks-busy': 'All outgoing trunks busy',
+    'no-path-outgoing': 'No path to an outgoing trunk',
+    'senders-busy': 'All senders of that type busy',
+    'incoming-trunks-busy': 'All incoming trunks busy',
+    'incoming-registers-busy': 'All incoming registers busy',
+    'no-path-incoming': 'No path from the incoming trunk',
     'called-busy': 'Called line busy',
     'vacant': 'Vacant number',
     'other': 'Other'
@@ -4985,11 +5766,15 @@ text.hot   { fill: var(--signal); }
       var s = office.stats;
       var pct = s.attempts ? (100 * s.blocked / s.attempts) : 0;
 
+      var kinds = s.byKind || {};
       var items = [
         ['Office clock', Math.floor(office.clock / 1000) + ' s'],
         ['Call attempts', s.attempts.toLocaleString()],
+        ['  intraoffice / out / in',
+          (kinds.intraoffice || 0) + ' / ' + (kinds.outgoing || 0) + ' / ' + (kinds.incoming || 0)],
         ['Completed', s.completed.toLocaleString()],
         ['Blocked', s.blocked.toLocaleString() + '  (' + pct.toFixed(1) + '%)'],
+        ['Busy or vacant', (s.busy || 0).toLocaleString()],
         ['Lines busy', c.linesBusy + ' / ' + c.linesTotal]
       ];
 
@@ -4998,7 +5783,12 @@ text.hot   { fill: var(--signal); }
         ['Line links', c.lineLinksBusy, c.lineLinksTotal],
         ['Trunk links', c.trunkLinksBusy, c.trunkLinksTotal],
         ['Intraoffice trunks', c.intraofficeBusy, c.intraofficeTotal],
+        ['Outgoing trunks', c.outgoingBusy, c.outgoingTotal],
+        ['Incoming trunks', c.incomingBusy, c.incomingTotal],
         ['Originating registers', c.registersBusy, c.registersTotal],
+        ['Outgoing senders', c.sendersBusy, c.sendersTotal],
+        ['Incoming registers', c.incomingRegistersBusy, c.incomingRegistersTotal],
+        ['Tone trunks', c.toneBusy, c.toneTotal],
         ['Markers', c.markersBusy, c.markersTotal]
       ];
 

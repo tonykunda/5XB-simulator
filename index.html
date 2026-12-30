@@ -472,32 +472,35 @@
     <div class="titleblock">
       <span class="sheetno">Sheet 6</span>
       <span>Completion of a call</span>
-      <span>Ed. Bulletin 2.5-B-1</span>
+      <span id="bulletin-source">Ed. Bulletin 2.5-B-1</span>
     </div>
-    <h2>Fifteen sketches, and every frame the call touches.</h2>
+    <h2>Three kinds of call, and what each one costs.</h2>
     <p class="lede">
-      Western Electric's own training bulletin walked one intraoffice call across
-      fifteen sketches, lighting up the frames involved at each stage. This is
-      that sequence, with a real call from the engine underneath it.
+      An office carries calls that start here, calls that leave, and calls that
+      arrive. Western Electric drew all three. These are those sequences, with a
+      real call from the engine underneath each one.
     </p>
   </div>
 
   <figure class="figure">
     <div class="figure__stage" id="bulletin-diagram"></div>
     <div class="figure__bar">
+      <div class="pips" id="bulletin-kind" role="group" aria-label="Kind of call"></div>
+    </div>
+    <div class="figure__bar">
       <button type="button" class="primary" id="bulletin-play" aria-pressed="false">Play sequence</button>
       <button type="button" id="bulletin-prev">Back</button>
       <button type="button" id="bulletin-next">Next</button>
-      <div class="pips" id="bulletin-rail" role="group" aria-label="Jump to a sketch"></div>
+      <div class="pips" id="bulletin-rail" role="group" aria-label="Jump to a step"></div>
     </div>
     <figcaption>
       <span class="legend" style="margin-bottom:.5rem">
         <span class="legend__item"><span class="swatch swatch--signal"></span>Talking path</span>
         <span class="legend__item"><span class="swatch swatch--control"></span>Control leads</span>
       </span>
-      Frames not yet involved are left as blank outlines, the way the bulletin
-      draws them. The equipment named below each sketch is what the marker
-      actually selected on this call, not an illustration.
+      Frames not yet involved are left as blank outlines, the way both documents
+      draw them. The equipment named below each step is what the marker actually
+      selected on this call, not an illustration.
     </figcaption>
   </figure>
 
@@ -510,26 +513,40 @@
     </div>
 
     <aside class="prose">
-      <h3>What the sequence gets right that a summary would not</h3>
+      <h3>The cost of a call</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>&nbsp;</th><th>Intra</th><th>Out</th><th>In</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Channels</td><td>2</td><td>1</td><td>1</td></tr>
+            <tr><td>Trunk outlets</td><td>2</td><td>1</td><td>1</td></tr>
+            <tr><td>Originating register</td><td>yes</td><td>yes</td><td>no</td></tr>
+            <tr><td>Dialing connection</td><td>yes</td><td>yes</td><td>no</td></tr>
+            <tr><td>Marker seizures</td><td>2</td><td>2</td><td>1</td></tr>
+            <tr><td>Sender / inc. register</td><td>—</td><td>sender</td><td>register</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="note">
-        <b>The connector frames are real frames.</b> A marker does not touch a line
-        link frame directly — it goes through a line link connector frame, and the
-        line link frame reaches the marker through a <em>different</em> frame again,
-        the line link marker connector. Four connector frames appear in this call,
-        each seized and released within the second the marker is working.
+        <b>An intraoffice call is the expensive one.</b> The fabric only runs one
+        way, line link frame to trunk link frame, so a call between two customers
+        here has to cross it twice and turn around at an intra-office trunk — two
+        channels, two outlets on the trunk switches.
       </p>
       <p class="note">
-        <b>The terminating channel is built first.</b> Sketch 11 closes the path from
-        the intra-office trunk to the called line; only in sketch 12 does the marker
-        go back for the calling line. Doing it the other way round would still
-        produce a working call, which is exactly why it is worth being precise.
+        <b>An incoming call is the cheapest.</b> Nobody dialled in this building,
+        so it needs no originating register and no dialing connection at all; the
+        digits arrive from the distant office already dialled. One marker seizure,
+        one channel.
       </p>
       <p class="note">
-        <b>The dialing channel is released between selecting and closing.</b> In
-        sketch 12 the marker picks the originating channel while the caller is still
-        connected to the register, then drops that connection, then closes through.
-        And the line link it was using may be reused as part of the new channel —
-        which is why the register was told to remember it back in sketch 5.
+        <b>But the incoming call is the one the marker cannot help.</b> On the other
+        two it may recycle — drop the trunk it was holding and take another — and
+        reroute to a tone trunk if that fails. On an incoming call the trunk was
+        chosen by the distant office, so there is nothing to swap. If no channel is
+        idle, the marker sets reorder on the ringing selection switch and lets go.
       </p>
     </aside>
   </div>
@@ -547,8 +564,8 @@
     </div>
     <h2>Load it until it breaks.</h2>
     <p class="lede">
-      Every link in the building, one cell each. Run the office and watch which
-      part gives out first.
+      Every link in the building, one cell each, carrying all three kinds of call
+      at once. Run the office and watch which part gives out first.
     </p>
   </div>
 
@@ -565,9 +582,10 @@
     </div>
     <figcaption>
       Calls per line per hour. A quiet evening is around 1; this office is
-      engineered for a busy hour near 2.5, where 100 intraoffice trunks carry about
-      86 erlangs at a one-percent grade of service. Past that you are watching a
-      real exchange fail in the order a real one would.
+      engineered for a busy hour near 2.5, where it blocks well under one percent.
+      Customers originate intraoffice and outgoing calls; incoming calls arrive
+      from the connecting offices on their own, whatever this office's customers
+      happen to be doing.
     </figcaption>
   </figure>
 
@@ -592,33 +610,57 @@
   <div class="prose" style="margin-top:2.5rem">
     <h3>The failure moves earlier in the call as the load climbs</h3>
     <p>
-      Past the busy hour, the first thing to give is the
+      Past the busy hour the first thing to give is the
       <em class="term">intraoffice trunk</em> group, and it gives while the junctor
-      field is still visibly idle — around 230 of 400 junctors held. That is not a
-      modelling artefact, it falls out of the frame dimensions. A trunk link frame
-      terminates 200 junctors but has only 160 outlets on its trunk switches, and an
-      intraoffice call eats two of those outlets against two junctors. For
-      intraoffice traffic the trunk switches are simply the tighter resource.
+      field is still visibly idle. That is not a modelling artefact, it falls out
+      of the frame dimensions: a trunk link frame terminates 200 junctors but has
+      only 160 outlets on its trunk switches, and an intraoffice call eats two of
+      those outlets against two junctors. For intraoffice traffic the trunk
+      switches are simply the tighter resource.
     </p>
     <p>
       Keep pushing and the failure moves <em>backwards through the call</em>. The
       office stops being able to hear what number you wanted: callers cannot get
       dial tone, because there are only <strong>twenty originating registers</strong>
       for 1160 lines. That is not a frugal choice on our part — the practice puts a
-      hard maximum of ten registers on a trunk link frame. Ten registers a frame is
-      plenty when a register is held for a few seconds, and nowhere near enough when
-      everyone is dialling at once.
+      hard maximum of ten registers on a trunk link frame. Ten a frame is plenty
+      when a register is held for a few seconds, and nowhere near enough when
+      everybody is dialling at once.
     </p>
     <p class="claim">
       Dialling is ten seconds. The marker's whole job is under one.
     </p>
     <p>
-      Which is the clearest possible argument for the call-back principle on Sheet 5.
-      A register and its dialing channel are held for the entire ten seconds a human
-      takes to turn a dial seven times — an eternity next to the marker — and the
-      instant the digits are in, the office takes all of it back. Watch the register
-      meter while you run the office hot: that scarce little group of twenty is doing
-      the most thankless work in the building.
+      Which is the clearest argument for the call-back on Sheet 6. A register and
+      its dialing connection are held for the entire ten seconds a human takes to
+      turn a dial seven times, and the instant the digits are in, the office takes
+      all of it back.
+    </p>
+    <h3 style="margin-top:1.5rem">The three kinds fail differently</h3>
+    <p>
+      Watch the failure table and you will see them separate. <b>Outgoing</b> calls
+      are the sturdiest: they need one channel, and if the marker cannot reach the
+      trunk it picked, it recycles — drops that trunk, takes another, usually on
+      another frame — and only then gives up to a tone trunk. They have a second
+      failure mode nothing else has, though: no idle sender of the right type. An
+      office that speaks dial pulse is no use to a call that needs multifrequency,
+      and a sender sitting idle in the wrong group might as well not exist.
+    </p>
+    <p>
+      <b>Incoming</b> calls are the fragile ones, and it is worth seeing why. They
+      cost the least — one channel, one outlet, no originating register, no dialing
+      connection, a single marker seizure — but the marker has no room to
+      manoeuvre. The trunk was chosen by the distant office before this office
+      heard anything about the call, so there is nothing to swap and no recycle to
+      make. If no channel to that one trunk is idle, the marker sets reorder on the
+      ringing selection switch and lets go.
+    </p>
+    <p class="note">
+      So the cheapest call in the building is also the one most likely to be turned
+      away by a congested fabric. At heavy load you will see
+      <i>all incoming trunks busy</i> climb fastest of the trunk failures — the
+      connecting offices keep offering calls regardless of how this office is
+      doing, which is exactly what makes incoming traffic hard to engineer for.
     </p>
   </div>
 </section>
@@ -631,23 +673,29 @@
     <div class="prose">
       <h3>What is modelled, and what is not</h3>
       <p class="note">
-        The fabric, the junctor grouping, the path hunt, marker seizure and holding
-        times, number group translation, the call-back, and intraoffice call
-        processing are all modelled at the link level. Calls really contend for real
-        resources, and the blocking on Sheet 6 emerges from that contention rather
+        The fabric, the junctor grouping, the path hunt and its recycle, marker
+        seizure and holding times, number group translation, the call-back, and all
+        three call flows — intraoffice, outgoing with its senders, incoming with its
+        registers — are modelled at the link level. Calls really contend for real
+        resources, and the blocking on Sheet 7 emerges from that contention rather
         than from a script.
       </p>
       <p class="note">
-        The connector frames on Sheet 6 are named and sequenced as the bulletin
-        gives them, but their capacity is not modelled — they are never a source of
+        The connector frames on Sheet 6 are named and sequenced as the documents
+        give them, but their capacity is not modelled — they are never a source of
         congestion here, and the sources consulted do not give their quantities.
+        The same goes for the sender links and incoming register links: the
+        circuits at each end contend, the links between them do not.
       </p>
       <p class="note">
-        Not modelled: relay-by-relay marker internals, sender and incoming register
-        MF signalling, AMA recording, ringing selection and party-line frequency
-        coding, coin control, PBX line hunting, tone trunks, and the outgoing and
-        incoming trunk call flows — those trunk groups exist on the frames and
-        occupy terminals, but only intraoffice calls are processed end to end.
+        Not modelled: relay-by-relay marker internals, the actual MF and dial pulse
+        signalling a sender or incoming register performs, AMA recording, ringing
+        selection and party-line frequency coding, coin control and coin
+        supervisory circuits, ANI, terminal and PBX line hunting, the timed-release
+        feature, reverting calls, foreign area translation, alternate routing,
+        intermarker group operation, and the tandem and toll centre switching
+        features. Senders and incoming registers are modelled as typed, countable
+        circuits that are seized and released — not as pulse generators.
       </p>
     </div>
     <div class="prose">

@@ -468,62 +468,91 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Sheet 7 — Completion of a call (Ed Bulletin 2.5-B-1)
+   * Sheet 6 — Completion of a call, three ways
    * ------------------------------------------------------------------ */
 
   /*
-   * Run one call to the talking state and record what the marker actually
-   * chose along the way. The channels have to be snapshotted as they are
-   * built, because the dialing channel is released before the call is up --
+   * Run one call of a given kind to the talking state, recording what the
+   * marker actually chose. The channels have to be snapshotted as they are
+   * built, because the dialing connection is released before the call is up --
    * that is the whole point of the call-back, and it means the finished call
-   * object no longer knows what it used.
+   * no longer knows what it used.
    */
-  function traceCall(office, from, to) {
-    var call = XB.Office.originate(office, from, to.station);
+  function traceCall(office, kind, from, to) {
+    var call;
+    if (kind === 'incoming') {
+      call = XB.Office.arrive(office, to.station, 'MF');
+    } else if (kind === 'outgoing') {
+      call = XB.Office.originate(office, from, 5000,
+        { outgoing: true, office: XB.config.connectingOffices[0] });
+    } else {
+      call = XB.Office.originate(office, from, to.station);
+    }
     if (!call) return null;
 
+    var census = XB.Fabric.census(office);
     var trace = {
-      callingDn: from.dn,
-      calledDn: to.dn,
-      callingLen: XB.Fabric.len(from),
-      callingCos: from.cos,
-      calledLen: XB.Fabric.len(to),
-      registersIdle: 0, registersTotal: 0,
-      trunksIdle: 0, trunksTotal: 0,
+      kind: kind,
+      callingDn: from ? from.dn : null,
+      callingLen: from ? XB.Fabric.len(from) : null,
+      callingCos: from ? from.cos : null,
+      calledDn: kind === 'outgoing'
+        ? XB.config.connectingOffices[0].code + '-5000'
+        : (to ? to.dn : null),
+      calledLen: to ? XB.Fabric.len(to) : null,
+      registersIdle: census.registersTotal - census.registersBusy,
+      registersTotal: census.registersTotal,
+      trunksIdle: (census.intraofficeTotal - census.intraofficeBusy) / 2,
+      trunksTotal: census.intraofficeTotal / 2,
       lineLinkReused: false
     };
 
-    var census = XB.Fabric.census(office);
-    trace.registersIdle = census.registersTotal - census.registersBusy;
-    trace.registersTotal = census.registersTotal;
+    if (kind === 'outgoing') {
+      var co = XB.config.connectingOffices[0];
+      trace.officeCode = co.code;
+      trace.officeName = co.name;
+      trace.pulsing = co.pulsing;
+    }
 
     var elapsed = 0;
     while (call.state !== 'talking' && call.state !== 'done' &&
-           call.state !== 'failed' && elapsed < 120000) {
+           call.state !== 'failed' && elapsed < 200000) {
       var before = call.state;
       XB.Office.step(office, 25);
       elapsed += 25;
 
-      // Snapshot each channel while it exists.
       if (!trace.dialing && call.dialingChannel) {
         trace.dialing = call.dialingChannel;
         var reg = office.terminals[call.dialingChannel.terminalId];
         trace.registerGroup = reg.group;
         trace.registerTlf = reg.tlf;
         trace.dialToneMarker = markerNameFrom(call, 'dialTone');
-        var c2 = XB.Fabric.census(office);
-        trace.trunksIdle = (c2.intraofficeTotal - c2.intraofficeBusy) / 2;
-        trace.trunksTotal = c2.intraofficeTotal / 2;
       }
-      if (!trace.completingMarker && before === 'cm-working') {
+      if (!trace.completingMarker &&
+          (before === 'cm-working' || before === 'incoming-digits')) {
         trace.completingMarker = markerNameFrom(call, 'completing');
+      }
+      if (!trace.senderLabel && call.senderId !== null && call.senderId !== undefined) {
+        trace.senderLabel = office.senders[call.senderId].label;
+      }
+      if (!trace.incomingRegisterLabel &&
+          call.incomingRegisterId !== null && call.incomingRegisterId !== undefined) {
+        trace.incomingRegisterLabel = office.incomingRegisters[call.incomingRegisterId].label;
+      }
+      if (kind === 'incoming' && !trace.trunkGroup &&
+          call.incomingTrunkId !== null && call.incomingTrunkId !== undefined) {
+        var it = office.terminals[call.incomingTrunkId];
+        if (it) { trace.trunkGroup = it.group; trace.trunkTlf = it.tlf; }
       }
       if (!trace.terminating && call.terminatingChannel) {
         trace.terminating = call.terminatingChannel;
-        trace.trunkGroup = office.terminals[call.intraofficeTrunkId].group;
+        var term = office.terminals[call.terminatingChannel.terminalId];
+        if (kind !== 'incoming') { trace.trunkGroup = term.group; trace.trunkTlf = term.tlf; }
       }
       if (!trace.originating && call.originatingChannel) {
         trace.originating = call.originatingChannel;
+        var ot = office.terminals[call.originatingChannel.terminalId];
+        if (kind === 'outgoing') { trace.trunkGroup = ot.group; trace.trunkTlf = ot.tlf; }
         trace.lineLinkReused = !!(trace.dialing &&
           trace.dialing.channel === call.originatingChannel.channel &&
           trace.dialing.lineLink.lineSwitch === call.originatingChannel.lineLink.lineSwitch);
@@ -532,11 +561,8 @@
 
     if (call.state !== 'talking') return null;
 
-    trace.numberGroup = call.translation ? call.translation.group : '—';
+    trace.numberGroup = call.translation ? call.translation.group : '\u2014';
     trace.sameMarker = trace.dialToneMarker === trace.completingMarker;
-    // Both marker seizures, the dial tone job and the completing job.
-    trace.markerMs = office.cfg.timing.markerDialToneJob +
-                     office.cfg.timing.markerCompletingJob;
     trace.call = call;
     return trace;
   }
@@ -556,44 +582,58 @@
     var mount = d.$('#bulletin-diagram');
     if (!mount) return;
 
-    var diagram = XB.ui.frameDiagram(mount);
-    var sketches = diagram.sketches;
     var titleEl = d.$('#bulletin-title');
     var numberEl = d.$('#bulletin-number');
     var textEl = d.$('#bulletin-text');
     var detailEl = d.$('#bulletin-detail');
     var railEl = d.$('#bulletin-rail');
     var playButton = d.$('#bulletin-play');
+    var kindEl = d.$('#bulletin-kind');
+    var sourceEl = d.$('#bulletin-source');
 
     var cfg = demoConfig();
-    var trace = null;
-    for (var attempt = 0; attempt < 12 && !trace; attempt++) {
-      var office = XB.Office.create(cfg);
-      var from = office.lines[Math.floor(Math.random() * office.lines.length)];
-      var to;
-      do { to = office.lines[Math.floor(Math.random() * office.lines.length)]; }
-      while (to.id === from.id || to.llf === from.llf);
-      trace = traceCall(office, from, to);
+    var diagram = null, sketches = [], trace = null, railNodes = [];
+    var index = 0, playing = false, elapsed = 0;
+    var kind = 'intraoffice';
+
+    function traceFor(which) {
+      for (var attempt = 0; attempt < 14; attempt++) {
+        var office = XB.Office.create(cfg);
+        var from = office.lines[Math.floor(Math.random() * office.lines.length)];
+        var to;
+        do { to = office.lines[Math.floor(Math.random() * office.lines.length)]; }
+        while (to.id === from.id || to.llf === from.llf);
+        var got = traceCall(office, which, from, to);
+        if (got) return got;
+      }
+      return null;
     }
 
-    // Step markers along the top, so the whole sequence is visible at once.
-    var railNodes = sketches.map(function (sketch, i) {
-      return el('button', {
-        type: 'button', class: 'pip', 'aria-label': 'Sketch ' + sketch.n + ': ' + sketch.title,
-        text: String(sketch.n),
-        onclick: function () { pause(); show(i); }
-      });
-    });
-    d.mount(railEl, railNodes);
+    function build(which) {
+      kind = which;
+      diagram = XB.ui.frameDiagram(mount, which);
+      sketches = diagram.sketches;
+      trace = traceFor(which);
+      if (sourceEl) sourceEl.textContent = diagram.board.source;
 
-    var index = 0, playing = false, elapsed = 0;
+      railNodes = sketches.map(function (sketch, i) {
+        return el('button', {
+          type: 'button', class: 'pip', text: String(sketch.n),
+          'aria-label': 'Step ' + sketch.n + ': ' + sketch.title,
+          onclick: function () { pause(); show(i); }
+        });
+      });
+      d.mount(railEl, railNodes);
+      show(0);
+    }
 
     function show(next) {
       index = (next + sketches.length) % sketches.length;
       elapsed = 0;
       var sketch = sketches[index];
       diagram.setStep(sketch);
-      numberEl.textContent = 'Sketch ' + sketch.n + ' of 15';
+      numberEl.textContent = (kind === 'intraoffice' ? 'Sketch ' : 'Step ') +
+        sketch.n + ' of ' + sketches.length;
       titleEl.textContent = sketch.title;
       textEl.textContent = sketch.text;
       detailEl.textContent = trace ? sketch.detail(trace) : '';
@@ -607,6 +647,22 @@
       playButton.textContent = 'Play sequence';
       playButton.setAttribute('aria-pressed', 'false');
     }
+
+    var kinds = [['intraoffice', 'Intraoffice'], ['outgoing', 'Outgoing'], ['incoming', 'Incoming']];
+    var kindButtons = kinds.map(function (k) {
+      return el('button', {
+        type: 'button', text: k[1],
+        'aria-pressed': k[0] === 'intraoffice' ? 'true' : 'false',
+        onclick: function () {
+          pause();
+          kindButtons.forEach(function (b, i) {
+            b.setAttribute('aria-pressed', kinds[i][0] === k[0] ? 'true' : 'false');
+          });
+          build(k[0]);
+        }
+      });
+    });
+    d.mount(kindEl, kindButtons);
 
     playButton.addEventListener('click', function () {
       playing = !playing;
@@ -624,19 +680,25 @@
     });
     ticker.start();
 
-    show(0);
+    build('intraoffice');
   }
 
   /* ------------------------------------------------------------------ *
-   * Sheet 6 — traffic
+   * Sheet 7 — traffic
    * ------------------------------------------------------------------ */
 
   var FAILURE_LABELS = {
     'trunks-busy': 'All intraoffice trunks busy',
     'registers-busy': 'All originating registers busy',
     'no-path-register': 'No path to an idle register',
-    'no-path-trunk': 'No path to an idle trunk',
+    'no-path-trunk': 'No path to an intraoffice trunk',
     'no-path-called': 'No path to the called line',
+    'outgoing-trunks-busy': 'All outgoing trunks busy',
+    'no-path-outgoing': 'No path to an outgoing trunk',
+    'senders-busy': 'All senders of that type busy',
+    'incoming-trunks-busy': 'All incoming trunks busy',
+    'incoming-registers-busy': 'All incoming registers busy',
+    'no-path-incoming': 'No path from the incoming trunk',
     'called-busy': 'Called line busy',
     'vacant': 'Vacant number',
     'other': 'Other'
@@ -673,11 +735,15 @@
       var s = office.stats;
       var pct = s.attempts ? (100 * s.blocked / s.attempts) : 0;
 
+      var kinds = s.byKind || {};
       var items = [
         ['Office clock', Math.floor(office.clock / 1000) + ' s'],
         ['Call attempts', s.attempts.toLocaleString()],
+        ['  intraoffice / out / in',
+          (kinds.intraoffice || 0) + ' / ' + (kinds.outgoing || 0) + ' / ' + (kinds.incoming || 0)],
         ['Completed', s.completed.toLocaleString()],
         ['Blocked', s.blocked.toLocaleString() + '  (' + pct.toFixed(1) + '%)'],
+        ['Busy or vacant', (s.busy || 0).toLocaleString()],
         ['Lines busy', c.linesBusy + ' / ' + c.linesTotal]
       ];
 
@@ -686,7 +752,12 @@
         ['Line links', c.lineLinksBusy, c.lineLinksTotal],
         ['Trunk links', c.trunkLinksBusy, c.trunkLinksTotal],
         ['Intraoffice trunks', c.intraofficeBusy, c.intraofficeTotal],
+        ['Outgoing trunks', c.outgoingBusy, c.outgoingTotal],
+        ['Incoming trunks', c.incomingBusy, c.incomingTotal],
         ['Originating registers', c.registersBusy, c.registersTotal],
+        ['Outgoing senders', c.sendersBusy, c.sendersTotal],
+        ['Incoming registers', c.incomingRegistersBusy, c.incomingRegistersTotal],
+        ['Tone trunks', c.toneBusy, c.toneTotal],
         ['Markers', c.markersBusy, c.markersTotal]
       ];
 

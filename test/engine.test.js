@@ -444,6 +444,212 @@ test('calling a busy line gets busy tone, not a wedged path', function () {
   assert.strictEqual(after.registersBusy, before.registersBusy, 'register handed back');
 });
 
+console.log('\noutgoing calls (BSP 4.35-4.40)');
+
+function runUntilDone(office, call, rnd, limitMs) {
+  var elapsed = 0;
+  while (call.state !== 'done' && elapsed < (limitMs || 400000)) {
+    XB.Office.step(office, 50, rnd);
+    elapsed += 50;
+  }
+  return call;
+}
+
+test('an outgoing call takes a sender, one channel, and gives it all back', function () {
+  var rnd = seeded(40);
+  var office = XB.Office.create(XB.config, rnd);
+  var before = XB.Fabric.census(office);
+
+  var line = office.lines[33];
+  var call = XB.Office.originate(office, line, 5000, { outgoing: true, rnd: rnd });
+  assert.strictEqual(call.kind, 'outgoing');
+  assert.ok(call.calledOffice, 'a connecting office was chosen');
+
+  // Run as far as the talking state and check what is held.
+  var elapsed = 0, sawSender = false, channelsHeld = 0;
+  while (call.state !== 'talking' && call.state !== 'done' && elapsed < 200000) {
+    XB.Office.step(office, 25, rnd);
+    elapsed += 25;
+    if (call.senderId !== null && call.senderId !== undefined) sawSender = true;
+    if (call.state === 'outpulsing') {
+      channelsHeld = [call.dialingChannel, call.originatingChannel, call.terminatingChannel]
+        .filter(Boolean).length;
+    }
+  }
+
+  assert.ok(sawSender, 'an outgoing sender must be seized');
+  assert.strictEqual(channelsHeld, 1,
+    'an outgoing call holds exactly one channel, line to outgoing trunk');
+  assert.ok(call.log.some(function (e) { return /outgoing sender connector/.test(e.text); }),
+    'the sender is reached through its connector');
+
+  runUntilDone(office, call, rnd);
+  assert.strictEqual(call.outcome, 'completed', call.failureReason);
+
+  var after = XB.Fabric.census(office);
+  assert.strictEqual(after.sendersBusy, before.sendersBusy, 'sender released after outpulsing');
+  assert.strictEqual(after.outgoingBusy, before.outgoingBusy, 'outgoing trunk released');
+  assert.strictEqual(after.junctorsBusy, before.junctorsBusy, 'junctors returned');
+  assert.strictEqual(after.registersBusy, before.registersBusy, 'register returned');
+  assert.strictEqual(line.state, 'idle', 'calling line restored');
+});
+
+test('the sender matches the pulsing the connecting office wants (BSP 4.37)', function () {
+  var rnd = seeded(41);
+  var office = XB.Office.create(XB.config, rnd);
+  var dp = XB.config.connectingOffices.filter(function (o) { return o.pulsing === 'DP'; })[0];
+
+  var call = XB.Office.originate(office, office.lines[12], 5000,
+    { outgoing: true, office: dp, rnd: rnd });
+
+  var seen = null, elapsed = 0;
+  while (call.state !== 'talking' && call.state !== 'done' && elapsed < 200000) {
+    XB.Office.step(office, 25, rnd);
+    elapsed += 25;
+    if (call.senderId !== null && call.senderId !== undefined && seen === null) {
+      seen = office.senders[call.senderId].type;
+    }
+  }
+  assert.strictEqual(seen, 'DP', 'a dial pulse office must get a dial pulse sender');
+});
+
+test('no sender of the right type means the call does not go', function () {
+  var rnd = seeded(42);
+  var office = XB.Office.create(XB.config, rnd);
+  var dp = XB.config.connectingOffices.filter(function (o) { return o.pulsing === 'DP'; })[0];
+
+  office.senders.forEach(function (snd) {
+    if (snd.type === 'DP') snd.state = XB.Fabric.BUSY;
+  });
+
+  var call = XB.Office.originate(office, office.lines[20], 5000,
+    { outgoing: true, office: dp, rnd: rnd });
+  runUntilDone(office, call, rnd);
+
+  assert.strictEqual(call.failureKey, 'senders-busy', call.failureReason);
+  assert.ok(office.senders.some(function (s) { return s.type === 'MF' && !s.state; }),
+    'MF senders were idle the whole time and are no use to a DP office');
+});
+
+console.log('\nincoming calls (BSP 4.41-4.47)');
+
+test('an incoming call needs no register and no dialing connection', function () {
+  var rnd = seeded(43);
+  var office = XB.Office.create(XB.config, rnd);
+  var before = XB.Fabric.census(office);
+  var target = office.lines[700];
+
+  var call = XB.Office.arrive(office, target.station, 'MF', rnd);
+  assert.strictEqual(call.kind, 'incoming');
+  assert.strictEqual(call.callingLineId, null, 'it starts at a trunk, not a line');
+
+  var elapsed = 0, maxChannels = 0, usedOriginatingRegister = false;
+  while (call.state !== 'talking' && call.state !== 'done' && elapsed < 200000) {
+    XB.Office.step(office, 25, rnd);
+    elapsed += 25;
+    if (call.dialingChannel) usedOriginatingRegister = true;
+    maxChannels = Math.max(maxChannels,
+      [call.dialingChannel, call.originatingChannel, call.terminatingChannel].filter(Boolean).length);
+  }
+
+  assert.ok(!usedOriginatingRegister, 'no originating register: the digits already arrived');
+  assert.strictEqual(maxChannels, 1, 'one channel, trunk to called line');
+  assert.strictEqual(target.state, 'talking', 'the called line answered');
+
+  runUntilDone(office, call, rnd);
+  var after = XB.Fabric.census(office);
+  assert.strictEqual(after.incomingBusy, before.incomingBusy, 'incoming trunk released');
+  assert.strictEqual(after.incomingRegistersBusy, before.incomingRegistersBusy,
+    'incoming register released');
+  assert.strictEqual(after.junctorsBusy, before.junctorsBusy, 'junctor returned');
+  assert.strictEqual(target.state, 'idle', 'called line restored');
+});
+
+test('an incoming call with every trunk busy never reaches the fabric', function () {
+  var rnd = seeded(44);
+  var office = XB.Office.create(XB.config, rnd);
+  office.terminals.forEach(function (t) {
+    if (t.kind === 'incoming') t.state = XB.Fabric.BUSY;
+  });
+
+  var before = XB.Fabric.census(office);
+  var call = XB.Office.arrive(office, office.lines[100].station, 'MF', rnd);
+  assert.strictEqual(call.failureKey, 'incoming-trunks-busy');
+
+  var after = XB.Fabric.census(office);
+  assert.strictEqual(after.junctorsBusy, before.junctorsBusy, 'no junctor was touched');
+  assert.strictEqual(after.incomingRegistersBusy, before.incomingRegistersBusy,
+    'no incoming register was touched');
+});
+
+test('an incoming call to a busy line sets a busy signal and lets go', function () {
+  var rnd = seeded(45);
+  var office = XB.Office.create(XB.config, rnd);
+  var victim = office.lines[400];
+  victim.state = 'talking';
+
+  var before = XB.Fabric.census(office);
+  var call = XB.Office.arrive(office, victim.station, 'MF', rnd);
+  runUntilDone(office, call, rnd);
+
+  assert.strictEqual(call.outcome, 'busy', call.failureReason);
+  victim.state = 'idle';
+  var after = XB.Fabric.census(office);
+  assert.strictEqual(after.incomingBusy, before.incomingBusy, 'incoming trunk handed back');
+  assert.strictEqual(after.incomingRegistersBusy, before.incomingRegistersBusy,
+    'incoming register handed back');
+});
+
+console.log('\nrecycling (BSP 4.29)');
+
+test('the marker recycles once and then takes a tone trunk', function () {
+  var rnd = seeded(46);
+  var office = XB.Office.create(XB.config, rnd);
+
+  // Leave two intraoffice trunks idle but make every channel to them dead, by
+  // busying the whole junctor group out of the calling line's frame.
+  var line = office.lines[0];
+  var called = office.lines[800];
+  office.junctors.forEach(function (j) {
+    if (j.llf === line.llf) j.state = XB.Fabric.BUSY;
+  });
+
+  var call = XB.Office.originate(office, line, called.station);
+  runUntilDone(office, call, rnd);
+
+  assert.strictEqual(call.outcome, 'blocked');
+  assert.ok(/recycl/i.test(call.failureReason) || call.failureKey === 'no-path-register',
+    'should report a path failure: ' + call.failureReason);
+});
+
+test('every kind of call gives its equipment back over a long mixed run', function () {
+  var rnd = seeded(47);
+  var office = XB.Office.create(XB.config, rnd);
+  for (var i = 0; i < 40000; i++) {
+    XB.Office.generateTraffic(office, 50, 6, rnd);
+    XB.Office.step(office, 50, rnd);
+  }
+  for (var j = 0; j < 30000; j++) XB.Office.step(office, 50, rnd);
+
+  assert.ok(office.stats.byKind.intraoffice > 0, 'intraoffice calls were made');
+  assert.ok(office.stats.byKind.outgoing > 0, 'outgoing calls were made');
+  assert.ok(office.stats.byKind.incoming > 0, 'incoming calls arrived');
+
+  var c = XB.Fabric.census(office);
+  assert.strictEqual(c.junctorsBusy, 0, 'junctors');
+  assert.strictEqual(c.lineLinksBusy, 0, 'line links');
+  assert.strictEqual(c.trunkLinksBusy, 0, 'trunk links');
+  assert.strictEqual(c.registersBusy, 0, 'originating registers');
+  assert.strictEqual(c.intraofficeBusy, 0, 'intraoffice trunks');
+  assert.strictEqual(c.outgoingBusy, 0, 'outgoing trunks');
+  assert.strictEqual(c.incomingBusy, 0, 'incoming trunks');
+  assert.strictEqual(c.toneBusy, 0, 'tone trunks');
+  assert.strictEqual(c.sendersBusy, 0, 'outgoing senders');
+  assert.strictEqual(c.incomingRegistersBusy, 0, 'incoming registers');
+  assert.strictEqual(c.linesBusy, 0, 'every line back on hook');
+  assert.strictEqual(c.markersBusy, 0, 'every marker released');
+});
+
 test('blocking emerges from load rather than being scripted', function () {
   var rnd = seeded(16);
   var office = XB.Office.create(XB.config, rnd);

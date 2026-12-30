@@ -10,7 +10,7 @@ selection across all three links at once; and the blocking on the traffic sheet
 emerges from that contention rather than from a script.
 
 ```
-node test/engine.test.js     # 27 tests, checked against BSP 958-110-100
+node test/engine.test.js     # 35 tests, checked against BSP 958-110-100
 node tools/build.js          # bundle to dist/artifact.html
 open index.html              # no build step needed for development
 ```
@@ -93,9 +93,12 @@ not rotated (BSP 4.192).
 
 **Outlet engineering.** The practice caps originating registers at **ten per trunk
 link frame** (BSP 4.191), so this office has twenty for 1160 lines. The 320 outlets
-are spent exactly: 20 registers, 110 intraoffice trunks (220 outlets), 50 outgoing,
-30 incoming. With dialling modelled at a realistic ten seconds, registers become the
-binding constraint well before the fabric does.
+are spent exactly: 20 registers, 90 intraoffice trunks (180 outlets), 55 outgoing,
+50 incoming, 15 tone. Groups are striped across the ten trunk switches rather than
+filling one at a time, because a switch has 16 trunks but only 20 trunk links and a
+switch packed with one busy group blocks paths to its own idle trunks. With
+dialling modelled at a realistic ten seconds, registers become the binding
+constraint well before the fabric does.
 
 ## The completing sequence
 
@@ -119,21 +122,49 @@ stores it and hands it back to the marker. That is modelled: the held line link
 is exempted from the busy test during the originating hunt, and preferred when
 free.
 
+## The three call flows
+
+**Intraoffice** (Ed. Bulletin 2.5-B-1; BSP 4.26–4.33). Two channels and two
+trunk outlets, because the fabric runs one way only and the call has to turn
+around at an intra-office trunk. The terminating connection is built first, "so
+that if the called line is busy, the marker can immediately connect the calling
+line to a tone trunk and thus save holding time on equipment" (BSP 4.26).
+
+**Outgoing** (BSP 4.35–4.40). The marker reads the office code, learns that the
+call leaves the building and what pulsing the distant office wants, and seizes an
+outgoing sender of that type through the outgoing sender connector. Senders come
+four to a frame, all of one type, so an idle MF sender is no help to a call that
+needs dial pulse. One channel, line to outgoing trunk; the sender outpulses and
+then drops itself and the sender link.
+
+**Incoming** (BSP 4.41–4.47). Starts at a trunk, not a line. The trunk seizes an
+incoming register over an incoming register link, the register records which trunk
+link frame the trunk is on, and hands the marker the digits. One channel, trunk to
+called line — and **no originating register and no dialing connection at all**,
+because nobody dialled in this building.
+
+The asymmetry worth noticing: the incoming call is the cheapest the office carries
+and the one the marker can do least for. On the other two it may **recycle** —
+release the trunk it was holding, take another, usually on another frame — and
+reroute to a tone trunk if that fails too (BSP 4.29, 4.39). On an incoming call the
+trunk was chosen by the distant office, so there is nothing to swap; failing, the
+marker sets reorder on the ringing selection switch and lets go (BSP 4.45).
+
 ## What is modelled
 
-Fabric and junctor grouping, the path hunt, marker seizure and holding times,
-number group translation, the call-back principle, intraoffice call processing,
-and traffic with emergent blocking.
+Fabric and junctor grouping, the path hunt and its recycle, marker seizure and
+holding times, number group translation, the call-back principle, all three call
+flows with their senders and registers, and traffic with emergent blocking.
 
 The connector frames are named and sequenced as the bulletin gives them, but
 their capacity is not modelled — they never cause congestion here, and the
 sources consulted do not give their quantities.
 
-**Not modelled:** relay-by-relay marker internals, sender and incoming register
-MF signalling, AMA recording, ringing selection and party-line frequency coding,
-coin control, PBX line hunting, tone trunks, and the outgoing and incoming call
-flows — those trunk groups exist on the frames and occupy terminals, but only
-intraoffice calls are processed end to end.
+**Not modelled:** relay-by-relay marker internals, the actual MF and dial pulse
+signalling a sender or incoming register performs, AMA recording, ringing selection
+and party-line frequency coding, coin control, ANI, terminal and PBX line hunting,
+the timed-release feature, reverting calls, foreign area translation, alternate
+routing, intermarker group operation, and tandem and toll centre switching.
 
 ## What the practice corrected
 

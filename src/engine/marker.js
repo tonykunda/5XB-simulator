@@ -162,6 +162,42 @@
     return result;
   }
 
+  /*
+   * Hunt with one recycle, which is what the marker actually does:
+   *
+   *   "If there is no idle channel available, the marker recycles by releasing
+   *    the intraoffice trunk it was holding and selecting another one (usually
+   *    on another frame). If there is no idle channel on this recycle, the
+   *    marker reroutes the call to a tone trunk."              (BSP 4.29)
+   *
+   * So it gets two attempts at an outlet, not an exhaustive search of every
+   * idle circuit in the office. The second attempt deliberately prefers a
+   * different trunk link frame, because a frame whose channels are congested
+   * for one outlet is likely congested for its neighbours too.
+   */
+  function huntWithRecycle(office, line, filter, rotation, exemptLineLink) {
+    var first = huntToGroup(office, line, filter, rotation, exemptLineLink);
+    if (first.found || first.failure === 'no-idle-terminal') {
+      first.recycled = false;
+      return first;
+    }
+
+    var blockedFrame = first.channels.length
+      ? office.terminals[first.channels[0].terminalId].tlf : -1;
+
+    var second = huntToGroup(office, line, function (t) {
+      return filter(t) && t.tlf !== blockedFrame;
+    }, rotation + 1, exemptLineLink);
+
+    if (!second.found && second.failure === 'no-idle-terminal') {
+      // Nothing on another frame; give the same frame one more go.
+      second = huntToGroup(office, line, filter, rotation + 1, exemptLineLink);
+    }
+    second.recycled = true;
+    if (!second.channels.length) second.channels = first.channels;
+    return second;
+  }
+
   /* Hunt from a line to one named outlet — a called line's own path. */
   function huntToTerminal(office, line, terminal, rotation, exemptLineLink) {
     var channels = enumerateChannels(office, line, terminal, exemptLineLink);
@@ -307,6 +343,7 @@
     enumerateChannels: enumerateChannels,
     selectChannel: selectChannel,
     huntToGroup: huntToGroup,
+    huntWithRecycle: huntWithRecycle,
     huntToTerminal: huntToTerminal,
     closePath: closePath,
     releasePath: releasePath,

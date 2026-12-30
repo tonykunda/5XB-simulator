@@ -88,6 +88,11 @@
       markerDialToneJob: 400,
       markerCompletingJob: 700,
       numberGroupLookup: 120,
+      // An outgoing sender outpulses the called number to the connecting
+      // office, then drops itself and the sender link (BSP 4.40).
+      senderOutpulsing: 3500,
+      // An incoming register takes the numericals off the incoming trunk.
+      incomingPulsing: 2000,
       // Dialling seven digits on a rotary dial really does take this long,
       // and the dialing channel is held for every bit of it. This number is
       // the entire reason the call-back principle exists.
@@ -108,12 +113,52 @@
     //
     // 2 frames x 160 outlets = 320, spent exactly:
     //     20 registers + 110 intraoffice (220) + 50 outgoing + 30 incoming
+    // 2 frames x 160 outlets = 320, spent exactly:
+    //   20 registers + 90 intraoffice (180) + 55 outgoing + 50 incoming + 15 tone
     terminals: {
       originatingRegistersPerFrame: 10,
-      intraofficeTrunks: 110,        // consumes 220 outlets (A and B appearances)
-      outgoingTrunks: 50,
-      incomingTrunks: 30
+      intraofficeTrunks: 90,         // consumes 180 outlets (A and B appearances)
+      outgoingTrunks: 55,
+      incomingTrunks: 50,
+      // "Tone trunks are used to give line-busy on intraoffice calls, overflow
+      // (paths-busy), partial dial, and vacant code tones." (BSP trunks list g)
+      toneTrunks: 15
     },
+
+    // --- Senders and incoming registers -----------------------------------
+    // "five different types of outgoing senders are provided... (a) Dial pulse
+    // (b) Multifrequency (c) Revertive pulse (d) Panel call indicator
+    // (e) Frequency shift pulsing" (BSP 3.26), and "The outgoing sender frame
+    // mounts four senders of one type" (BSP 3.27).
+    //
+    // An outgoing sender is needed on every call that must pulse to a
+    // connecting office; the marker picks the type the distant office wants.
+    outgoingSenders: [
+      { type: 'MF', frames: 2 },     // four to a frame
+      { type: 'DP', frames: 1 }
+    ],
+    // "The eight crossbar switches on this frame provide 160 nonbylink trunks
+    // with access to a maximum of ten incoming registers. ... A separate
+    // incoming register link group is required for each incoming register with
+    // the same type of pulsing." (BSP 3.35)
+    incomingRegisters: [
+      { type: 'MF', count: 10 },
+      { type: 'DP', count: 10 }
+    ],
+    sendersPerFrame: 4,
+
+    // --- Routing ----------------------------------------------------------
+    // The marker reads the office code and decides from it whether the call
+    // stays in the building or needs an outgoing trunk and a sender (BSP 4.37).
+    connectingOffices: [
+      { code: '635', name: 'SWARTHMORE', pulsing: 'MF' },
+      { code: '544', name: 'WALLINGFORD', pulsing: 'MF' },
+      { code: '874', name: 'CHESTER', pulsing: 'DP' }
+    ],
+    // Share of calls customers originate that leave the office.
+    outgoingShare: 0.4,
+    // Calls arriving from connecting offices, as a share of originated traffic.
+    incomingShare: 0.35,
 
     // --- Numbering --------------------------------------------------------
     firstStationNumber: 1000,
@@ -159,6 +204,12 @@
       trunkLinksPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch, // 200
       junctorsPerTLF: c.junctorSwitchesPerTLF * c.junctorsPerTLFJunctorSwitch,   // 200
       registersTotal: c.terminals.originatingRegistersPerFrame * c.trunkLinkFrames,
+      sendersTotal: c.outgoingSenders.reduce(function (n, g) {
+        return n + g.frames * c.sendersPerFrame;
+      }, 0),
+      incomingRegistersTotal: c.incomingRegisters.reduce(function (n, g) {
+        return n + g.count;
+      }, 0),
 
       // A channel is one complete path: one junctor, with the line link and
       // trunk link its wiring implies. The number of channels available

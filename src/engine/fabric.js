@@ -169,10 +169,20 @@
     var slots = [];
     var t, sw, lv, ap;
 
+    /*
+     * Outlets are handed out striped ACROSS the trunk switches rather than
+     * filling one switch at a time, so each trunk group spreads over all ten.
+     *
+     * This is ordinary trunk frame engineering and it matters here: a trunk
+     * switch has 16 trunks but only 20 trunk links, so a switch packed with
+     * one busy group runs its own trunk links down and starts blocking paths
+     * to its remaining idle trunks. Spreading the group keeps any one switch
+     * from carrying the whole of a busy hour.
+     */
     for (t = 0; t < cfg.trunkLinkFrames; t++) {
-      for (sw = 0; sw < cfg.trunkSwitchesPerTLF; sw++) {
-        for (lv = 0; lv < cfg.trunkLevelsPerTrunkSwitch; lv++) {
-          for (ap = 0; ap < cfg.appearancesPerTrunkLevel; ap++) {
+      for (lv = 0; lv < cfg.trunkLevelsPerTrunkSwitch; lv++) {
+        for (ap = 0; ap < cfg.appearancesPerTrunkLevel; ap++) {
+          for (sw = 0; sw < cfg.trunkSwitchesPerTLF; sw++) {
             slots.push({ tlf: t, trunkSwitch: sw, level: lv, appearance: ap });
           }
         }
@@ -187,7 +197,20 @@
     var cursor = byFrame.map(function () { return 0; });
 
     function take(frame, kind, group) {
-      if (cursor[frame] >= byFrame[frame].length) return null;
+      // Prefer the frame asked for, but fall back to whichever still has
+      // outlets: strict alternation can overfill one frame and strand the
+      // last few circuits on the other.
+      if (cursor[frame] >= byFrame[frame].length) {
+        frame = -1;
+        for (var f = 0; f < byFrame.length; f++) {
+          if (cursor[f] < byFrame[f].length) {
+            if (frame < 0 || (byFrame[f].length - cursor[f]) > (byFrame[frame].length - cursor[frame])) {
+              frame = f;
+            }
+          }
+        }
+        if (frame < 0) return null;
+      }
       var s = byFrame[frame][cursor[frame]++];
       var term = {
         id: terminals.length,
@@ -223,16 +246,74 @@
       if (a && b) { a.mate = b.id; b.mate = a.id; a.side = 'A'; b.side = 'B'; }
     }
     for (i = 0; i < cfg.terminals.outgoingTrunks; i++) {
-      take(i % cfg.trunkLinkFrames, 'outgoing', 'OG');
+      take(i % cfg.trunkLinkFrames, 'outgoing', 'OG ' + i);
     }
     for (i = 0; i < cfg.terminals.incomingTrunks; i++) {
-      take(i % cfg.trunkLinkFrames, 'incoming', 'IC');
+      take(i % cfg.trunkLinkFrames, 'incoming', 'IC ' + i);
+    }
+    for (i = 0; i < cfg.terminals.toneTrunks; i++) {
+      take(i % cfg.trunkLinkFrames, 'tone', 'TONE ' + i);
     }
     for (frame = 0; frame < cfg.trunkLinkFrames; frame++) {
       while (cursor[frame] < byFrame[frame].length) take(frame, 'spare', null);
     }
 
     return terminals;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Senders and incoming registers
+   * ------------------------------------------------------------------ */
+
+  /*
+   * An outgoing sender pulses the called number to the connecting office, in
+   * whatever language that office speaks (BSP 3.26). Senders come four to a
+   * frame, all of one type, and reach the outgoing trunk over a sender link.
+   */
+  function buildSenders(cfg) {
+    var senders = [];
+    cfg.outgoingSenders.forEach(function (group) {
+      for (var f = 0; f < group.frames; f++) {
+        for (var i = 0; i < cfg.sendersPerFrame; i++) {
+          senders.push({
+            id: senders.length,
+            type: group.type,
+            label: group.type + ' SND ' + f + '-' + i,
+            state: IDLE,
+            call: null
+          });
+        }
+      }
+    });
+    return senders;
+  }
+
+  /*
+   * Incoming registers take the digits off an incoming trunk, over an incoming
+   * register link. A separate link group serves each pulsing type, and a group
+   * reaches at most ten registers (BSP 3.32, 3.35).
+   */
+  function buildIncomingRegisters(cfg) {
+    var regs = [];
+    cfg.incomingRegisters.forEach(function (group) {
+      for (var i = 0; i < group.count; i++) {
+        regs.push({
+          id: regs.length,
+          type: group.type,
+          label: group.type + ' IR ' + i,
+          state: IDLE,
+          call: null
+        });
+      }
+    });
+    return regs;
+  }
+
+  function seizeIdle(pool, type) {
+    for (var i = 0; i < pool.length; i++) {
+      if (!pool[i].state && (!type || pool[i].type === type)) return pool[i];
+    }
+    return null;
   }
 
   /* ------------------------------------------------------------------ *
@@ -315,7 +396,7 @@
       // last marker usage. On the next marker use, the marker will select a
       // higher numbered frame." (BSP 4.192)
       frameMemory: 0,
-      stats: { attempts: 0, completed: 0, blocked: 0, busy: 0, markerQueued: 0, reasons: {} }
+      stats: { attempts: 0, completed: 0, blocked: 0, busy: 0, markerQueued: 0, reasons: {}, byKind: {} }
     };
 
     var f, t;
@@ -329,6 +410,8 @@
     office.lines = buildLines(office, cfg, rnd);
     office.junctors = buildJunctors(office, cfg);
     office.terminals = buildTerminals(office, cfg);
+    office.senders = buildSenders(cfg);
+    office.incomingRegisters = buildIncomingRegisters(cfg);
 
     office.markers = cfg.markers.map(function (m, i) {
       return {
@@ -372,6 +455,11 @@
       trunkLinksBusy: 0, trunkLinksTotal: 0,
       registersBusy: 0, registersTotal: 0,
       intraofficeBusy: 0, intraofficeTotal: 0,
+      outgoingBusy: 0, outgoingTotal: 0,
+      incomingBusy: 0, incomingTotal: 0,
+      toneBusy: 0, toneTotal: 0,
+      sendersBusy: 0, sendersTotal: office.senders.length,
+      incomingRegistersBusy: 0, incomingRegistersTotal: office.incomingRegisters.length,
       linesBusy: 0, linesTotal: office.lines.length,
       markersBusy: 0, markersTotal: office.markers.length
     };
@@ -400,6 +488,15 @@
       } else if (term.kind === 'intraoffice') {
         out.intraofficeTotal++;
         if (term.state) out.intraofficeBusy++;
+      } else if (term.kind === 'outgoing') {
+        out.outgoingTotal++;
+        if (term.state) out.outgoingBusy++;
+      } else if (term.kind === 'incoming') {
+        out.incomingTotal++;
+        if (term.state) out.incomingBusy++;
+      } else if (term.kind === 'tone') {
+        out.toneTotal++;
+        if (term.state) out.toneBusy++;
       }
     }
     for (i = 0; i < office.lines.length; i++) {
@@ -407,6 +504,12 @@
     }
     for (i = 0; i < office.markers.length; i++) {
       if (office.markers[i].state) out.markersBusy++;
+    }
+    for (i = 0; i < office.senders.length; i++) {
+      if (office.senders[i].state) out.sendersBusy++;
+    }
+    for (i = 0; i < office.incomingRegisters.length; i++) {
+      if (office.incomingRegisters[i].state) out.incomingRegistersBusy++;
     }
     return out;
   }
@@ -424,6 +527,7 @@
     isTrunkLinkIdle: isTrunkLinkIdle,
     holdTrunkLink: holdTrunkLink,
     releaseTrunkLink: releaseTrunkLink,
-    census: census
+    census: census,
+    seizeIdle: seizeIdle
   };
 })(window.XB = window.XB || {});
